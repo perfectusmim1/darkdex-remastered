@@ -29,7 +29,7 @@ Follow these exact steps:
    - First try running the auto-installer for my client (or all detected clients):
      `node "<INSTALL_DIR>/mcp/install.js"`
    - If my current AI client was not auto-detected, manually merge the `"darkdex"` entry into the appropriate config file using the absolute path to `<INSTALL_DIR>/mcp/server.js`:
-     * Google Antigravity: `~/.gemini/antigravity/mcp_config.json` -> `mcpServers.darkdex`
+     * Google Antigravity: `~/.gemini/config/mcp_config.json` (or legacy `~/.gemini/antigravity/mcp_config.json`) -> `mcpServers.darkdex`
      * Claude Desktop: `%APPDATA%\Claude\claude_desktop_config.json` (Win) or `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) -> `mcpServers.darkdex`
      * Claude Code CLI: run `claude mcp add darkdex -- node "<INSTALL_DIR>/mcp/server.js"` (or add to `~/.claude.json` -> `mcpServers.darkdex`)
      * Cursor: `~/.cursor/mcp.json` -> `mcpServers.darkdex`

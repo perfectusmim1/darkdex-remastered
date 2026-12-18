@@ -32,6 +32,13 @@ function getClientTargets() {
     {
       id: 'antigravity',
       name: 'Google Antigravity',
+      configPath: path.join(HOME, '.gemini', 'config', 'mcp_config.json'),
+      rootKey: 'mcpServers',
+      detectDir: path.join(HOME, '.gemini', 'config'),
+    },
+    {
+      id: 'antigravity',
+      name: 'Google Antigravity (Legacy)',
       configPath: path.join(HOME, '.gemini', 'antigravity', 'mcp_config.json'),
       rootKey: 'mcpServers',
       detectDir: path.join(HOME, '.gemini', 'antigravity'),
