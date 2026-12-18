@@ -1,0 +1,6 @@
+node_modules/
+*.log
+*.tmp
+*.verify.lua
+.DS_Store
+Thumbs.db
