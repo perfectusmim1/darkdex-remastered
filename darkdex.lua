@@ -38,7 +38,7 @@ cloneref = cloneref or (function()
 		return ref
 	end
 end)()
--- Unified Tactile Design System ("Obsidian Foundry")
+-- Unified Tactile Design System ("Obsidian Foundry" + Live Theme Engine)
 local UI = (function()
 	local TweenService = game:GetService("TweenService")
 	local rgb = Color3.fromRGB
@@ -70,43 +70,128 @@ local UI = (function()
 	UI.ToolBarHeight = 36
 	UI.ScrollBarWidth = 10
 
-	UI.Colors = {
-		ShellTop      = rgb(26, 26, 36),
-		ShellBot      = rgb(15, 15, 21),
-		BezelTop      = rgb(96, 92, 168),
-		BezelMid      = rgb(46, 46, 66),
-		BezelBot      = rgb(24, 24, 35),
+	UI.Themes = {
+		ObsidianPurple = {
+			Id = "ObsidianPurple",
+			Name = "Obsidian Purple",
+			Subtitle = "Electric violet accent on deep warm obsidian",
+			Colors = {
+				ShellTop      = rgb(26, 26, 36),
+				ShellBot      = rgb(15, 15, 21),
+				BezelTop      = rgb(96, 92, 168),
+				BezelMid      = rgb(46, 46, 66),
+				BezelBot      = rgb(24, 24, 35),
 
-		Surface0      = rgb(12, 12, 17),
-		Surface1      = rgb(19, 19, 26),
-		Surface1Alt   = rgb(22, 22, 31),
-		Surface2      = rgb(27, 27, 37),
-		Surface3      = rgb(37, 37, 52),
-		SurfaceHover  = rgb(49, 49, 68),
-		SurfacePress  = rgb(29, 29, 41),
+				Surface0      = rgb(12, 12, 17),
+				Surface1      = rgb(19, 19, 26),
+				Surface1Alt   = rgb(22, 22, 31),
+				Surface2      = rgb(27, 27, 37),
+				Surface3      = rgb(37, 37, 52),
+				SurfaceHover  = rgb(49, 49, 68),
+				SurfacePress  = rgb(29, 29, 41),
 
-		Divider       = rgb(42, 42, 58),
+				Divider       = rgb(42, 42, 58),
 
-		Accent        = rgb(112, 108, 250),
-		AccentHover   = rgb(134, 130, 255),
-		AccentPress   = rgb(88, 84, 220),
-		AccentSoft    = rgb(38, 36, 76),
-		AccentStroke  = rgb(132, 128, 255),
+				Accent        = rgb(112, 108, 250),
+				AccentHover   = rgb(134, 130, 255),
+				AccentPress   = rgb(88, 84, 220),
+				AccentSoft    = rgb(38, 36, 76),
+				AccentStroke  = rgb(132, 128, 255),
 
-		Gold          = rgb(242, 184, 75),
-		Success       = rgb(46, 196, 126),
-		SuccessHover  = rgb(66, 214, 144),
-		SuccessPress  = rgb(34, 166, 104),
-		Danger        = rgb(236, 82, 96),
-		DangerHover   = rgb(248, 104, 116),
-		DangerSoft    = rgb(72, 28, 38),
+				Gold          = rgb(242, 184, 75),
+				Success       = rgb(46, 196, 126),
+				SuccessHover  = rgb(66, 214, 144),
+				SuccessPress  = rgb(34, 166, 104),
+				Danger        = rgb(236, 82, 96),
+				DangerHover   = rgb(248, 104, 116),
+				DangerSoft    = rgb(72, 28, 38),
 
-		Text          = rgb(240, 241, 248),
-		TextBright    = rgb(255, 255, 255),
-		TextMuted     = rgb(156, 158, 180),
-		TextDim       = rgb(108, 110, 132),
-		White         = rgb(255, 255, 255),
+				Text          = rgb(240, 241, 248),
+				TextBright    = rgb(255, 255, 255),
+				TextMuted     = rgb(156, 158, 180),
+				TextDim       = rgb(108, 110, 132),
+				White         = rgb(255, 255, 255),
+			},
+		},
+		ClassicBlue = {
+			Id = "ClassicBlue",
+			Name = "Classic Dark (Blue)",
+			Subtitle = "Classic steel-dark slate with crisp cobalt blue",
+			Colors = {
+				ShellTop      = rgb(24, 28, 36),
+				ShellBot      = rgb(14, 17, 22),
+				BezelTop      = rgb(64, 138, 246),
+				BezelMid      = rgb(44, 54, 74),
+				BezelBot      = rgb(22, 26, 36),
+
+				Surface0      = rgb(12, 14, 19),
+				Surface1      = rgb(19, 22, 29),
+				Surface1Alt   = rgb(23, 27, 35),
+				Surface2      = rgb(27, 32, 42),
+				Surface3      = rgb(37, 44, 58),
+				SurfaceHover  = rgb(49, 58, 76),
+				SurfacePress  = rgb(29, 35, 47),
+
+				Divider       = rgb(42, 49, 64),
+
+				Accent        = rgb(52, 132, 246),
+				AccentHover   = rgb(80, 152, 255),
+				AccentPress   = rgb(36, 106, 214),
+				AccentSoft    = rgb(26, 46, 80),
+				AccentStroke  = rgb(86, 158, 255),
+
+				Gold          = rgb(242, 184, 75),
+				Success       = rgb(46, 196, 126),
+				SuccessHover  = rgb(66, 214, 144),
+				SuccessPress  = rgb(34, 166, 104),
+				Danger        = rgb(236, 82, 96),
+				DangerHover   = rgb(248, 104, 116),
+				DangerSoft    = rgb(72, 28, 38),
+
+				Text          = rgb(238, 242, 248),
+				TextBright    = rgb(255, 255, 255),
+				TextMuted     = rgb(154, 164, 184),
+				TextDim       = rgb(104, 114, 136),
+				White         = rgb(255, 255, 255),
+			},
+		},
 	}
+
+	UI.ThemeOrder = {"ClassicBlue", "ObsidianPurple"}
+	UI.ActiveTheme = "ObsidianPurple"
+
+	UI.Colors = {}
+	for k, v in pairs(UI.Themes.ObsidianPurple.Colors) do
+		UI.Colors[k] = v
+	end
+
+	local trackedGuis = setmetatable({}, {__mode = "k"})
+	local trackedBezelGrads = setmetatable({}, {__mode = "k"})
+	local trackedShellGrads = setmetatable({}, {__mode = "k"})
+	local trackedFocusStrokes = setmetatable({}, {__mode = "k"})
+	local trackedSurfaces = setmetatable({}, {__mode = "k"})
+	local themeListeners = {}
+
+	local function colorEquals(a, b)
+		if typeof(a) ~= "Color3" or typeof(b) ~= "Color3" then return false end
+		return math.abs(a.R - b.R) < 0.005 and math.abs(a.G - b.G) < 0.005 and math.abs(a.B - b.B) < 0.005
+	end
+
+	local function findColorKey(col)
+		if typeof(col) ~= "Color3" then return nil end
+		for k, v in pairs(UI.Colors) do
+			if colorEquals(col, v) then return k end
+		end
+		return nil
+	end
+
+	function UI.RegisterGui(gui)
+		if gui then trackedGuis[gui] = true end
+	end
+
+	function UI.OnThemeChanged(fn)
+		table.insert(themeListeners, fn)
+	end
 
 	UI.TI_FAST   = TweenInfo.new(0.12, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
 	UI.TI_MED    = TweenInfo.new(0.18, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
@@ -175,6 +260,7 @@ local UI = (function()
 			ColorSequenceKeypoint.new(1, UI.Colors.BezelBot),
 		})
 		grad.Parent = st
+		trackedBezelGrads[grad] = true
 		return bezel or host, st, c
 	end
 
@@ -194,10 +280,11 @@ local UI = (function()
 		grad.Rotation = 135
 		grad.Color = ColorSequence.new(UI.Colors.ShellTop, UI.Colors.ShellBot)
 		grad.Parent = parent
+		trackedShellGrads[grad] = true
 		return grad
 	end
 
-	-- Zero-jitter pure color/transparency hover & press surface interaction
+	-- Zero-jitter pure color/transparency hover & press surface interaction (live-theme reactive)
 	function UI.BindSurface(btn, restCol, hoverCol, pressCol, opts)
 		opts = opts or {}
 		local hovered = false
@@ -206,8 +293,22 @@ local UI = (function()
 		local hoverTrans = opts.hoverTrans
 		local pressTrans = opts.pressTrans
 
-		if restCol then btn.BackgroundColor3 = restCol end
+		local restKey = findColorKey(restCol)
+		local hoverKey = findColorKey(hoverCol)
+		local pressKey = findColorKey(pressCol)
+
+		local function resolveRest() return (restKey and UI.Colors[restKey]) or restCol end
+		local function resolveHover() return (hoverKey and UI.Colors[hoverKey]) or hoverCol end
+		local function resolvePress() return (pressKey and UI.Colors[pressKey]) or pressCol or resolveHover() end
+
+		if restCol then btn.BackgroundColor3 = resolveRest() end
 		if restTrans ~= nil then btn.BackgroundTransparency = restTrans end
+
+		trackedSurfaces[btn] = function()
+			if not hovered and not pressed and restCol then
+				btn.BackgroundColor3 = resolveRest()
+			end
+		end
 
 		local function apply(col, trans, ti)
 			local props = {}
@@ -220,29 +321,30 @@ local UI = (function()
 
 		btn.MouseEnter:Connect(function()
 			hovered = true
-			if not pressed then apply(hoverCol, hoverTrans, UI.TI_FAST) end
+			if not pressed then apply(resolveHover(), hoverTrans, UI.TI_FAST) end
 		end)
 		btn.MouseLeave:Connect(function()
 			hovered = false
-			if not pressed then apply(restCol, restTrans, UI.TI_MED) end
+			if not pressed then apply(resolveRest(), restTrans, UI.TI_MED) end
 		end)
 		btn.MouseButton1Down:Connect(function()
 			pressed = true
-			apply(pressCol or hoverCol, pressTrans ~= nil and pressTrans or hoverTrans, UI.TI_FAST)
+			apply(resolvePress(), pressTrans ~= nil and pressTrans or hoverTrans, UI.TI_FAST)
 		end)
 		btn.MouseButton1Up:Connect(function()
 			pressed = false
 			if hovered then
-				apply(hoverCol, hoverTrans, UI.TI_FAST)
+				apply(resolveHover(), hoverTrans, UI.TI_FAST)
 			else
-				apply(restCol, restTrans, UI.TI_MED)
+				apply(resolveRest(), restTrans, UI.TI_MED)
 			end
 		end)
 	end
 
 	-- Recessed input well with smooth focus glow stroke
 	function UI.BindFocusWell(container, textBox)
-		local st = UI.CushionStroke(container, UI.Colors.AccentStroke, 0.88, 2)
+		local st = UI.CushionStroke(container, UI.Colors.BezelMid, 0.72, 2)
+		trackedFocusStrokes[st] = textBox
 		textBox.Focused:Connect(function()
 			UI.Tween(st, { Color = UI.Colors.AccentStroke, Transparency = 0.22 }, UI.TI_FAST)
 		end)
@@ -250,6 +352,134 @@ local UI = (function()
 			UI.Tween(st, { Color = UI.Colors.BezelMid, Transparency = 0.72 }, UI.TI_MED)
 		end)
 		return st
+	end
+
+	-- Live Theme Switching across all DarkDex ScreenGuis with zero restart
+	function UI.ApplyTheme(themeId, settingsObj)
+		local theme = UI.Themes[themeId]
+		if not theme then return false end
+
+		local oldColors = {}
+		for k, v in pairs(UI.Colors) do
+			oldColors[k] = v
+		end
+
+		UI.ActiveTheme = theme.Id
+		for k, v in pairs(theme.Colors) do
+			UI.Colors[k] = v
+		end
+
+		-- Build exact color swap list (skip neutral White/TextBright/Gold/Success/Danger that didn't change)
+		local swaps = {}
+		for k, oldCol in pairs(oldColors) do
+			local newCol = UI.Colors[k]
+			if newCol and not colorEquals(oldCol, newCol) then
+				table.insert(swaps, {oldCol, newCol})
+			end
+		end
+
+		local function remapColor(c)
+			for i = 1, #swaps do
+				if colorEquals(c, swaps[i][1]) then
+					return swaps[i][2]
+				end
+			end
+			return nil
+		end
+
+		-- Update Settings.Theme in place
+		if settingsObj then
+			settingsObj.UITheme = theme.Id
+			local st = settingsObj.Theme
+			if st then
+				st.Main1 = UI.Colors.Surface2
+				st.Main2 = UI.Colors.Surface1
+				st.Outline1 = UI.Colors.BezelMid
+				st.Outline2 = UI.Colors.Surface3
+				st.Outline3 = UI.Colors.Surface0
+				st.TextBox = UI.Colors.Surface0
+				st.Menu = UI.Colors.Surface2
+				st.ListSelection = UI.Colors.Accent
+				st.Button = UI.Colors.Surface3
+				st.ButtonHover = UI.Colors.SurfaceHover
+				st.ButtonPress = UI.Colors.SurfacePress
+				st.Highlight = UI.Colors.AccentSoft
+				st.Text = UI.Colors.Text
+				st.PlaceholderText = UI.Colors.TextMuted
+				st.Important = UI.Colors.Danger
+				if st.Syntax then
+					st.Syntax.Background = UI.Colors.Surface0
+					st.Syntax.SelectionBack = UI.Colors.AccentSoft
+				end
+			end
+		end
+
+		-- Update all bezels & shell gradients
+		local bezelSeq = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, UI.Colors.BezelTop),
+			ColorSequenceKeypoint.new(0.45, UI.Colors.BezelMid),
+			ColorSequenceKeypoint.new(1, UI.Colors.BezelBot),
+		})
+		for grad in pairs(trackedBezelGrads) do
+			if grad and grad.Parent then
+				grad.Color = bezelSeq
+			end
+		end
+
+		local shellSeq = ColorSequence.new(UI.Colors.ShellTop, UI.Colors.ShellBot)
+		for grad in pairs(trackedShellGrads) do
+			if grad and grad.Parent then
+				grad.Color = shellSeq
+			end
+		end
+
+		for st, tb in pairs(trackedFocusStrokes) do
+			if st and st.Parent then
+				local focused = tb and tb.Parent and tb:IsFocused()
+				st.Color = focused and UI.Colors.AccentStroke or UI.Colors.BezelMid
+			end
+		end
+
+		-- Sweep all tracked DarkDex ScreenGuis
+		if #swaps > 0 then
+			for gui in pairs(trackedGuis) do
+				if gui and gui.Parent then
+					for _, d in ipairs(gui:GetDescendants()) do
+						if d:GetAttribute("LockThemeColor") then continue end
+						if d:IsA("GuiObject") then
+							local nb = remapColor(d.BackgroundColor3)
+							if nb then d.BackgroundColor3 = nb end
+							if d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox") then
+								local nt = remapColor(d.TextColor3)
+								if nt then d.TextColor3 = nt end
+							elseif d:IsA("ImageLabel") or d:IsA("ImageButton") then
+								local ni = remapColor(d.ImageColor3)
+								if ni then d.ImageColor3 = ni end
+							end
+							if d:IsA("ScrollingFrame") then
+								local ns = remapColor(d.ScrollBarImageColor3)
+								if ns then d.ScrollBarImageColor3 = ns end
+							end
+						elseif d:IsA("UIStroke") then
+							local nc = remapColor(d.Color)
+							if nc then d.Color = nc end
+						end
+					end
+				end
+			end
+		end
+
+		for btn, refreshFn in pairs(trackedSurfaces) do
+			if btn and btn.Parent then
+				pcall(refreshFn)
+			end
+		end
+
+		for i = 1, #themeListeners do
+			pcall(themeListeners[i], theme.Id)
+		end
+
+		return true
 	end
 
 	return UI
@@ -964,6 +1194,7 @@ local function main()
 	local iconData
 	local remote_blocklist = {} -- list of remotes beng blocked, k = the remote instance, v = their old function :3
 	nodes = nodes or {}
+	Explorer.Nodes = nodes
 
 	addObject = function(root)
 		if nodes[root] then return end
@@ -6140,9 +6371,7 @@ local function main()
 				{3,"Frame",{BackgroundColor3=UI.Colors.Surface1,BorderSizePixel=0,Name="Content",Parent={100},Position=UDim2.new(0,0,0,TOP_H),Size=UDim2.new(1,0,1,-TOP_H),ClipsDescendants=true,ZIndex=2,}},
 				{4,"Frame",{BackgroundColor3=UI.Colors.Divider,BackgroundTransparency=0.5,BorderSizePixel=0,Name="Line",Parent={3},Size=UDim2.new(1,0,0,1),ZIndex=10,}},
 				{5,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Surface2,BorderSizePixel=0,Name="TopBar",Parent={100},Size=UDim2.new(1,0,0,TOP_H),Text="",ZIndex=5,}},
-				{103,"Frame",{AnchorPoint=Vector2.new(0,0.5),BackgroundColor3=UI.Colors.Accent,BorderSizePixel=0,Name="AccentDot",Parent={5},Position=UDim2.new(0,12,0.5,0),Size=UDim2.new(0,7,0,7),ZIndex=6,}},
-				{104,"UICorner",{CornerRadius=UDim.new(1,0),Parent={103},}},
-				{6,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,FontFace=UI.F_EXTRA,Name="Title",Parent={5},Position=UDim2.new(0,26,0,0),Size=UDim2.new(1,-86,1,0),Text="Window",TextColor3=UI.Colors.Text,TextSize=13,TextTruncate=Enum.TextTruncate.AtEnd,TextXAlignment=0,ZIndex=6,}},
+				{6,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,FontFace=UI.F_EXTRA,Name="Title",Parent={5},Position=UDim2.new(0,12,0,0),Size=UDim2.new(1,-72,1,0),Text="Window",TextColor3=UI.Colors.Text,TextSize=13,TextTruncate=Enum.TextTruncate.AtEnd,TextXAlignment=0,ZIndex=6,}},
 				{7,"TextButton",{AutoButtonColor=false,AnchorPoint=Vector2.new(1,0.5),BackgroundColor3=UI.Colors.DangerSoft,BackgroundTransparency=1,BorderSizePixel=0,FontFace=UI.F_BOLD,Name="Close",Parent={5},Position=UDim2.new(1,-6,0.5,0),Size=UDim2.new(0,22,0,22),Text="",TextColor3=UI.Colors.Text,TextSize=13,ZIndex=6,}},
 				{8,"ImageLabel",{AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://5054663650",ImageColor3=UI.Colors.TextMuted,Parent={7},Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(0,10,0,10),ZIndex=7,}},
 				{101,"UICorner",{CornerRadius=UDim.new(0,6),Parent={7},}},
@@ -6171,8 +6400,14 @@ local function main()
 			tbGrad.Rotation = 90
 			tbGrad.Color = ColorSequence.new(UI.Colors.ShellTop, UI.Colors.Surface2)
 			tbGrad.Parent = guiTopBar
+			UI.OnThemeChanged(function()
+				if tbGrad and tbGrad.Parent then
+					tbGrad.Color = ColorSequence.new(UI.Colors.ShellTop, UI.Colors.Surface2)
+				end
+			end)
 
 			local bezelFrame, bezelStroke, bezelCorner = UI.AttachBezel(guiMain, 12, 3, 25)
+			UI.RegisterGui(gui)
 
 			self.GuiElems.Main = guiMain
 			self.GuiElems.Wrapper = guiWrapper
@@ -8835,14 +9070,14 @@ local function main()
 				checkTrans = self.Toggled and 0.45 or 1
 				showMid = (self.Toggled == nil)
 			elseif self.Toggled then
-				targetBg = self.Colors.Primary
-				targetStrokeCol = self.Colors.Primary
+				targetBg = UI.Colors.Accent
+				targetStrokeCol = UI.Colors.Accent
 				targetStrokeTrans = 0.15
 				checkTrans = 0
 				showMid = false
 			else
-				targetBg = self.Colors.Background
-				targetStrokeCol = self.Colors.Secondary
+				targetBg = UI.Colors.Surface0
+				targetStrokeCol = UI.Colors.BezelMid
 				targetStrokeTrans = 0.35
 				checkTrans = 1
 				showMid = (self.Toggled == nil)
@@ -14074,7 +14309,27 @@ DefaultSettings = (function()
 			AllowTeleport = false, -- security: AI can teleport player
 		},
 		ClassIcon = "NewDark",
-		UIThemeVersion = 3,
+		UITheme = "ObsidianPurple", -- "ClassicBlue" | "ObsidianPurple"
+		UIThemeVersion = 4,
+		MCP = {
+			_Recurse = true,
+			Enabled = true,
+			AutoConnect = true,
+			Host = "127.0.0.1",
+			Port = 17420,
+			AuthToken = "",
+			Preset = "Developer", -- "ReadOnly" | "Developer" | "FullAccess" | "Custom"
+			Permissions = {
+				_Recurse = true,
+				Inspect = true,
+				Decompile = true,
+				Execute = true,
+				Modify = true,
+				Remotes = false,
+				UIAuto = true,
+				Files = false,
+			},
+		},
 		-- What available icons:
 		-- > Vanilla3
 		-- > Old
@@ -14162,6 +14417,7 @@ Main = (function()
 	end
 	
 	Main.SecureGui = function(gui)
+		UI.RegisterGui(gui)
 		--warn("Secured: "..gui.Name)
 		gui.Name = Main.GetRandomString()
 		-- service already using cloneref
@@ -14660,6 +14916,9 @@ Main = (function()
 					Settings.Properties.ScaleType = DefaultSettings.Properties.ScaleType
 					Settings.UIThemeVersion = DefaultSettings.UIThemeVersion
 					pcall(Main.SaveSettings)
+				end
+				if Settings.UITheme and UI.Themes[Settings.UITheme] then
+					UI.ApplyTheme(Settings.UITheme, Settings)
 				end
 
 			else
@@ -15213,6 +15472,7 @@ Main = (function()
 		end
 
 		updateState()
+		UI.OnThemeChanged(updateState)
 
 		app.Main.Size = UDim2.new(1,0,1,0)
 		app.Main.AppName.Text = data.Name
@@ -16949,6 +17209,1945 @@ Guidelines:
 
 		return Executor
 	end)()
+	-- DarkDex MCP Bridge Client (WebSocket + HTTP Long-Poll Fallback)
+	Main.MCP = (function()
+		local MCP = {}
+		local HttpService = service.HttpService
+
+		MCP.Connected = false
+		MCP.Transport = "none" -- "ws" | "http" | "none"
+		MCP.StatusText = "Disconnected"
+		MCP.RequestCount = 0
+		MCP.LastError = ""
+		MCP.ClientId = nil
+		MCP.StatusListeners = {}
+
+		local running = false
+		local loopGeneration = 0
+		local activeWs = nil
+
+		MCP.Presets = {
+			ReadOnly = {
+				Inspect = true, Decompile = true, Execute = false,
+				Modify = false, Remotes = false, UIAuto = false, Files = false,
+			},
+			Developer = {
+				Inspect = true, Decompile = true, Execute = true,
+				Modify = true, Remotes = false, UIAuto = true, Files = false,
+			},
+			FullAccess = {
+				Inspect = true, Decompile = true, Execute = true,
+				Modify = true, Remotes = true, UIAuto = true, Files = true,
+			},
+		}
+
+		local function notifyStatus()
+			for i = 1, #MCP.StatusListeners do
+				pcall(MCP.StatusListeners[i], MCP.Connected, MCP.StatusText, MCP.Transport, MCP.RequestCount)
+			end
+		end
+
+		function MCP.OnStatusChanged(fn)
+			table.insert(MCP.StatusListeners, fn)
+		end
+
+		local function setStatus(connected, text, transport)
+			MCP.Connected = connected
+			MCP.StatusText = text
+			if transport ~= nil then MCP.Transport = transport end
+			notifyStatus()
+		end
+
+		function MCP.ApplyPreset(presetName)
+			local preset = MCP.Presets[presetName]
+			if not preset then return end
+			Settings.MCP.Preset = presetName
+			for k, v in pairs(preset) do
+				Settings.MCP.Permissions[k] = v
+			end
+			if Main.SaveSettings then pcall(Main.SaveSettings) end
+			notifyStatus()
+		end
+
+		function MCP.DetectPreset()
+			local p = Settings.MCP.Permissions
+			for name, tbl in pairs(MCP.Presets) do
+				local match = true
+				for k, v in pairs(tbl) do
+					if (p[k] and true or false) ~= v then
+						match = false
+						break
+					end
+				end
+				if match then
+					Settings.MCP.Preset = name
+					return name
+				end
+			end
+			Settings.MCP.Preset = "Custom"
+			return "Custom"
+		end
+
+		local function hasPerm(permKey)
+			if not Settings.MCP or not Settings.MCP.Enabled then
+				return false, "MCP Bridge is disabled in DarkDex Settings."
+			end
+			if not permKey then return true end
+			local perms = Settings.MCP.Permissions
+			if perms and perms[permKey] then return true end
+			return false, "Permission denied: '" .. tostring(permKey) .. "' is disabled in DarkDex Settings -> MCP Bridge (Current preset: " .. tostring(Settings.MCP.Preset or "Custom") .. ")."
+		end
+
+		-- Safe Roblox -> JSON serializer
+		local function getInstPath(inst)
+			if not inst then return "nil" end
+			local parts = {}
+			local cur = inst
+			local safety = 0
+			while cur and cur ~= game and safety < 50 do
+				table.insert(parts, 1, cur.Name)
+				cur = cur.Parent
+				safety = safety + 1
+			end
+			if cur == game then
+				return "game." .. table.concat(parts, ".")
+			end
+			return table.concat(parts, ".")
+		end
+
+		local function resolvePath(path)
+			if not path or path == "" then return nil, "empty path" end
+			if path == "game" then return game, nil end
+			if path == "workspace" or path == "Workspace" then return workspace, nil end
+			local cur = game
+			local rest = path
+			if rest:sub(1, 5) == "game." then
+				rest = rest:sub(6)
+			elseif rest:sub(1, 10) == "workspace." then
+				cur = workspace
+				rest = rest:sub(11)
+			elseif rest:sub(1, 10) == "Workspace." then
+				cur = workspace
+				rest = rest:sub(11)
+			end
+			for seg in string.gmatch(rest, "([^%.]+)") do
+				local ok, child = pcall(function() return cur:FindFirstChild(seg) end)
+				if ok and child then
+					cur = child
+				elseif cur == game then
+					local ok2, srv = pcall(function() return game:GetService(seg) end)
+					if ok2 and srv then
+						cur = srv
+					else
+						return nil, "not found: '" .. seg .. "' under " .. getInstPath(cur)
+					end
+				else
+					return nil, "not found: '" .. seg .. "' under " .. getInstPath(cur)
+				end
+			end
+			return cur, nil
+		end
+
+		local function serialize(val, depth)
+			depth = depth or 0
+			if depth > 5 then return tostring(val) end
+			local t = typeof(val)
+			if t == "nil" or t == "boolean" or t == "number" then
+				if t == "number" and (val ~= val or val == math.huge or val == -math.huge) then
+					return tostring(val)
+				end
+				return val
+			elseif t == "string" then
+				if #val > 8000 then return val:sub(1, 8000) .. "...(truncated)" end
+				return val
+			elseif t == "Instance" then
+				return { _type = "Instance", className = val.ClassName, name = val.Name, path = getInstPath(val) }
+			elseif t == "Vector3" then
+				return { _type = "Vector3", x = val.X, y = val.Y, z = val.Z }
+			elseif t == "Vector2" then
+				return { _type = "Vector2", x = val.X, y = val.Y }
+			elseif t == "CFrame" then
+				local p = val.Position
+				local rx, ry, rz = val:ToEulerAnglesXYZ()
+				return { _type = "CFrame", x = p.X, y = p.Y, z = p.Z, rx = math.deg(rx), ry = math.deg(ry), rz = math.deg(rz) }
+			elseif t == "Color3" then
+				return { _type = "Color3", r = math.floor(val.R * 255 + 0.5), g = math.floor(val.G * 255 + 0.5), b = math.floor(val.B * 255 + 0.5) }
+			elseif t == "BrickColor" then
+				return { _type = "BrickColor", name = val.Name }
+			elseif t == "UDim" then
+				return { _type = "UDim", scale = val.Scale, offset = val.Offset }
+			elseif t == "UDim2" then
+				return { _type = "UDim2", xs = val.X.Scale, xo = val.X.Offset, ys = val.Y.Scale, yo = val.Y.Offset }
+			elseif t == "EnumItem" then
+				return tostring(val)
+			elseif t == "NumberRange" then
+				return { _type = "NumberRange", min = val.Min, max = val.Max }
+			elseif t == "Rect" then
+				return { _type = "Rect", minX = val.Min.X, minY = val.Min.Y, maxX = val.Max.X, maxY = val.Max.Y }
+			elseif t == "table" then
+				local isArr = true
+				local count = 0
+				for k in pairs(val) do
+					count = count + 1
+					if type(k) ~= "number" or k < 1 or k > count + 4 or math.floor(k) ~= k then
+						isArr = false
+					end
+					if count > 200 then break end
+				end
+				local out = {}
+				if isArr then
+					local n = math.min(#val, 200)
+					for i = 1, n do
+						out[i] = serialize(val[i], depth + 1)
+					end
+				else
+					local c = 0
+					for k, v in pairs(val) do
+						c = c + 1
+						if c > 200 then out["_truncated"] = true break end
+						out[tostring(k)] = serialize(v, depth + 1)
+					end
+				end
+				return out
+			end
+			return tostring(val)
+		end
+
+		local function parseValue(raw, targetType)
+			if type(raw) == "table" then
+				local ty = raw._type or targetType
+				if ty == "Vector3" or (raw.x ~= nil and raw.y ~= nil and raw.z ~= nil and raw.rx == nil) then
+					return Vector3.new(tonumber(raw.x) or 0, tonumber(raw.y) or 0, tonumber(raw.z) or 0)
+				elseif ty == "Vector2" or (raw.x ~= nil and raw.y ~= nil and raw.z == nil) then
+					return Vector2.new(tonumber(raw.x) or 0, tonumber(raw.y) or 0)
+				elseif ty == "Color3" or (raw.r ~= nil and raw.g ~= nil and raw.b ~= nil) then
+					local r, g, b = tonumber(raw.r) or 0, tonumber(raw.g) or 0, tonumber(raw.b) or 0
+					if r > 1 or g > 1 or b > 1 then return Color3.fromRGB(r, g, b) end
+					return Color3.new(r, g, b)
+				elseif ty == "UDim2" or (raw.xs ~= nil or raw.xo ~= nil) then
+					return UDim2.new(tonumber(raw.xs) or 0, tonumber(raw.xo) or 0, tonumber(raw.ys) or 0, tonumber(raw.yo) or 0)
+				elseif ty == "UDim" or (raw.scale ~= nil and raw.offset ~= nil) then
+					return UDim.new(tonumber(raw.scale) or 0, tonumber(raw.offset) or 0)
+				elseif ty == "CFrame" then
+					local cf = CFrame.new(tonumber(raw.x) or 0, tonumber(raw.y) or 0, tonumber(raw.z) or 0)
+					if raw.rx or raw.ry or raw.rz then
+						cf = cf * CFrame.Angles(math.rad(tonumber(raw.rx) or 0), math.rad(tonumber(raw.ry) or 0), math.rad(tonumber(raw.rz) or 0))
+					end
+					return cf
+				elseif ty == "BrickColor" and raw.name then
+					return BrickColor.new(tostring(raw.name))
+				elseif ty == "Instance" and raw.path then
+					local inst = resolvePath(raw.path)
+					return inst
+				end
+			elseif type(raw) == "string" then
+				if raw:sub(1, 5) == "Enum." then
+					local parts = string.split(raw, ".")
+					if #parts == 3 then
+						local ok, e = pcall(function() return Enum[parts[2]][parts[3]] end)
+						if ok then return e end
+					end
+				elseif targetType == "Color3" and raw:sub(1, 1) == "#" and #raw == 7 then
+					local ok, c = pcall(Color3.fromHex, raw)
+					if ok then return c end
+				elseif targetType == "Instance" then
+					return resolvePath(raw)
+				end
+			end
+			return raw
+		end
+
+		local function getClientMeta()
+			local lp = service.Players.LocalPlayer
+			local char = lp and lp.Character
+			local execName = "Unknown"
+			if Main.Executor then execName = tostring(Main.Executor)
+			elseif env.identifyexecutor then
+				local ok, n = pcall(env.identifyexecutor)
+				if ok and n then execName = tostring(n) end
+			end
+			return {
+				clientId = MCP.ClientId,
+				placeId = game.PlaceId,
+				universeId = game.GameId,
+				jobId = game.JobId,
+				username = lp and lp.Name or "Unknown",
+				displayName = lp and lp.DisplayName or "Unknown",
+				userId = lp and lp.UserId or 0,
+				hasCharacter = char ~= nil,
+				executor = execName,
+				dexVersion = Main.Version,
+				theme = UI.ActiveTheme,
+				preset = Settings.MCP.Preset,
+				permissions = Settings.MCP.Permissions,
+			}
+		end
+
+		-- ===== MCP TOOL HANDLERS =====
+		local toolHandlers = {}
+
+		toolHandlers.get_game_info = {
+			perm = "Inspect",
+			fn = function()
+				local meta = getClientMeta()
+				local stats = service.Stats
+				local lp = service.Players.LocalPlayer
+				local hrp = lp and lp.Character and lp.Character:FindFirstChild("HumanoidRootPart")
+				meta.playerCount = #service.Players:GetPlayers()
+				meta.position = hrp and serialize(hrp.Position) or nil
+				meta.workspaceChildren = #workspace:GetChildren()
+				pcall(function()
+					meta.memoryMb = math.floor(stats:GetTotalMemoryUsageMb() * 10 + 0.5) / 10
+				end)
+				return meta
+			end,
+		}
+
+		toolHandlers.get_permissions = {
+			perm = nil,
+			fn = function()
+				return {
+					enabled = Settings.MCP.Enabled,
+					preset = Settings.MCP.Preset,
+					permissions = Settings.MCP.Permissions,
+				}
+			end,
+		}
+
+		toolHandlers.get_descendants_tree = {
+			perm = "Inspect",
+			fn = function(args)
+				local root, err = resolvePath(args.path or "game")
+				if not root then return { error = err } end
+				local maxDepth = math.clamp(tonumber(args.depth) or 2, 1, 8)
+				local maxNodes = math.clamp(tonumber(args.maxNodes) or 250, 1, 2000)
+				local classFilter = args.classFilter
+				local count = 0
+
+				local function walk(inst, d)
+					count = count + 1
+					local node = {
+						name = inst.Name,
+						className = inst.ClassName,
+						path = getInstPath(inst),
+					}
+					local ok, kids = pcall(inst.GetChildren, inst)
+					if ok and kids then
+						node.childCount = #kids
+						if d < maxDepth and #kids > 0 and count < maxNodes then
+							local list = {}
+							for i = 1, #kids do
+								if count >= maxNodes then
+									node.truncated = true
+									break
+								end
+								local c = kids[i]
+								if not classFilter or classFilter == "" or c:IsA(classFilter) or d + 1 < maxDepth then
+									list[#list + 1] = walk(c, d + 1)
+								end
+							end
+							node.children = list
+						end
+					end
+					return node
+				end
+				return walk(root, 0)
+			end,
+		}
+
+		toolHandlers.search_instances = {
+			perm = "Inspect",
+			fn = function(args)
+				local root, err = resolvePath(args.root or "game")
+				if not root then return { error = err } end
+				local nameQ = args.name and string.lower(tostring(args.name)) or nil
+				local classQ = args.className and tostring(args.className) or nil
+				local tagQ = args.tag and tostring(args.tag) or nil
+				local attrQ = args.attribute and tostring(args.attribute) or nil
+				local limit = math.clamp(tonumber(args.limit) or 80, 1, 500)
+				local results = {}
+				local ok, descs = pcall(root.GetDescendants, root)
+				if not ok then return { error = tostring(descs) } end
+
+				for i = 1, #descs do
+					local inst = descs[i]
+					local match = true
+					if nameQ and not string.find(string.lower(inst.Name), nameQ, 1, true) then match = false end
+					if match and classQ and not inst:IsA(classQ) then match = false end
+					if match and tagQ and not service.CollectionService:HasTag(inst, tagQ) then match = false end
+					if match and attrQ and inst:GetAttribute(attrQ) == nil then match = false end
+					if match then
+						results[#results + 1] = {
+							name = inst.Name,
+							className = inst.ClassName,
+							path = getInstPath(inst),
+						}
+						if #results >= limit then break end
+					end
+				end
+				return { count = #results, results = results }
+			end,
+		}
+
+		toolHandlers.get_instance_properties = {
+			perm = "Inspect",
+			fn = function(args)
+				local inst, err = resolvePath(args.path)
+				if not inst then return { error = err } end
+				local props = {}
+				local filter = args.filter and string.lower(tostring(args.filter)) or nil
+				if API and API.GetMember then
+					local members = API.GetMember(inst.ClassName, "Properties") or {}
+					for i = 1, #members do
+						local m = members[i]
+						if not m.Tags.NotScriptable and (not filter or string.find(string.lower(m.Name), filter, 1, true)) then
+							local ok, val = pcall(function() return inst[m.Name] end)
+							if ok then
+								props[m.Name] = serialize(val, 1)
+							end
+						end
+					end
+				else
+					props.Name = inst.Name
+					props.ClassName = inst.ClassName
+					props.Parent = inst.Parent and getInstPath(inst.Parent) or nil
+				end
+				local attrs = {}
+				pcall(function()
+					for k, v in pairs(inst:GetAttributes()) do
+						attrs[k] = serialize(v, 1)
+					end
+				end)
+				local tags = {}
+				pcall(function() tags = service.CollectionService:GetTags(inst) end)
+				return {
+					path = getInstPath(inst),
+					className = inst.ClassName,
+					properties = props,
+					attributes = attrs,
+					tags = tags,
+				}
+			end,
+		}
+
+		toolHandlers.get_property = {
+			perm = "Inspect",
+			fn = function(args)
+				local inst, err = resolvePath(args.path)
+				if not inst then return { error = err } end
+				local prop = tostring(args.property or "")
+				if args.isAttribute then
+					return { path = getInstPath(inst), attribute = prop, value = serialize(inst:GetAttribute(prop), 0) }
+				end
+				local ok, val = pcall(function() return inst[prop] end)
+				if not ok then return { error = tostring(val) } end
+				return { path = getInstPath(inst), property = prop, value = serialize(val, 0) }
+			end,
+		}
+
+		toolHandlers.list_players = {
+			perm = "Inspect",
+			fn = function()
+				local out = {}
+				for _, p in ipairs(service.Players:GetPlayers()) do
+					local char = p.Character
+					local hrp = char and char:FindFirstChild("HumanoidRootPart")
+					local hum = char and char:FindFirstChildOfClass("Humanoid")
+					out[#out + 1] = {
+						name = p.Name,
+						displayName = p.DisplayName,
+						userId = p.UserId,
+						isLocal = (p == service.Players.LocalPlayer),
+						team = p.Team and p.Team.Name or nil,
+						hasCharacter = char ~= nil,
+						position = hrp and serialize(hrp.Position) or nil,
+						health = hum and hum.Health or nil,
+						maxHealth = hum and hum.MaxHealth or nil,
+					}
+				end
+				return { count = #out, players = out }
+			end,
+		}
+
+		toolHandlers.get_nil_instances = {
+			perm = "Inspect",
+			fn = function(args)
+				if not env.getnilinstances then return { error = "getnilinstances not supported by executor" } end
+				local nameQ = args.name and string.lower(tostring(args.name)) or nil
+				local classQ = args.className and tostring(args.className) or nil
+				local limit = math.clamp(tonumber(args.limit) or 100, 1, 500)
+				local ok, list = pcall(env.getnilinstances)
+				if not ok then return { error = tostring(list) } end
+				local out = {}
+				for i = 1, #list do
+					local inst = list[i]
+					if typeof(inst) == "Instance" then
+						local match = true
+						if nameQ and not string.find(string.lower(inst.Name), nameQ, 1, true) then match = false end
+						if match and classQ and not inst:IsA(classQ) then match = false end
+						if match then
+							out[#out + 1] = { name = inst.Name, className = inst.ClassName }
+							if #out >= limit then break end
+						end
+					end
+				end
+				return { count = #out, instances = out }
+			end,
+		}
+
+		toolHandlers.get_tagged = {
+			perm = "Inspect",
+			fn = function(args)
+				local tag = tostring(args.tag or "")
+				if tag == "" then return { error = "tag required" } end
+				local list = service.CollectionService:GetTagged(tag)
+				local limit = math.clamp(tonumber(args.limit) or 100, 1, 500)
+				local out = {}
+				for i = 1, math.min(#list, limit) do
+					out[#out + 1] = { name = list[i].Name, className = list[i].ClassName, path = getInstPath(list[i]) }
+				end
+				return { tag = tag, count = #list, results = out }
+			end,
+		}
+
+		toolHandlers.dump_visible_ui = {
+			perm = "Inspect",
+			fn = function(args)
+				local lp = service.Players.LocalPlayer
+				local pgui = lp and lp:FindFirstChildOfClass("PlayerGui")
+				if not pgui then return { error = "PlayerGui not found" } end
+				local root = pgui
+				if args.path and args.path ~= "" then
+					local r, err = resolvePath(args.path)
+					if not r then return { error = err } end
+					root = r
+				end
+				local limit = math.clamp(tonumber(args.limit) or 120, 1, 400)
+				local out = {}
+				local function visit(obj)
+					if #out >= limit then return end
+					if obj:IsA("ScreenGui") and not obj.Enabled then return end
+					if obj:IsA("GuiObject") and not obj.Visible then return end
+					if obj:IsA("TextButton") or obj:IsA("ImageButton") or obj:IsA("TextLabel") or obj:IsA("TextBox") then
+						local sz = obj.AbsoluteSize
+						if sz.X > 0 and sz.Y > 0 then
+							local txt = (obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox")) and obj.Text or nil
+							if (txt and txt ~= "") or obj:IsA("GuiButton") or obj:IsA("TextBox") then
+								out[#out + 1] = {
+									className = obj.ClassName,
+									name = obj.Name,
+									path = getInstPath(obj),
+									text = txt and txt:sub(1, 200) or nil,
+									pos = { x = math.floor(obj.AbsolutePosition.X), y = math.floor(obj.AbsolutePosition.Y) },
+									size = { w = math.floor(sz.X), h = math.floor(sz.Y) },
+								}
+							end
+						end
+					end
+					for _, c in ipairs(obj:GetChildren()) do
+						visit(c)
+						if #out >= limit then break end
+					end
+				end
+				visit(root)
+				return { count = #out, elements = out }
+			end,
+		}
+
+		toolHandlers.get_selected = {
+			perm = "Inspect",
+			fn = function()
+				local out = {}
+				if Explorer and Explorer.Selection and Explorer.Selection.List then
+					for _, node in ipairs(Explorer.Selection.List) do
+						if node.Obj then
+							out[#out + 1] = { name = node.Obj.Name, className = node.Obj.ClassName, path = getInstPath(node.Obj) }
+						end
+					end
+				end
+				return { count = #out, selected = out }
+			end,
+		}
+
+		toolHandlers.select_instance = {
+			perm = "Inspect",
+			fn = function(args)
+				local inst, err = resolvePath(args.path)
+				if not inst then return { error = err } end
+				local nodeMap = (Explorer and Explorer.Nodes) or nodes
+				local sel = (Explorer and Explorer.Selection) or selection
+				if nodeMap and sel then
+					local node = nodeMap[inst]
+					if node then
+						sel:Set(node)
+						if Explorer and Explorer.ViewNode then pcall(Explorer.ViewNode, node) end
+						return { ok = true, path = getInstPath(inst) }
+					end
+				end
+				return { error = "Instance not indexed in Explorer" }
+			end,
+		}
+
+		toolHandlers.search_scripts = {
+			perm = "Decompile",
+			fn = function(args)
+				local root, err = resolvePath(args.root or "game")
+				if not root then return { error = err } end
+				local nameQ = args.name and string.lower(tostring(args.name)) or nil
+				local limit = math.clamp(tonumber(args.limit) or 100, 1, 500)
+				local results = {}
+				local ok, descs = pcall(root.GetDescendants, root)
+				if not ok then return { error = tostring(descs) } end
+				for i = 1, #descs do
+					local inst = descs[i]
+					if inst:IsA("LuaSourceContainer") then
+						if not nameQ or string.find(string.lower(inst.Name), nameQ, 1, true) then
+							results[#results + 1] = {
+								name = inst.Name,
+								className = inst.ClassName,
+								path = getInstPath(inst),
+							}
+							if #results >= limit then break end
+						end
+					end
+				end
+				return { count = #results, scripts = results }
+			end,
+		}
+
+		toolHandlers.get_script_content = {
+			perm = "Decompile",
+			fn = function(args)
+				local inst, err = resolvePath(args.path)
+				if not inst then return { error = err } end
+				if not inst:IsA("LuaSourceContainer") then return { error = "Instance is not a script: " .. inst.ClassName } end
+				local src = nil
+				if env.decompile then
+					local ok, out = pcall(env.decompile, inst)
+					if ok and type(out) == "string" then src = out end
+				end
+				if not src then
+					local ok, s = pcall(function() return inst.Source end)
+					if ok and type(s) == "string" then src = s end
+				end
+				if not src then return { error = "Could not decompile script (no decompiler available)" } end
+				local lines = string.split(src, "\n")
+				local startL = math.max(1, tonumber(args.startLine) or 1)
+				local endL = math.min(#lines, tonumber(args.endLine) or math.min(#lines, startL + 399))
+				local slice = {}
+				for i = startL, endL do
+					slice[#slice + 1] = lines[i]
+				end
+				return {
+					path = getInstPath(inst),
+					className = inst.ClassName,
+					totalLines = #lines,
+					startLine = startL,
+					endLine = endL,
+					content = table.concat(slice, "\n"),
+				}
+			end,
+		}
+
+		toolHandlers.script_grep = {
+			perm = "Decompile",
+			fn = function(args)
+				local pattern = tostring(args.query or "")
+				if pattern == "" then return { error = "query required" } end
+				local root, err = resolvePath(args.root or "game.ReplicatedStorage")
+				if not root then return { error = err } end
+				local maxScripts = math.clamp(tonumber(args.maxScripts) or 25, 1, 100)
+				local maxMatches = math.clamp(tonumber(args.maxMatches) or 50, 1, 200)
+				local lowerQ = string.lower(pattern)
+				local matches = {}
+				local scanned = 0
+
+				local ok, descs = pcall(root.GetDescendants, root)
+				if not ok then return { error = tostring(descs) } end
+				for i = 1, #descs do
+					if scanned >= maxScripts or #matches >= maxMatches then break end
+					local inst = descs[i]
+					if inst:IsA("LocalScript") or inst:IsA("ModuleScript") then
+						scanned = scanned + 1
+						local okD, src = pcall(env.decompile or function() return "" end, inst)
+						if okD and type(src) == "string" and #src > 0 then
+							local lines = string.split(src, "\n")
+							for ln, line in ipairs(lines) do
+								if string.find(string.lower(line), lowerQ, 1, true) then
+									matches[#matches + 1] = {
+										path = getInstPath(inst),
+										line = ln,
+										text = line:sub(1, 220),
+									}
+									if #matches >= maxMatches then break end
+								end
+							end
+						end
+					end
+				end
+				return { scanned = scanned, count = #matches, matches = matches }
+			end,
+		}
+
+		toolHandlers.get_script_strings = {
+			perm = "Decompile",
+			fn = function(args)
+				local inst, err = resolvePath(args.path)
+				if not inst then return { error = err } end
+				if not inst:IsA("LuaSourceContainer") then return { error = "Not a script" } end
+				local seen = {}
+				local out = {}
+				local limit = math.clamp(tonumber(args.limit) or 200, 1, 1000)
+				local ok, src = pcall(env.decompile or function() return "" end, inst)
+				if ok and type(src) == "string" then
+					for s in src:gmatch('"([^"\\]+)"') do
+						if #s >= 2 and not seen[s] then
+							seen[s] = true
+							out[#out + 1] = s:sub(1, 200)
+							if #out >= limit then break end
+						end
+					end
+				end
+				return { path = getInstPath(inst), count = #out, strings = out }
+			end,
+		}
+
+		toolHandlers.open_in_notepad = {
+			perm = "Decompile",
+			fn = function(args)
+				if not ScriptViewer or not ScriptViewer.Window then return { error = "ScriptViewer unavailable" } end
+				if args.path and args.path ~= "" then
+					local inst, err = resolvePath(args.path)
+					if not inst then return { error = err } end
+					if ScriptViewer.ViewScript then
+						pcall(ScriptViewer.ViewScript, inst)
+						return { ok = true, path = getInstPath(inst) }
+					end
+				elseif args.code then
+					ScriptViewer.Window:Show()
+					if ScriptViewer.CodeFrame and ScriptViewer.CodeFrame.SetText then
+						ScriptViewer.CodeFrame:SetText(tostring(args.code))
+					end
+					return { ok = true }
+				end
+				return { error = "Provide path or code" }
+			end,
+		}
+
+		toolHandlers.check_script = {
+			perm = "Execute",
+			fn = function(args)
+				local code = tostring(args.code or "")
+				local fn, err = loadstring(code)
+				if fn then return { ok = true } end
+				return { ok = false, error = tostring(err) }
+			end,
+		}
+
+		toolHandlers.eval = {
+			perm = "Execute",
+			fn = function(args)
+				local expr = tostring(args.expression or args.code or "")
+				if expr == "" then return { error = "expression required" } end
+				local fn, err = loadstring("return " .. expr)
+				if not fn then
+					fn, err = loadstring(expr)
+				end
+				if not fn then return { error = "syntax error: " .. tostring(err) } end
+				local logs = {}
+				local fenv = setmetatable({
+					print = function(...)
+						local parts = {}
+						for i = 1, select("#", ...) do parts[i] = tostring(select(i, ...)) end
+						logs[#logs + 1] = table.concat(parts, "\t")
+					end,
+					warn = function(...)
+						local parts = {}
+						for i = 1, select("#", ...) do parts[i] = tostring(select(i, ...)) end
+						logs[#logs + 1] = "[WARN] " .. table.concat(parts, "\t")
+					end,
+				}, { __index = getfenv(0) })
+				pcall(setfenv, fn, fenv)
+				local ok, res = pcall(fn)
+				if not ok then return { error = tostring(res), output = table.concat(logs, "\n") } end
+				return { ok = true, value = serialize(res, 0), output = table.concat(logs, "\n") }
+			end,
+		}
+
+		toolHandlers.execute = {
+			perm = "Execute",
+			fn = function(args)
+				local code = tostring(args.code or "")
+				if code == "" then return { error = "code required" } end
+				local fn, err = loadstring(code)
+				if not fn then return { error = "syntax error: " .. tostring(err) } end
+				local logs = {}
+				local fenv = setmetatable({
+					print = function(...)
+						local parts = {}
+						for i = 1, select("#", ...) do parts[i] = tostring(select(i, ...)) end
+						logs[#logs + 1] = table.concat(parts, "\t")
+					end,
+					warn = function(...)
+						local parts = {}
+						for i = 1, select("#", ...) do parts[i] = tostring(select(i, ...)) end
+						logs[#logs + 1] = "[WARN] " .. table.concat(parts, "\t")
+					end,
+				}, { __index = getfenv(0) })
+				pcall(setfenv, fn, fenv)
+				local ok, res = pcall(fn)
+				if not ok then return { error = tostring(res), output = table.concat(logs, "\n") } end
+				return { ok = true, result = serialize(res, 0), output = table.concat(logs, "\n") }
+			end,
+		}
+
+		toolHandlers.set_property = {
+			perm = "Modify",
+			fn = function(args)
+				local inst, err = resolvePath(args.path)
+				if not inst then return { error = err } end
+				local prop = tostring(args.property or "")
+				if args.isAttribute then
+					local val = parseValue(args.value, args.valueType)
+					local ok, e = pcall(inst.SetAttribute, inst, prop, val)
+					if not ok then return { error = tostring(e) } end
+					return { ok = true, path = getInstPath(inst), attribute = prop }
+				end
+				local curType = args.valueType
+				if not curType then
+					local okT, curVal = pcall(function() return inst[prop] end)
+					if okT and curVal ~= nil then curType = typeof(curVal) end
+				end
+				local val = parseValue(args.value, curType)
+				local ok, e = pcall(function() inst[prop] = val end)
+				if not ok then return { error = tostring(e) } end
+				return { ok = true, path = getInstPath(inst), property = prop, value = serialize(inst[prop], 0) }
+			end,
+		}
+
+		toolHandlers.create_instance = {
+			perm = "Modify",
+			fn = function(args)
+				local parent, err = resolvePath(args.parent or "game.Workspace")
+				if not parent then return { error = err } end
+				local cls = tostring(args.className or "")
+				if cls == "" then return { error = "className required" } end
+				local ok, inst = pcall(Instance.new, cls)
+				if not ok then return { error = tostring(inst) } end
+				if type(args.properties) == "table" then
+					for k, v in pairs(args.properties) do
+						local okT, curVal = pcall(function() return inst[k] end)
+						local pv = parseValue(v, okT and curVal ~= nil and typeof(curVal) or nil)
+						pcall(function() inst[k] = pv end)
+					end
+				end
+				if args.name then inst.Name = tostring(args.name) end
+				inst.Parent = parent
+				return { ok = true, path = getInstPath(inst), className = inst.ClassName }
+			end,
+		}
+
+		toolHandlers.clone_instance = {
+			perm = "Modify",
+			fn = function(args)
+				local inst, err = resolvePath(args.path)
+				if not inst then return { error = err } end
+				local targetParent = inst.Parent
+				if args.parent and args.parent ~= "" then
+					local p, perr = resolvePath(args.parent)
+					if not p then return { error = perr } end
+					targetParent = p
+				end
+				local ok, cloned = pcall(inst.Clone, inst)
+				if not ok or not cloned then return { error = "clone failed: " .. tostring(cloned) } end
+				if args.name then cloned.Name = tostring(args.name) end
+				cloned.Parent = targetParent
+				return { ok = true, path = getInstPath(cloned) }
+			end,
+		}
+
+		toolHandlers.destroy_instance = {
+			perm = "Modify",
+			fn = function(args)
+				local inst, err = resolvePath(args.path)
+				if not inst then return { error = err } end
+				local p = getInstPath(inst)
+				local ok, e = pcall(inst.Destroy, inst)
+				if not ok then return { error = tostring(e) } end
+				return { ok = true, destroyed = p }
+			end,
+		}
+
+		toolHandlers.teleport_player = {
+			perm = "Modify",
+			fn = function(args)
+				local lp = service.Players.LocalPlayer
+				local char = lp and lp.Character
+				local hrp = char and char:FindFirstChild("HumanoidRootPart")
+				if not hrp then return { error = "LocalPlayer has no HumanoidRootPart" } end
+				local cf
+				if args.targetPath and args.targetPath ~= "" then
+					local inst, err = resolvePath(args.targetPath)
+					if not inst then return { error = err } end
+					if inst:IsA("BasePart") then cf = inst.CFrame + Vector3.new(0, 3, 0)
+					elseif inst:IsA("Model") then cf = inst:GetPivot() + Vector3.new(0, 3, 0)
+					else return { error = "Target must be BasePart or Model" } end
+				elseif args.playerName and args.playerName ~= "" then
+					local target = service.Players:FindFirstChild(tostring(args.playerName))
+					local tHrp = target and target.Character and target.Character:FindFirstChild("HumanoidRootPart")
+					if not tHrp then return { error = "Target player character not found" } end
+					cf = tHrp.CFrame + Vector3.new(0, 3, 0)
+				elseif args.x ~= nil and args.y ~= nil and args.z ~= nil then
+					cf = CFrame.new(tonumber(args.x), tonumber(args.y), tonumber(args.z))
+				else
+					return { error = "Provide x/y/z, targetPath, or playerName" }
+				end
+				hrp.CFrame = cf
+				return { ok = true, position = serialize(hrp.Position) }
+			end,
+		}
+
+		toolHandlers.list_remotes = {
+			perm = "Remotes",
+			fn = function(args)
+				local root, err = resolvePath(args.root or "game")
+				if not root then return { error = err } end
+				local nameQ = args.name and string.lower(tostring(args.name)) or nil
+				local limit = math.clamp(tonumber(args.limit) or 120, 1, 500)
+				local out = {}
+				local ok, descs = pcall(root.GetDescendants, root)
+				if not ok then return { error = tostring(descs) } end
+				for i = 1, #descs do
+					local inst = descs[i]
+					if inst:IsA("RemoteEvent") or inst:IsA("RemoteFunction") or inst:IsA("UnreliableRemoteEvent") or inst:IsA("BindableEvent") or inst:IsA("BindableFunction") then
+						if not nameQ or string.find(string.lower(inst.Name), nameQ, 1, true) then
+							out[#out + 1] = { name = inst.Name, className = inst.ClassName, path = getInstPath(inst) }
+							if #out >= limit then break end
+						end
+					end
+				end
+				return { count = #out, remotes = out }
+			end,
+		}
+
+		toolHandlers.fire_remote = {
+			perm = "Remotes",
+			fn = function(args)
+				local inst, err = resolvePath(args.path)
+				if not inst then return { error = err } end
+				local rawArgs = type(args.args) == "table" and args.args or {}
+				local parsed = {}
+				for i = 1, #rawArgs do
+					parsed[i] = parseValue(rawArgs[i])
+				end
+				if inst:IsA("RemoteEvent") or inst:IsA("UnreliableRemoteEvent") then
+					local ok, e = pcall(inst.FireServer, inst, table.unpack(parsed))
+					if not ok then return { error = tostring(e) } end
+					return { ok = true, method = "FireServer", path = getInstPath(inst) }
+				elseif inst:IsA("RemoteFunction") then
+					local ok, res = pcall(inst.InvokeServer, inst, table.unpack(parsed))
+					if not ok then return { error = tostring(res) } end
+					return { ok = true, method = "InvokeServer", path = getInstPath(inst), result = serialize(res, 0) }
+				elseif inst:IsA("BindableEvent") then
+					local ok, e = pcall(inst.Fire, inst, table.unpack(parsed))
+					if not ok then return { error = tostring(e) } end
+					return { ok = true, method = "Fire", path = getInstPath(inst) }
+				elseif inst:IsA("BindableFunction") then
+					local ok, res = pcall(inst.Invoke, inst, table.unpack(parsed))
+					if not ok then return { error = tostring(res) } end
+					return { ok = true, method = "Invoke", path = getInstPath(inst), result = serialize(res, 0) }
+				end
+				return { error = "Unsupported remote type: " .. inst.ClassName }
+			end,
+		}
+
+		toolHandlers.remote_spy = {
+			perm = "Remotes",
+			fn = function(args)
+				if not env.hookmetamethod or not env.getnamecallmethod then
+					return { error = "hookmetamethod/getnamecallmethod not supported by executor" }
+				end
+				local duration = math.clamp(tonumber(args.duration) or 4, 0.5, 15)
+				local filter = args.filter and string.lower(tostring(args.filter)) or nil
+				local limit = math.clamp(tonumber(args.limit) or 60, 1, 200)
+				local calls = {}
+				local active = true
+
+				local oldNc
+				oldNc = env.hookmetamethod(game, "__namecall", function(self, ...)
+					if active and #calls < limit and typeof(self) == "Instance" then
+						local m = env.getnamecallmethod()
+						if (m == "FireServer" or m == "InvokeServer") and (self:IsA("RemoteEvent") or self:IsA("RemoteFunction") or self:IsA("UnreliableRemoteEvent")) then
+							if not filter or string.find(string.lower(self.Name), filter, 1, true) then
+								local a = { ... }
+								calls[#calls + 1] = {
+									time = math.floor(os.clock() * 1000) / 1000,
+									method = m,
+									name = self.Name,
+									className = self.ClassName,
+									path = getInstPath(self),
+									args = serialize(a, 1),
+								}
+							end
+						end
+					end
+					return oldNc(self, ...)
+				end)
+
+				task.wait(duration)
+				active = false
+				pcall(env.hookmetamethod, game, "__namecall", oldNc)
+				return { duration = duration, count = #calls, calls = calls }
+			end,
+		}
+
+		toolHandlers.list_connections = {
+			perm = "Remotes",
+			fn = function(args)
+				if not env.getconnections then return { error = "getconnections not supported by executor" } end
+				local inst, err = resolvePath(args.path)
+				if not inst then return { error = err } end
+				local sigName = tostring(args.signal or "")
+				if sigName == "" then return { error = "signal name required (e.g. Activated, OnClientEvent)" } end
+				local okS, sig = pcall(function() return inst[sigName] end)
+				if not okS or not sig then return { error = "signal not found: " .. sigName } end
+				local okC, conns = pcall(env.getconnections, sig)
+				if not okC then return { error = tostring(conns) } end
+				local out = {}
+				for i, c in ipairs(conns) do
+					local info = { index = i, enabled = c.Enabled }
+					pcall(function()
+						if c.Function and debug and debug.info then
+							local src, line, name = debug.info(c.Function, "sln")
+							info.source = src
+							info.line = line
+							info.funcName = name
+						end
+					end)
+					out[#out + 1] = info
+				end
+				return { path = getInstPath(inst), signal = sigName, count = #out, connections = out }
+			end,
+		}
+
+		toolHandlers.get_console_output = {
+			perm = "Inspect",
+			fn = function(args)
+				local limit = math.clamp(tonumber(args.limit) or 60, 1, 300)
+				local filter = args.filter and string.lower(tostring(args.filter)) or nil
+				local history = service.LogService:GetLogHistory()
+				local out = {}
+				for i = math.max(1, #history - limit * 3), #history do
+					local entry = history[i]
+					if entry then
+						local msg = tostring(entry.message or "")
+						if not filter or string.find(string.lower(msg), filter, 1, true) then
+							out[#out + 1] = {
+								type = tostring(entry.messageType),
+								timestamp = entry.timestamp,
+								message = msg:sub(1, 500),
+							}
+						end
+					end
+				end
+				if #out > limit then
+					local trimmed = {}
+					for i = #out - limit + 1, #out do trimmed[#trimmed + 1] = out[i] end
+					out = trimmed
+				end
+				return { count = #out, lines = out }
+			end,
+		}
+
+		toolHandlers.profile_frames = {
+			perm = "Inspect",
+			fn = function(args)
+				local durationMs = math.clamp(tonumber(args.durationMs) or 1000, 200, 5000)
+				local frames = 0
+				local total = 0
+				local worst = 0
+				local slow = 0
+				local conn
+				conn = service.RunService.RenderStepped:Connect(function(dt)
+					local ms = dt * 1000
+					frames = frames + 1
+					total = total + ms
+					if ms > worst then worst = ms end
+					if ms > 33.3 then slow = slow + 1 end
+				end)
+				task.wait(durationMs / 1000)
+				conn:Disconnect()
+				local avg = frames > 0 and (total / frames) or 0
+				return {
+					frames = frames,
+					durationMs = durationMs,
+					avgFrameMs = math.floor(avg * 100 + 0.5) / 100,
+					fps = avg > 0 and math.floor(1000 / avg + 0.5) or 0,
+					worstFrameMs = math.floor(worst * 100 + 0.5) / 100,
+					slowFrames = slow,
+				}
+			end,
+		}
+
+		toolHandlers.click_button = {
+			perm = "UIAuto",
+			fn = function(args)
+				local inst, err = resolvePath(args.path)
+				if not inst then return { error = err } end
+				if not inst:IsA("GuiButton") then return { error = "Not a GuiButton: " .. inst.ClassName } end
+				local fired = 0
+				if env.firesignal then
+					for _, sig in ipairs({"Activated", "MouseButton1Down", "MouseButton1Up", "MouseButton1Click"}) do
+						local ok = pcall(env.firesignal, inst[sig])
+						if ok then fired = fired + 1 end
+					end
+				elseif env.getconnections then
+					for _, sig in ipairs({"Activated", "MouseButton1Click"}) do
+						local ok, conns = pcall(env.getconnections, inst[sig])
+						if ok and conns then
+							for _, c in ipairs(conns) do pcall(c.Fire, c) fired = fired + 1 end
+						end
+					end
+				else
+					return { error = "firesignal/getconnections not available" }
+				end
+				return { ok = true, path = getInstPath(inst), signalsFired = fired }
+			end,
+		}
+
+		toolHandlers.type_text_box = {
+			perm = "UIAuto",
+			fn = function(args)
+				local inst, err = resolvePath(args.path)
+				if not inst then return { error = err } end
+				if not inst:IsA("TextBox") then return { error = "Not a TextBox: " .. inst.ClassName } end
+				inst:CaptureFocus()
+				inst.Text = tostring(args.text or "")
+				if args.submit ~= false then
+					task.wait(0.05)
+					inst:ReleaseFocus(true)
+				end
+				return { ok = true, path = getInstPath(inst), text = inst.Text }
+			end,
+		}
+
+		toolHandlers.list_files = {
+			perm = "Files",
+			fn = function(args)
+				if not env.listfiles then return { error = "listfiles not supported" } end
+				local folder = tostring(args.path or "")
+				local ok, list = pcall(env.listfiles, folder)
+				if not ok then return { error = tostring(list) } end
+				return { path = folder, count = #list, files = list }
+			end,
+		}
+
+		toolHandlers.read_file = {
+			perm = "Files",
+			fn = function(args)
+				if not env.readfile then return { error = "readfile not supported" } end
+				local p = tostring(args.path or "")
+				if p == "" then return { error = "path required" } end
+				local ok, content = pcall(env.readfile, p)
+				if not ok then return { error = tostring(content) } end
+				if #content > 60000 then content = content:sub(1, 60000) .. "\n...(truncated)" end
+				return { path = p, content = content }
+			end,
+		}
+
+		toolHandlers.write_file = {
+			perm = "Files",
+			fn = function(args)
+				if not env.writefile then return { error = "writefile not supported" } end
+				local p = tostring(args.path or "")
+				if p == "" then return { error = "path required" } end
+				local ok, e = pcall(env.writefile, p, tostring(args.content or ""))
+				if not ok then return { error = tostring(e) } end
+				return { ok = true, path = p }
+			end,
+		}
+
+		toolHandlers.save_instance = {
+			perm = "Files",
+			fn = function(args)
+				if not SaveInstance or not SaveInstance.Save then
+					return { error = "SaveInstance module unavailable" }
+				end
+				task.spawn(function()
+					pcall(SaveInstance.Save, args or {})
+				end)
+				return { ok = true, note = "SaveInstance started in background" }
+			end,
+		}
+
+		-- Dispatch a single incoming bridge command
+		local function dispatchCommand(msg)
+			local id = msg.id
+			local cmd = msg.tool or msg.cmd
+			local args = type(msg.args) == "table" and msg.args or {}
+
+			-- Verify optional AuthToken if configured
+			local expectedToken = Settings.MCP and Settings.MCP.AuthToken or ""
+			if expectedToken ~= "" and msg.token ~= expectedToken then
+				return { id = id, ok = false, error = "Invalid MCP auth token." }
+			end
+
+			if cmd == "ping" then
+				return { id = id, ok = true, result = getClientMeta() }
+			end
+
+			local handler = toolHandlers[cmd]
+			if not handler then
+				return { id = id, ok = false, error = "Unknown DarkDex MCP tool: " .. tostring(cmd) }
+			end
+
+			local allowed, denyReason = hasPerm(handler.perm)
+			if not allowed then
+				return { id = id, ok = false, error = denyReason }
+			end
+
+			MCP.RequestCount = MCP.RequestCount + 1
+			notifyStatus()
+
+			local ok, res = pcall(handler.fn, args)
+			if not ok then
+				return { id = id, ok = false, error = tostring(res) }
+			end
+			if type(res) == "table" and res.error then
+				return { id = id, ok = false, error = res.error, result = res }
+			end
+			return { id = id, ok = true, result = res }
+		end
+
+		local function getWebSocketConnect()
+			if WebSocket and WebSocket.connect then return WebSocket.connect end
+			if syn and syn.websocket and syn.websocket.connect then return syn.websocket.connect end
+			if websocket and websocket.connect then return websocket.connect end
+			if env.WebSocket and env.WebSocket.connect then return env.WebSocket.connect end
+			return nil
+		end
+
+		local function getHttpRequest()
+			return env.request or request or http_request or (syn and syn.request) or (http and http.request)
+		end
+
+		local function safeJsonEncode(tbl)
+			local ok, s = pcall(HttpService.JSONEncode, HttpService, tbl)
+			if ok then return s end
+			return HttpService:JSONEncode({ id = tbl.id, ok = false, error = "JSON encode failed" })
+		end
+
+		function MCP.Stop()
+			running = false
+			loopGeneration = loopGeneration + 1
+			if activeWs then
+				pcall(function() activeWs:Close() end)
+				activeWs = nil
+			end
+			setStatus(false, "Disconnected", "none")
+		end
+
+		function MCP.Start()
+			if not Settings.MCP or not Settings.MCP.Enabled then
+				MCP.Stop()
+				return
+			end
+			-- Cleanly stop any previous DarkDex instance's MCP bridge in the same Roblox session
+			if env.getgenv then
+				local okG, gv = pcall(env.getgenv)
+				if okG and type(gv) == "table" then
+					if type(gv.__DARKDEX_MCP_STOP) == "function" then
+						pcall(gv.__DARKDEX_MCP_STOP)
+					end
+					gv.__DARKDEX_MCP_STOP = MCP.Stop
+				end
+			end
+			MCP.Stop()
+			running = true
+			local myGen = loopGeneration
+			if not MCP.ClientId then
+				MCP.ClientId = "dex-" .. tostring(game.PlaceId) .. "-" .. tostring(math.random(10000, 99999))
+			end
+
+			task.spawn(function()
+				local wsConnect = getWebSocketConnect()
+				local httpReq = getHttpRequest()
+				local failCount = 0
+
+				while running and myGen == loopGeneration do
+					if not Settings.MCP.Enabled then
+						setStatus(false, "Disabled", "none")
+						break
+					end
+
+					local host = (Settings.MCP.Host and Settings.MCP.Host ~= "" and Settings.MCP.Host) or "127.0.0.1"
+					local port = tonumber(Settings.MCP.Port) or 17420
+					local baseHttp = "http://" .. host .. ":" .. tostring(port)
+					local baseWs = "ws://" .. host .. ":" .. tostring(port) .. "/dex"
+
+					setStatus(false, "Waiting for MCP server (" .. host .. ":" .. tostring(port) .. ")", "none")
+
+					-- 1) Primary: WebSocket transport
+					local wsWorked = false
+					if wsConnect then
+						local okW, ws = pcall(wsConnect, baseWs)
+						if okW and ws then
+							wsWorked = true
+							activeWs = ws
+							failCount = 0
+							setStatus(true, "Connected (WebSocket)", "ws")
+
+							local closed = false
+							pcall(function()
+								ws:Send(safeJsonEncode({ type = "hello", meta = getClientMeta(), token = Settings.MCP.AuthToken or "" }))
+							end)
+
+							ws.OnMessage:Connect(function(raw)
+								if not running or myGen ~= loopGeneration then return end
+								local okD, msg = pcall(HttpService.JSONDecode, HttpService, raw)
+								if not okD or type(msg) ~= "table" then return end
+								if msg.type == "ping" then
+									pcall(function() ws:Send(safeJsonEncode({ type = "pong", meta = getClientMeta() })) end)
+									return
+								end
+								if msg.type == "call" then
+									task.spawn(function()
+										local resp = dispatchCommand(msg)
+										resp.type = "reply"
+										if not closed and activeWs == ws then
+											pcall(function() ws:Send(safeJsonEncode(resp)) end)
+										end
+									end)
+								end
+							end)
+
+							ws.OnClose:Connect(function()
+								closed = true
+							end)
+
+							local lastHb = os.clock()
+							while running and myGen == loopGeneration and not closed do
+								task.wait(0.5)
+								if os.clock() - lastHb >= 8 then
+									lastHb = os.clock()
+									local okSend = pcall(function()
+										ws:Send(safeJsonEncode({ type = "heartbeat", meta = getClientMeta() }))
+									end)
+									if not okSend then closed = true end
+								end
+							end
+
+							if activeWs == ws then activeWs = nil end
+							pcall(function() ws:Close() end)
+							if running and myGen == loopGeneration then
+								setStatus(false, "Reconnecting...", "none")
+							end
+						end
+					end
+
+					-- 2) Fallback: HTTP Long-Poll transport
+					if not wsWorked and httpReq and running and myGen == loopGeneration then
+						local okReg, regResp = pcall(httpReq, {
+							Url = baseHttp .. "/register",
+							Method = "POST",
+							Headers = { ["Content-Type"] = "application/json" },
+							Body = safeJsonEncode({ meta = getClientMeta(), token = Settings.MCP.AuthToken or "" }),
+						})
+						if okReg and regResp and regResp.StatusCode == 200 then
+							failCount = 0
+							setStatus(true, "Connected (HTTP)", "http")
+							while running and myGen == loopGeneration and Settings.MCP.Enabled do
+								local okP, pollResp = pcall(httpReq, {
+									Url = baseHttp .. "/poll?clientId=" .. HttpService:UrlEncode(MCP.ClientId),
+									Method = "GET",
+								})
+								if not okP or not pollResp or (pollResp.StatusCode ~= 200 and pollResp.StatusCode ~= 204) then
+									break
+								end
+								if pollResp.StatusCode == 200 and pollResp.Body and pollResp.Body ~= "" then
+									local okD, msg = pcall(HttpService.JSONDecode, HttpService, pollResp.Body)
+									if okD and type(msg) == "table" and msg.type == "call" then
+										task.spawn(function()
+											local resp = dispatchCommand(msg)
+											resp.clientId = MCP.ClientId
+											pcall(httpReq, {
+												Url = baseHttp .. "/reply",
+												Method = "POST",
+												Headers = { ["Content-Type"] = "application/json" },
+												Body = safeJsonEncode(resp),
+											})
+										end)
+									end
+								end
+							end
+							if running and myGen == loopGeneration then
+								setStatus(false, "Reconnecting...", "none")
+							end
+						end
+					end
+
+					if not running or myGen ~= loopGeneration then break end
+					failCount = math.min(failCount + 1, 6)
+					task.wait(math.min(1.5 * failCount, 5))
+				end
+			end)
+		end
+
+		return MCP
+	end)()
+	-- DarkDex Settings Window (Theme Selector + MCP Bridge & Permissions)
+	Main.SettingsUI = (function()
+		local SUI = {}
+		SUI.Window = nil
+
+		function SUI.Init()
+			if SUI.Window then return SUI.Window end
+
+			local window = Lib.Window.new()
+			window:SetTitle("Settings")
+			window:Resize(456, 510)
+			window.MinX = 410
+			window.MinY = 440
+			SUI.Window = window
+
+			local content = window.GuiElems.Content
+			content.BackgroundColor3 = UI.Colors.Surface1
+
+			-- Segmented top tab bar
+			local tabBar = Instance.new("Frame", content)
+			tabBar.BackgroundColor3 = UI.Colors.Surface2
+			tabBar.BorderSizePixel = 0
+			tabBar.Size = UDim2.new(1, -24, 0, 34)
+			tabBar.Position = UDim2.new(0, 12, 0, 12)
+			UI.Corner(tabBar, 9)
+			UI.Pad(tabBar, 4, 4, 4, 4)
+
+			local tabLayout = Instance.new("UIListLayout", tabBar)
+			tabLayout.FillDirection = Enum.FillDirection.Horizontal
+			tabLayout.Padding = UDim.new(0, 6)
+			tabLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+
+			local pages = {}
+			local tabBtns = {}
+			local activeTab = "Appearance"
+
+			local function makeTabBtn(id, label)
+				local btn = Instance.new("TextButton", tabBar)
+				btn.AutoButtonColor = false
+				btn.BorderSizePixel = 0
+				btn.BackgroundColor3 = UI.Colors.Accent
+				btn.BackgroundTransparency = 1
+				btn.Size = UDim2.new(0.5, -3, 1, 0)
+				btn.FontFace = UI.F_BOLD
+				btn.TextSize = 12
+				btn.TextColor3 = UI.Colors.TextMuted
+				btn.Text = label
+				UI.Corner(btn, 6)
+				tabBtns[id] = btn
+				return btn
+			end
+
+			local tabAppearance = makeTabBtn("Appearance", "Appearance")
+			local tabMCP = makeTabBtn("MCP", "MCP Bridge")
+
+			local function makePage(id)
+				local sc = Instance.new("ScrollingFrame", content)
+				sc.BackgroundTransparency = 1
+				sc.BorderSizePixel = 0
+				sc.Position = UDim2.new(0, 0, 0, 56)
+				sc.Size = UDim2.new(1, 0, 1, -56)
+				sc.CanvasSize = UDim2.new(0, 0, 0, 0)
+				sc.AutomaticCanvasSize = Enum.AutomaticSize.Y
+				sc.ScrollBarThickness = 4
+				sc.ScrollBarImageColor3 = UI.Colors.SurfaceHover
+				sc.Visible = (id == activeTab)
+				UI.Pad(sc, 14, 16, 4, 14)
+
+				local lay = Instance.new("UIListLayout", sc)
+				lay.Padding = UDim.new(0, 10)
+				lay.SortOrder = Enum.SortOrder.LayoutOrder
+				pages[id] = sc
+				return sc
+			end
+
+			local appearancePage = makePage("Appearance")
+			local mcpPage = makePage("MCP")
+
+			local function paintTabs()
+				for id, btn in pairs(tabBtns) do
+					local isAct = (id == activeTab)
+					UI.Tween(btn, {
+						BackgroundColor3 = isAct and UI.Colors.Accent or UI.Colors.Surface3,
+						BackgroundTransparency = isAct and 0 or 1,
+						TextColor3 = isAct and UI.Colors.TextBright or UI.Colors.TextMuted,
+					}, UI.TI_FAST)
+				end
+				for id, pg in pairs(pages) do
+					pg.Visible = (id == activeTab)
+				end
+			end
+
+			tabAppearance.MouseButton1Click:Connect(function() activeTab = "Appearance" paintTabs() end)
+			tabMCP.MouseButton1Click:Connect(function() activeTab = "MCP" paintTabs() end)
+			paintTabs()
+
+			local function addSectionTitle(parent, text, order)
+				local lbl = Instance.new("TextLabel", parent)
+				lbl.BackgroundTransparency = 1
+				lbl.LayoutOrder = order
+				lbl.Size = UDim2.new(1, 0, 0, 18)
+				lbl.FontFace = UI.F_BOLD
+				lbl.TextSize = 11
+				lbl.TextColor3 = UI.Colors.TextDim
+				lbl.TextXAlignment = Enum.TextXAlignment.Left
+				lbl.Text = string.upper(text)
+				return lbl
+			end
+
+			local function addToggleCard(parent, title, initial, order, onChange)
+				local row = Instance.new("Frame", parent)
+				row.BackgroundColor3 = UI.Colors.Surface2
+				row.BorderSizePixel = 0
+				row.LayoutOrder = order
+				row.Size = UDim2.new(1, 0, 0, 36)
+				UI.Corner(row, 8)
+				UI.Pad(row, 12, 12, 0, 0)
+
+				local lbl = Instance.new("TextLabel", row)
+				lbl.BackgroundTransparency = 1
+				lbl.Size = UDim2.new(1, -34, 1, 0)
+				lbl.FontFace = UI.F_SEMI
+				lbl.TextSize = 12
+				lbl.TextColor3 = UI.Colors.Text
+				lbl.TextXAlignment = Enum.TextXAlignment.Left
+				lbl.TextTruncate = Enum.TextTruncate.AtEnd
+				lbl.Text = title
+
+				local cb = Lib.Checkbox.new(1)
+				cb.Gui.Parent = row
+				cb.Gui.AnchorPoint = Vector2.new(1, 0.5)
+				cb.Gui.Position = UDim2.new(1, 0, 0.5, 0)
+				cb.Gui.Size = UDim2.new(0, 18, 0, 18)
+				cb:SetState(initial)
+				cb.OnInput:Connect(function()
+					if onChange then onChange(cb.Toggled) end
+				end)
+				return cb, row
+			end
+
+			-- ==================== APPEARANCE PAGE ====================
+			addSectionTitle(appearancePage, "Theme", 1)
+
+			local themeGrid = Instance.new("Frame", appearancePage)
+			themeGrid.BackgroundTransparency = 1
+			themeGrid.LayoutOrder = 2
+			themeGrid.Size = UDim2.new(1, 0, 0, 96)
+
+			local themeGridLayout = Instance.new("UIListLayout", themeGrid)
+			themeGridLayout.FillDirection = Enum.FillDirection.Horizontal
+			themeGridLayout.Padding = UDim.new(0, 10)
+
+			local themeCards = {}
+
+			local function refreshThemeCards()
+				for id, info in pairs(themeCards) do
+					local selected = (UI.ActiveTheme == id)
+					UI.Tween(info.stroke, {
+						Color = selected and info.accent or UI.Colors.Divider,
+						Transparency = selected and 0.1 or 0.55,
+						Thickness = selected and 2.5 or 1.5,
+					}, UI.TI_FAST)
+					info.badge.Visible = selected
+				end
+			end
+
+			for _, themeId in ipairs(UI.ThemeOrder) do
+				local tDef = UI.Themes[themeId]
+				if tDef then
+					local card = Instance.new("TextButton", themeGrid)
+					card.AutoButtonColor = false
+					card.BorderSizePixel = 0
+					card.BackgroundColor3 = tDef.Colors.Surface2
+					card.Size = UDim2.new(0.5, -5, 1, 0)
+					card.Text = ""
+					card:SetAttribute("LockThemeColor", true)
+					UI.Corner(card, 10)
+					local st = UI.CushionStroke(card, tDef.Colors.Divider, 0.55, 1.5)
+					st:SetAttribute("LockThemeColor", true)
+
+					-- Mini live swatch header
+					local preview = Instance.new("Frame", card)
+					preview.BackgroundColor3 = tDef.Colors.Surface0
+					preview.BorderSizePixel = 0
+					preview.Position = UDim2.new(0, 10, 0, 10)
+					preview.Size = UDim2.new(1, -20, 0, 38)
+					preview:SetAttribute("LockThemeColor", true)
+					UI.Corner(preview, 7)
+
+					local pBar = Instance.new("Frame", preview)
+					pBar.BackgroundColor3 = tDef.Colors.Surface2
+					pBar.BorderSizePixel = 0
+					pBar.Size = UDim2.new(1, 0, 0, 12)
+					pBar:SetAttribute("LockThemeColor", true)
+					UI.Corner(pBar, 7)
+
+					local pAccent = Instance.new("Frame", preview)
+					pAccent.BackgroundColor3 = tDef.Colors.Accent
+					pAccent.BorderSizePixel = 0
+					pAccent.Position = UDim2.new(0, 8, 0, 19)
+					pAccent.Size = UDim2.new(0.55, 0, 0, 11)
+					pAccent:SetAttribute("LockThemeColor", true)
+					UI.Corner(pAccent, 4)
+
+					local pPill = Instance.new("Frame", preview)
+					pPill.BackgroundColor3 = tDef.Colors.BezelTop
+					pPill.BorderSizePixel = 0
+					pPill.Position = UDim2.new(0.62, 0, 0, 19)
+					pPill.Size = UDim2.new(0.3, 0, 0, 11)
+					pPill:SetAttribute("LockThemeColor", true)
+					UI.Corner(pPill, 4)
+
+					local tName = Instance.new("TextLabel", card)
+					tName.BackgroundTransparency = 1
+					tName.Position = UDim2.new(0, 10, 0, 56)
+					tName.Size = UDim2.new(1, -40, 0, 18)
+					tName.FontFace = UI.F_BOLD
+					tName.TextSize = 12
+					tName.TextColor3 = tDef.Colors.Text
+					tName.TextXAlignment = Enum.TextXAlignment.Left
+					tName.Text = tDef.Name
+					tName:SetAttribute("LockThemeColor", true)
+
+					local tSub = Instance.new("TextLabel", card)
+					tSub.BackgroundTransparency = 1
+					tSub.Position = UDim2.new(0, 10, 0, 74)
+					tSub.Size = UDim2.new(1, -20, 0, 14)
+					tSub.FontFace = UI.F_MED
+					tSub.TextSize = 10
+					tSub.TextColor3 = tDef.Colors.TextMuted
+					tSub.TextXAlignment = Enum.TextXAlignment.Left
+					tSub.TextTruncate = Enum.TextTruncate.AtEnd
+					tSub.Text = (themeId == "ClassicBlue") and "Classic dark blue" or "Obsidian violet"
+					tSub:SetAttribute("LockThemeColor", true)
+
+					local checkBadge = Instance.new("Frame", card)
+					checkBadge.BackgroundColor3 = tDef.Colors.Accent
+					checkBadge.BorderSizePixel = 0
+					checkBadge.AnchorPoint = Vector2.new(1, 0)
+					checkBadge.Position = UDim2.new(1, -10, 0, 56)
+					checkBadge.Size = UDim2.new(0, 18, 0, 18)
+					checkBadge.Visible = (UI.ActiveTheme == themeId)
+					checkBadge:SetAttribute("LockThemeColor", true)
+					UI.Corner(checkBadge, 9)
+
+					local checkIcon = Instance.new("ImageLabel", checkBadge)
+					checkIcon.BackgroundTransparency = 1
+					checkIcon.AnchorPoint = Vector2.new(0.5, 0.5)
+					checkIcon.Position = UDim2.new(0.5, 0, 0.5, 0)
+					checkIcon.Size = UDim2.new(0, 10, 0, 10)
+					checkIcon.Image = "rbxassetid://6401617475"
+					checkIcon.ImageColor3 = Color3.new(1, 1, 1)
+
+					themeCards[themeId] = { card = card, stroke = st, badge = checkBadge, accent = tDef.Colors.Accent }
+
+					card.MouseButton1Click:Connect(function()
+						if UI.ActiveTheme ~= themeId then
+							UI.ApplyTheme(themeId, Settings)
+							if Main.SaveSettings then pcall(Main.SaveSettings) end
+							refreshThemeCards()
+							paintTabs()
+						end
+					end)
+				end
+			end
+			refreshThemeCards()
+
+			addSectionTitle(appearancePage, "Workspace & Inspector", 3)
+
+			addToggleCard(appearancePage, "Sort Explorer Children Alphabetically", Settings.Explorer.Sorting, 4, function(v)
+				Settings.Explorer.Sorting = v
+				if Main.SaveSettings then pcall(Main.SaveSettings) end
+				if Explorer and Explorer.Refresh then pcall(Explorer.Refresh) end
+			end)
+
+			addToggleCard(appearancePage, "Show Attributes in Properties", Settings.Properties.ShowAttributes, 5, function(v)
+				Settings.Properties.ShowAttributes = v
+				if Main.SaveSettings then pcall(Main.SaveSettings) end
+				if Properties and Properties.ShowExplorerProps then pcall(Properties.ShowExplorerProps) end
+			end)
+
+			addToggleCard(appearancePage, "Show Hidden Properties", Settings.Properties.ShowHidden, 6, function(v)
+				Settings.Properties.ShowHidden = v
+				if Main.SaveSettings then pcall(Main.SaveSettings) end
+				if Properties and Properties.ShowExplorerProps then pcall(Properties.ShowExplorerProps) end
+			end)
+
+			addToggleCard(appearancePage, "Click to Rename in Explorer", Settings.Explorer.ClickToRename, 7, function(v)
+				Settings.Explorer.ClickToRename = v
+				if Main.SaveSettings then pcall(Main.SaveSettings) end
+			end)
+
+			-- ==================== MCP BRIDGE PAGE ====================
+			addSectionTitle(mcpPage, "Connection", 1)
+
+			-- Status Card
+			local statusCard = Instance.new("Frame", mcpPage)
+			statusCard.BackgroundColor3 = UI.Colors.Surface2
+			statusCard.BorderSizePixel = 0
+			statusCard.LayoutOrder = 2
+			statusCard.Size = UDim2.new(1, 0, 0, 52)
+			UI.Corner(statusCard, 9)
+			UI.Pad(statusCard, 12, 12, 8, 8)
+
+			local statusDot = Instance.new("Frame", statusCard)
+			statusDot.BackgroundColor3 = UI.Colors.TextDim
+			statusDot.BorderSizePixel = 0
+			statusDot.AnchorPoint = Vector2.new(0, 0.5)
+			statusDot.Position = UDim2.new(0, 0, 0.5, 0)
+			statusDot.Size = UDim2.new(0, 9, 0, 9)
+			UI.Corner(statusDot, 9)
+
+			local statusMain = Instance.new("TextLabel", statusCard)
+			statusMain.BackgroundTransparency = 1
+			statusMain.Position = UDim2.new(0, 18, 0, 0)
+			statusMain.Size = UDim2.new(1, -110, 0, 18)
+			statusMain.FontFace = UI.F_BOLD
+			statusMain.TextSize = 12
+			statusMain.TextColor3 = UI.Colors.Text
+			statusMain.TextXAlignment = Enum.TextXAlignment.Left
+			statusMain.Text = Main.MCP.StatusText
+
+			local statusSub = Instance.new("TextLabel", statusCard)
+			statusSub.BackgroundTransparency = 1
+			statusSub.Position = UDim2.new(0, 18, 0, 18)
+			statusSub.Size = UDim2.new(1, -110, 0, 16)
+			statusSub.FontFace = UI.M_MED
+			statusSub.TextSize = 11
+			statusSub.TextColor3 = UI.Colors.TextMuted
+			statusSub.TextXAlignment = Enum.TextXAlignment.Left
+			statusSub.Text = "Requests: 0"
+
+			local reconnectBtn = Instance.new("TextButton", statusCard)
+			reconnectBtn.AutoButtonColor = false
+			reconnectBtn.BackgroundColor3 = UI.Colors.Surface3
+			reconnectBtn.BorderSizePixel = 0
+			reconnectBtn.AnchorPoint = Vector2.new(1, 0.5)
+			reconnectBtn.Position = UDim2.new(1, 0, 0.5, 0)
+			reconnectBtn.Size = UDim2.new(0, 86, 0, 28)
+			reconnectBtn.FontFace = UI.F_BOLD
+			reconnectBtn.TextSize = 11
+			reconnectBtn.TextColor3 = UI.Colors.Text
+			reconnectBtn.Text = "Reconnect"
+			UI.Corner(reconnectBtn, 7)
+			UI.BindSurface(reconnectBtn, UI.Colors.Surface3, UI.Colors.SurfaceHover, UI.Colors.SurfacePress)
+			reconnectBtn.MouseButton1Click:Connect(function()
+				if Settings.MCP.Enabled then
+					Main.MCP.Start()
+				end
+			end)
+
+			local function refreshStatusUI()
+				statusMain.Text = Main.MCP.StatusText
+				statusSub.Text = string.format("%s:%d  |  Requests: %d", tostring(Settings.MCP.Host or "127.0.0.1"), tonumber(Settings.MCP.Port) or 17420, Main.MCP.RequestCount)
+				local dotCol = Main.MCP.Connected and UI.Colors.Success or (Settings.MCP.Enabled and UI.Colors.Gold or UI.Colors.TextDim)
+				UI.Tween(statusDot, { BackgroundColor3 = dotCol }, UI.TI_FAST)
+			end
+			refreshStatusUI()
+			Main.MCP.OnStatusChanged(refreshStatusUI)
+
+			addToggleCard(mcpPage, "Enable Local MCP Bridge", Settings.MCP.Enabled, 3, function(v)
+				Settings.MCP.Enabled = v
+				if Main.SaveSettings then pcall(Main.SaveSettings) end
+				if v then Main.MCP.Start() else Main.MCP.Stop() end
+				refreshStatusUI()
+			end)
+
+			-- Port & Token row
+			local endpointRow = Instance.new("Frame", mcpPage)
+			endpointRow.BackgroundColor3 = UI.Colors.Surface2
+			endpointRow.BorderSizePixel = 0
+			endpointRow.LayoutOrder = 4
+			endpointRow.Size = UDim2.new(1, 0, 0, 38)
+			UI.Corner(endpointRow, 8)
+			UI.Pad(endpointRow, 12, 12, 0, 0)
+
+			local portLbl = Instance.new("TextLabel", endpointRow)
+			portLbl.BackgroundTransparency = 1
+			portLbl.Size = UDim2.new(0, 36, 1, 0)
+			portLbl.FontFace = UI.F_SEMI
+			portLbl.TextSize = 12
+			portLbl.TextColor3 = UI.Colors.TextMuted
+			portLbl.TextXAlignment = Enum.TextXAlignment.Left
+			portLbl.Text = "Port"
+
+			local portWell = Instance.new("Frame", endpointRow)
+			portWell.BackgroundColor3 = UI.Colors.Surface0
+			portWell.BorderSizePixel = 0
+			portWell.AnchorPoint = Vector2.new(0, 0.5)
+			portWell.Position = UDim2.new(0, 40, 0.5, 0)
+			portWell.Size = UDim2.new(0, 74, 0, 24)
+			UI.Corner(portWell, 6)
+
+			local portBox = Instance.new("TextBox", portWell)
+			portBox.BackgroundTransparency = 1
+			portBox.BorderSizePixel = 0
+			portBox.ClearTextOnFocus = false
+			portBox.FontFace = UI.M_SEMI
+			portBox.TextSize = 12
+			portBox.TextColor3 = UI.Colors.Text
+			portBox.Size = UDim2.new(1, -10, 1, 0)
+			portBox.Position = UDim2.new(0, 5, 0, 0)
+			portBox.Text = tostring(Settings.MCP.Port or 17420)
+			UI.BindFocusWell(portWell, portBox)
+			portBox.FocusLost:Connect(function()
+				local p = tonumber(portBox.Text)
+				if p and p >= 1024 and p <= 65535 then
+					Settings.MCP.Port = math.floor(p)
+					if Main.SaveSettings then pcall(Main.SaveSettings) end
+					if Settings.MCP.Enabled then Main.MCP.Start() end
+				else
+					portBox.Text = tostring(Settings.MCP.Port or 17420)
+				end
+				refreshStatusUI()
+			end)
+
+			local tokLbl = Instance.new("TextLabel", endpointRow)
+			tokLbl.BackgroundTransparency = 1
+			tokLbl.Position = UDim2.new(0, 126, 0, 0)
+			tokLbl.Size = UDim2.new(0, 44, 1, 0)
+			tokLbl.FontFace = UI.F_SEMI
+			tokLbl.TextSize = 12
+			tokLbl.TextColor3 = UI.Colors.TextMuted
+			tokLbl.TextXAlignment = Enum.TextXAlignment.Left
+			tokLbl.Text = "Token"
+
+			local tokWell = Instance.new("Frame", endpointRow)
+			tokWell.BackgroundColor3 = UI.Colors.Surface0
+			tokWell.BorderSizePixel = 0
+			tokWell.AnchorPoint = Vector2.new(0, 0.5)
+			tokWell.Position = UDim2.new(0, 172, 0.5, 0)
+			tokWell.Size = UDim2.new(1, -172, 0, 24)
+			UI.Corner(tokWell, 6)
+
+			local tokBox = Instance.new("TextBox", tokWell)
+			tokBox.BackgroundTransparency = 1
+			tokBox.BorderSizePixel = 0
+			tokBox.ClearTextOnFocus = false
+			tokBox.FontFace = UI.M_MED
+			tokBox.TextSize = 11
+			tokBox.TextColor3 = UI.Colors.Text
+			tokBox.PlaceholderColor3 = UI.Colors.TextDim
+			tokBox.PlaceholderText = "Optional secret"
+			tokBox.TextXAlignment = Enum.TextXAlignment.Left
+			tokBox.ClipsDescendants = true
+			tokBox.Size = UDim2.new(1, -12, 1, 0)
+			tokBox.Position = UDim2.new(0, 6, 0, 0)
+			tokBox.Text = tostring(Settings.MCP.AuthToken or "")
+			UI.BindFocusWell(tokWell, tokBox)
+			tokBox.FocusLost:Connect(function()
+				Settings.MCP.AuthToken = tokBox.Text or ""
+				if Main.SaveSettings then pcall(Main.SaveSettings) end
+			end)
+
+			-- Permission Presets
+			addSectionTitle(mcpPage, "Permission Presets", 5)
+
+			local presetBar = Instance.new("Frame", mcpPage)
+			presetBar.BackgroundColor3 = UI.Colors.Surface2
+			presetBar.BorderSizePixel = 0
+			presetBar.LayoutOrder = 6
+			presetBar.Size = UDim2.new(1, 0, 0, 34)
+			UI.Corner(presetBar, 8)
+			UI.Pad(presetBar, 4, 4, 4, 4)
+
+			local presetLayout = Instance.new("UIListLayout", presetBar)
+			presetLayout.FillDirection = Enum.FillDirection.Horizontal
+			presetLayout.Padding = UDim.new(0, 4)
+
+			local presetDefs = {
+				{ id = "ReadOnly", label = "Read-Only" },
+				{ id = "Developer", label = "Developer" },
+				{ id = "FullAccess", label = "Full Access" },
+				{ id = "Custom", label = "Custom" },
+			}
+			local presetButtons = {}
+			local permCheckboxes = {}
+
+			local function paintPresets()
+				local cur = Settings.MCP.Preset or Main.MCP.DetectPreset()
+				for _, def in ipairs(presetDefs) do
+					local btn = presetButtons[def.id]
+					if btn then
+						local isSel = (cur == def.id)
+						local bg = isSel and (def.id == "FullAccess" and UI.Colors.Danger or UI.Colors.Accent) or UI.Colors.Surface3
+						UI.Tween(btn, {
+							BackgroundColor3 = bg,
+							BackgroundTransparency = isSel and 0 or 0.75,
+							TextColor3 = isSel and UI.Colors.TextBright or UI.Colors.TextMuted,
+						}, UI.TI_FAST)
+					end
+				end
+				for k, cb in pairs(permCheckboxes) do
+					cb:SetState(Settings.MCP.Permissions[k] and true or false, true)
+				end
+			end
+
+			for _, def in ipairs(presetDefs) do
+				local btn = Instance.new("TextButton", presetBar)
+				btn.AutoButtonColor = false
+				btn.BorderSizePixel = 0
+				btn.Size = UDim2.new(0.25, -3, 1, 0)
+				btn.FontFace = UI.F_BOLD
+				btn.TextSize = 11
+				btn.Text = def.label
+				UI.Corner(btn, 6)
+				presetButtons[def.id] = btn
+				btn.MouseButton1Click:Connect(function()
+					if def.id ~= "Custom" then
+						Main.MCP.ApplyPreset(def.id)
+						paintPresets()
+					end
+				end)
+			end
+
+			addSectionTitle(mcpPage, "Granular Permissions", 7)
+
+			local permList = {
+				{ key = "Inspect", label = "Inspect DataModel, UI & Console" },
+				{ key = "Decompile", label = "Search & Decompile Scripts" },
+				{ key = "Execute", label = "Evaluate & Execute Luau Code" },
+				{ key = "Modify", label = "Modify Properties, Instances & Teleport" },
+				{ key = "Remotes", label = "Fire Remotes & Remote Spy" },
+				{ key = "UIAuto", label = "UI & Input Automation" },
+				{ key = "Files", label = "Workspace Files & Save Instance" },
+			}
+
+			for idx, item in ipairs(permList) do
+				local cb = addToggleCard(mcpPage, item.label, Settings.MCP.Permissions[item.key] and true or false, 7 + idx, function(v)
+					Settings.MCP.Permissions[item.key] = v
+					Main.MCP.DetectPreset()
+					if Main.SaveSettings then pcall(Main.SaveSettings) end
+					paintPresets()
+				end)
+				permCheckboxes[item.key] = cb
+			end
+
+			paintPresets()
+
+			UI.OnThemeChanged(function()
+				paintTabs()
+				paintPresets()
+				refreshThemeCards()
+				for _, cb in pairs(permCheckboxes) do
+					cb:Paint(false)
+				end
+			end)
+
+			return window
+		end
+
+		return SUI
+	end)()
 
 	Main.CreateMainGui = function()
 		local gui = create({
@@ -16997,8 +19196,6 @@ Guidelines:
 
 		local pillIdleSize = UDim2.new(0,126,0,34)
 		local pillHoverSize = UDim2.new(0,136,0,36)
-		local pillIdleColor = UI.Colors.Surface1
-		local pillHoverColor = UI.Colors.Surface3
 		local pillTweenInfo = UI.TI_MED
 
 		openButton.MouseButton1Click:Connect(function()
@@ -17007,19 +19204,50 @@ Guidelines:
 
 		openButton.InputBegan:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-				service.TweenService:Create(openButton,pillTweenInfo,{Size = pillHoverSize, BackgroundColor3 = pillHoverColor}):Play()
+				service.TweenService:Create(openButton,pillTweenInfo,{Size = pillHoverSize, BackgroundColor3 = UI.Colors.Surface3}):Play()
 			end
 		end)
 
 		openButton.InputEnded:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-				service.TweenService:Create(openButton,pillTweenInfo,{Size = pillIdleSize, BackgroundColor3 = pillIdleColor}):Play()
+				service.TweenService:Create(openButton,pillTweenInfo,{Size = pillIdleSize, BackgroundColor3 = UI.Colors.Surface1}):Play()
 			end
 		end)
 		
 		local infoDexIntro, isInfoCD
-		
-		openButton.MainFrame.BottomFrame.Settings.Visible = false -- hide it for now
+
+		-- Settings window & gear button in bottom bar
+		Main.SettingsUI.Init()
+		local settingsGear = openButton.MainFrame.BottomFrame.Settings
+		settingsGear.Visible = true
+		UI.Corner(settingsGear, 6)
+		settingsGear.MouseEnter:Connect(function()
+			UI.Tween(settingsGear.Icon, { ImageColor3 = UI.Colors.Accent }, UI.TI_FAST)
+		end)
+		settingsGear.MouseLeave:Connect(function()
+			UI.Tween(settingsGear.Icon, { ImageColor3 = UI.Colors.TextMuted }, UI.TI_FAST)
+		end)
+		settingsGear.MouseButton1Click:Connect(function()
+			Main.SetMainGuiOpen(false)
+			if Main.SettingsUI.Window then
+				Main.SettingsUI.Window:Show()
+			end
+		end)
+
+		-- Refresh Explorer & Properties when user changes theme live
+		UI.OnThemeChanged(function()
+			if Explorer and Explorer.Refresh then pcall(Explorer.Refresh) end
+			if Properties and Properties.Refresh then pcall(Properties.Refresh) end
+			local dot = openButton:FindFirstChild("StatusDot")
+			if dot then
+				dot.BackgroundColor3 = Main.MainGuiOpen and UI.Colors.Gold or UI.Colors.Accent
+			end
+		end)
+
+		-- Start local MCP Bridge automatically if enabled
+		if Settings.MCP and Settings.MCP.Enabled and Settings.MCP.AutoConnect then
+			Main.MCP.Start()
+		end
 		
 		openButton.MainFrame.BottomFrame.Information.MouseButton1Click:Connect(function()
 			local duration = 1

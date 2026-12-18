@@ -55,6 +55,7 @@ local function main()
 	local iconData
 	local remote_blocklist = {} -- list of remotes beng blocked, k = the remote instance, v = their old function :3
 	nodes = nodes or {}
+	Explorer.Nodes = nodes
 
 	addObject = function(root)
 		if nodes[root] then return end

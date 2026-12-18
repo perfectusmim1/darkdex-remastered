@@ -64,14 +64,14 @@
 				checkTrans = self.Toggled and 0.45 or 1
 				showMid = (self.Toggled == nil)
 			elseif self.Toggled then
-				targetBg = self.Colors.Primary
-				targetStrokeCol = self.Colors.Primary
+				targetBg = UI.Colors.Accent
+				targetStrokeCol = UI.Colors.Accent
 				targetStrokeTrans = 0.15
 				checkTrans = 0
 				showMid = false
 			else
-				targetBg = self.Colors.Background
-				targetStrokeCol = self.Colors.Secondary
+				targetBg = UI.Colors.Surface0
+				targetStrokeCol = UI.Colors.BezelMid
 				targetStrokeTrans = 0.35
 				checkTrans = 1
 				showMid = (self.Toggled == nil)

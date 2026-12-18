@@ -154,9 +154,7 @@
 				{3,"Frame",{BackgroundColor3=UI.Colors.Surface1,BorderSizePixel=0,Name="Content",Parent={100},Position=UDim2.new(0,0,0,TOP_H),Size=UDim2.new(1,0,1,-TOP_H),ClipsDescendants=true,ZIndex=2,}},
 				{4,"Frame",{BackgroundColor3=UI.Colors.Divider,BackgroundTransparency=0.5,BorderSizePixel=0,Name="Line",Parent={3},Size=UDim2.new(1,0,0,1),ZIndex=10,}},
 				{5,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Surface2,BorderSizePixel=0,Name="TopBar",Parent={100},Size=UDim2.new(1,0,0,TOP_H),Text="",ZIndex=5,}},
-				{103,"Frame",{AnchorPoint=Vector2.new(0,0.5),BackgroundColor3=UI.Colors.Accent,BorderSizePixel=0,Name="AccentDot",Parent={5},Position=UDim2.new(0,12,0.5,0),Size=UDim2.new(0,7,0,7),ZIndex=6,}},
-				{104,"UICorner",{CornerRadius=UDim.new(1,0),Parent={103},}},
-				{6,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,FontFace=UI.F_EXTRA,Name="Title",Parent={5},Position=UDim2.new(0,26,0,0),Size=UDim2.new(1,-86,1,0),Text="Window",TextColor3=UI.Colors.Text,TextSize=13,TextTruncate=Enum.TextTruncate.AtEnd,TextXAlignment=0,ZIndex=6,}},
+				{6,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,FontFace=UI.F_EXTRA,Name="Title",Parent={5},Position=UDim2.new(0,12,0,0),Size=UDim2.new(1,-72,1,0),Text="Window",TextColor3=UI.Colors.Text,TextSize=13,TextTruncate=Enum.TextTruncate.AtEnd,TextXAlignment=0,ZIndex=6,}},
 				{7,"TextButton",{AutoButtonColor=false,AnchorPoint=Vector2.new(1,0.5),BackgroundColor3=UI.Colors.DangerSoft,BackgroundTransparency=1,BorderSizePixel=0,FontFace=UI.F_BOLD,Name="Close",Parent={5},Position=UDim2.new(1,-6,0.5,0),Size=UDim2.new(0,22,0,22),Text="",TextColor3=UI.Colors.Text,TextSize=13,ZIndex=6,}},
 				{8,"ImageLabel",{AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://5054663650",ImageColor3=UI.Colors.TextMuted,Parent={7},Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(0,10,0,10),ZIndex=7,}},
 				{101,"UICorner",{CornerRadius=UDim.new(0,6),Parent={7},}},
@@ -185,8 +183,14 @@
 			tbGrad.Rotation = 90
 			tbGrad.Color = ColorSequence.new(UI.Colors.ShellTop, UI.Colors.Surface2)
 			tbGrad.Parent = guiTopBar
+			UI.OnThemeChanged(function()
+				if tbGrad and tbGrad.Parent then
+					tbGrad.Color = ColorSequence.new(UI.Colors.ShellTop, UI.Colors.Surface2)
+				end
+			end)
 
 			local bezelFrame, bezelStroke, bezelCorner = UI.AttachBezel(guiMain, 12, 3, 25)
+			UI.RegisterGui(gui)
 
 			self.GuiElems.Main = guiMain
 			self.GuiElems.Wrapper = guiWrapper

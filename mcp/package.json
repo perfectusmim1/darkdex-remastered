@@ -1,0 +1,27 @@
+{
+  "name": "darkdex-mcp",
+  "version": "1.0.0",
+  "description": "Universal zero-dependency Model Context Protocol (MCP) server for DarkDex Remastered (Roblox live DataModel inspection, script decompilation, Luau execution, remote spy, and UI automation).",
+  "main": "server.js",
+  "bin": {
+    "darkdex-mcp": "./server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "install-mcp": "node install.js",
+    "test": "node install.js --self-test"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "darkdex",
+    "roblox",
+    "luau",
+    "antigravity",
+    "claude"
+  ],
+  "license": "MIT"
+}

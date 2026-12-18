@@ -109,7 +109,27 @@ DefaultSettings = (function()
 			AllowTeleport = false, -- security: AI can teleport player
 		},
 		ClassIcon = "NewDark",
-		UIThemeVersion = 3,
+		UITheme = "ObsidianPurple", -- "ClassicBlue" | "ObsidianPurple"
+		UIThemeVersion = 4,
+		MCP = {
+			_Recurse = true,
+			Enabled = true,
+			AutoConnect = true,
+			Host = "127.0.0.1",
+			Port = 17420,
+			AuthToken = "",
+			Preset = "Developer", -- "ReadOnly" | "Developer" | "FullAccess" | "Custom"
+			Permissions = {
+				_Recurse = true,
+				Inspect = true,
+				Decompile = true,
+				Execute = true,
+				Modify = true,
+				Remotes = false,
+				UIAuto = true,
+				Files = false,
+			},
+		},
 		-- What available icons:
 		-- > Vanilla3
 		-- > Old

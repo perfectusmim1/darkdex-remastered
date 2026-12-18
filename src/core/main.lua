@@ -29,6 +29,7 @@ Main = (function()
 	end
 	
 	Main.SecureGui = function(gui)
+		UI.RegisterGui(gui)
 		--warn("Secured: "..gui.Name)
 		gui.Name = Main.GetRandomString()
 		-- service already using cloneref
@@ -527,6 +528,9 @@ Main = (function()
 					Settings.Properties.ScaleType = DefaultSettings.Properties.ScaleType
 					Settings.UIThemeVersion = DefaultSettings.UIThemeVersion
 					pcall(Main.SaveSettings)
+				end
+				if Settings.UITheme and UI.Themes[Settings.UITheme] then
+					UI.ApplyTheme(Settings.UITheme, Settings)
 				end
 
 			else
@@ -1080,6 +1084,7 @@ Main = (function()
 		end
 
 		updateState()
+		UI.OnThemeChanged(updateState)
 
 		app.Main.Size = UDim2.new(1,0,1,0)
 		app.Main.AppName.Text = data.Name
@@ -1157,6 +1162,8 @@ Main = (function()
 
 -- @include "./ai_copilot.lua"
 -- @include "./script_exec.lua"
+-- @include "./mcp_bridge.lua"
+-- @include "./settings_ui.lua"
 
 	Main.CreateMainGui = function()
 		local gui = create({
@@ -1205,8 +1212,6 @@ Main = (function()
 
 		local pillIdleSize = UDim2.new(0,126,0,34)
 		local pillHoverSize = UDim2.new(0,136,0,36)
-		local pillIdleColor = UI.Colors.Surface1
-		local pillHoverColor = UI.Colors.Surface3
 		local pillTweenInfo = UI.TI_MED
 
 		openButton.MouseButton1Click:Connect(function()
@@ -1215,19 +1220,50 @@ Main = (function()
 
 		openButton.InputBegan:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-				service.TweenService:Create(openButton,pillTweenInfo,{Size = pillHoverSize, BackgroundColor3 = pillHoverColor}):Play()
+				service.TweenService:Create(openButton,pillTweenInfo,{Size = pillHoverSize, BackgroundColor3 = UI.Colors.Surface3}):Play()
 			end
 		end)
 
 		openButton.InputEnded:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-				service.TweenService:Create(openButton,pillTweenInfo,{Size = pillIdleSize, BackgroundColor3 = pillIdleColor}):Play()
+				service.TweenService:Create(openButton,pillTweenInfo,{Size = pillIdleSize, BackgroundColor3 = UI.Colors.Surface1}):Play()
 			end
 		end)
 		
 		local infoDexIntro, isInfoCD
-		
-		openButton.MainFrame.BottomFrame.Settings.Visible = false -- hide it for now
+
+		-- Settings window & gear button in bottom bar
+		Main.SettingsUI.Init()
+		local settingsGear = openButton.MainFrame.BottomFrame.Settings
+		settingsGear.Visible = true
+		UI.Corner(settingsGear, 6)
+		settingsGear.MouseEnter:Connect(function()
+			UI.Tween(settingsGear.Icon, { ImageColor3 = UI.Colors.Accent }, UI.TI_FAST)
+		end)
+		settingsGear.MouseLeave:Connect(function()
+			UI.Tween(settingsGear.Icon, { ImageColor3 = UI.Colors.TextMuted }, UI.TI_FAST)
+		end)
+		settingsGear.MouseButton1Click:Connect(function()
+			Main.SetMainGuiOpen(false)
+			if Main.SettingsUI.Window then
+				Main.SettingsUI.Window:Show()
+			end
+		end)
+
+		-- Refresh Explorer & Properties when user changes theme live
+		UI.OnThemeChanged(function()
+			if Explorer and Explorer.Refresh then pcall(Explorer.Refresh) end
+			if Properties and Properties.Refresh then pcall(Properties.Refresh) end
+			local dot = openButton:FindFirstChild("StatusDot")
+			if dot then
+				dot.BackgroundColor3 = Main.MainGuiOpen and UI.Colors.Gold or UI.Colors.Accent
+			end
+		end)
+
+		-- Start local MCP Bridge automatically if enabled
+		if Settings.MCP and Settings.MCP.Enabled and Settings.MCP.AutoConnect then
+			Main.MCP.Start()
+		end
 		
 		openButton.MainFrame.BottomFrame.Information.MouseButton1Click:Connect(function()
 			local duration = 1
