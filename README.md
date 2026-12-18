@@ -1,7 +1,5 @@
 # DarkDex Remastered
 
-Handcrafted **Obsidian Foundry** UI remaster, modular build system, performance optimizations, Wave compatibility fix, live dual-theme switcher (**Classic Dark Blue** & **Obsidian Purple**), and a zero-dependency **Model Context Protocol (MCP)** server for connecting **Antigravity, Claude, Cursor, Windsurf, and VS Code** directly to your live Roblox client.
-
 ## Quick Run (Roblox)
 
 ```lua
@@ -17,7 +15,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/perfectusmim1/darkdex
 
 ## DarkDex MCP Server (40 Live Roblox Tools)
 
-Connect any MCP-compatible AI agent (**Google Antigravity**, **Claude Desktop**, **Claude Code**, **Cursor**, **Windsurf**, **VS Code**) to your live Roblox session with real-time DataModel inspection, Reflection property dumps, script decompilation/grep, Luau eval/execute, Remote Spy, UI automation, and in-game permission presets.
+Connect any MCP-compatible AI agent (**Google Antigravity**, **Codex**, **Claude Code**, **Cursor**) to your live Roblox session with real-time DataModel inspection, Reflection property dumps, script decompilation/grep, Luau eval/execute, Remote Spy, UI automation, and in-game permission presets.
 
 ### 1-Step AI Agent Setup
 Give **[`mcp/PROMPT.md`](./mcp/PROMPT.md)** to your AI agent (or paste its raw URL) — it installs and configures everything automatically with **zero npm dependencies** (only Node.js >= 18).
