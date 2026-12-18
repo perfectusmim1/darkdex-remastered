@@ -19049,13 +19049,161 @@ Guidelines:
 				if Main.SaveSettings then pcall(Main.SaveSettings) end
 			end)
 
+			-- Agent Setup Card (Copy Install Prompt & Repo URL)
+			addSectionTitle(mcpPage, "Setup", 5)
+
+			local REPO_URL = "https://github.com/perfectusmim1/darkdex-remastered"
+			local function copyText(str)
+				local fn = env.setclipboard or setclipboard or toclipboard or (syn and syn.write_clipboard)
+				if typeof(fn) == "function" then
+					local ok = pcall(fn, str)
+					return ok
+				end
+				return false
+			end
+
+			local function buildInstallPrompt()
+				local port = tostring(tonumber(Settings.MCP.Port) or 17420)
+				local tok = tostring(Settings.MCP.AuthToken or "")
+				local envJson = tok ~= ""
+					and string.format('{"DARKDEX_MCP_PORT": "%s", "DARKDEX_MCP_TOKEN": "%s"}', port, tok:gsub('"', '\\"'))
+					or string.format('{"DARKDEX_MCP_PORT": "%s"}', port)
+				return table.concat({
+					"Install and configure the DarkDex Remastered MCP server on my machine so you can connect directly to my live Roblox game through DarkDex.",
+					"",
+					"Repository: " .. REPO_URL,
+					"Zero external npm dependencies required — only Node.js >= 18.",
+					"",
+					"Follow these exact steps:",
+					"",
+					"1. Verify Node.js >= 18 is installed (`node -v`). If missing or older than 18, tell me how to install Node.js 18+ and stop.",
+					"",
+					"2. Choose a permanent installation directory:",
+					"   - Windows: `%USERPROFILE%\\.darkdex-mcp`",
+					"   - macOS / Linux: `~/.darkdex-mcp`",
+					"   If that directory already exists and is a git repo, run `git pull --ff-only`.",
+					"   Otherwise, clone `" .. REPO_URL .. ".git` into that directory (`git clone --depth 1 " .. REPO_URL .. ".git <INSTALL_DIR>`).",
+					"   (If git is not installed, download `mcp/server.js`, `mcp/bridge.js`, `mcp/tools.js`, `mcp/install.js`, and `mcp/package.json` from the repo's `main` branch into `<INSTALL_DIR>/mcp/`.)",
+					"",
+					"3. Verify the MCP server works by running:",
+					"   `node \"<INSTALL_DIR>/mcp/install.js\" --self-test`",
+					"   Confirm output prints `Self-test PASSED: darkdex-mcp v1.0.0 (40 tools)`.",
+					"",
+					"4. Register the `\"darkdex\"` stdio MCP server in **your own active AI client/IDE** WITHOUT removing or overwriting any existing MCP servers:",
+					"   - Do NOT guess or write into deprecated/legacy config paths. Instead, check your own client/IDE's official MCP configuration location or built-in CLI/skills/docs for THIS session's environment, and register `\"darkdex\"` there so this application actually loads it.",
+					"   - Use the following stdio server definition (with the absolute resolved path to `<INSTALL_DIR>/mcp/server.js`):",
+					"     * Command: `node`",
+					"     * Args: `[\"<ABSOLUTE_PATH_TO_INSTALL_DIR>/mcp/server.js\"]`",
+					"     * Env: `" .. envJson .. "`",
+					"   - Note: Multiple AI sessions can safely run `server.js` at the same time; it automatically shares port `" .. port .. "` via its built-in localhost bridge proxy.",
+					"",
+					"5. Report back concisely:",
+					"   - Exact config file(s) updated and the resolved path to `server.js`.",
+					"   - Self-test result (tool count).",
+					"   - Remind me to:",
+					"     1) Reload/restart my AI client (or reload MCP servers) so the `darkdex` tools appear.",
+					"     2) Execute DarkDex Remastered in Roblox:",
+					"        `loadstring(game:HttpGet(\"https://raw.githubusercontent.com/perfectusmim1/darkdex-remastered/main/darkdex.lua\"))()`",
+					"     3) Open the top `Dex` pill -> Gear icon (`Settings`) -> `MCP Bridge` tab to choose my permission preset (`Read-Only`, `Developer`, `Full Access`, or `Custom`) and verify the green `Connected` status.",
+					"     4) Test the live link by asking the AI to run `ping` or `get_game_info`.",
+				}, "\n")
+			end
+
+			local setupCard = Instance.new("Frame", mcpPage)
+			setupCard.BackgroundColor3 = UI.Colors.Surface2
+			setupCard.BorderSizePixel = 0
+			setupCard.LayoutOrder = 6
+			setupCard.Size = UDim2.new(1, 0, 0, 52)
+			UI.Corner(setupCard, 9)
+			UI.Pad(setupCard, 12, 12, 8, 8)
+
+			local setupTitle = Instance.new("TextLabel", setupCard)
+			setupTitle.BackgroundTransparency = 1
+			setupTitle.Position = UDim2.new(0, 0, 0, 0)
+			setupTitle.Size = UDim2.new(1, -170, 0, 18)
+			setupTitle.FontFace = UI.F_BOLD
+			setupTitle.TextSize = 12
+			setupTitle.TextColor3 = UI.Colors.Text
+			setupTitle.TextXAlignment = Enum.TextXAlignment.Left
+			setupTitle.Text = "AI Agent Install Prompt"
+
+			local setupSub = Instance.new("TextLabel", setupCard)
+			setupSub.BackgroundTransparency = 1
+			setupSub.Position = UDim2.new(0, 0, 0, 18)
+			setupSub.Size = UDim2.new(1, -170, 0, 16)
+			setupSub.FontFace = UI.M_MED
+			setupSub.TextSize = 10
+			setupSub.TextColor3 = UI.Colors.TextMuted
+			setupSub.TextXAlignment = Enum.TextXAlignment.Left
+			setupSub.TextTruncate = Enum.TextTruncate.AtEnd
+			setupSub.Text = "github.com/perfectusmim1/darkdex-remastered"
+
+			local copyRepoBtn = Instance.new("TextButton", setupCard)
+			copyRepoBtn.Name = "CopyRepoBtn"
+			copyRepoBtn.AutoButtonColor = false
+			copyRepoBtn.BackgroundColor3 = UI.Colors.Surface3
+			copyRepoBtn.BorderSizePixel = 0
+			copyRepoBtn.AnchorPoint = Vector2.new(1, 0.5)
+			copyRepoBtn.Position = UDim2.new(1, -104, 0.5, 0)
+			copyRepoBtn.Size = UDim2.new(0, 58, 0, 28)
+			copyRepoBtn.FontFace = UI.F_BOLD
+			copyRepoBtn.TextSize = 11
+			copyRepoBtn.TextColor3 = UI.Colors.Text
+			copyRepoBtn.Text = "Repo"
+			UI.Corner(copyRepoBtn, 7)
+			UI.BindSurface(copyRepoBtn, UI.Colors.Surface3, UI.Colors.SurfaceHover, UI.Colors.SurfacePress)
+
+			local copyPromptBtn = Instance.new("TextButton", setupCard)
+			copyPromptBtn.Name = "CopyPromptBtn"
+			copyPromptBtn.AutoButtonColor = false
+			copyPromptBtn.BackgroundColor3 = UI.Colors.Accent
+			copyPromptBtn.BorderSizePixel = 0
+			copyPromptBtn.AnchorPoint = Vector2.new(1, 0.5)
+			copyPromptBtn.Position = UDim2.new(1, 0, 0.5, 0)
+			copyPromptBtn.Size = UDim2.new(0, 96, 0, 28)
+			copyPromptBtn.FontFace = UI.F_BOLD
+			copyPromptBtn.TextSize = 11
+			copyPromptBtn.TextColor3 = UI.Colors.TextBright
+			copyPromptBtn.Text = "Copy Prompt"
+			UI.Corner(copyPromptBtn, 7)
+			UI.BindSurface(copyPromptBtn, UI.Colors.Accent, UI.Colors.AccentHover, UI.Colors.AccentPress)
+
+			local repoCopySeq, promptCopySeq = 0, 0
+			copyRepoBtn.MouseButton1Click:Connect(function()
+				repoCopySeq = repoCopySeq + 1
+				local seq = repoCopySeq
+				local ok = copyText(REPO_URL)
+				copyRepoBtn.Text = ok and "Copied" or "No Clip"
+				copyRepoBtn.TextColor3 = ok and UI.Colors.Success or UI.Colors.Danger
+				task.delay(1.8, function()
+					if repoCopySeq == seq and copyRepoBtn.Parent then
+						copyRepoBtn.Text = "Repo"
+						copyRepoBtn.TextColor3 = UI.Colors.Text
+					end
+				end)
+			end)
+
+			copyPromptBtn.MouseButton1Click:Connect(function()
+				promptCopySeq = promptCopySeq + 1
+				local seq = promptCopySeq
+				local ok = copyText(buildInstallPrompt())
+				copyPromptBtn.Text = ok and "Copied!" or "No Clipboard"
+				UI.Tween(copyPromptBtn, { BackgroundColor3 = ok and UI.Colors.Success or UI.Colors.Danger }, UI.TI_FAST)
+				task.delay(1.8, function()
+					if promptCopySeq == seq and copyPromptBtn.Parent then
+						copyPromptBtn.Text = "Copy Prompt"
+						UI.Tween(copyPromptBtn, { BackgroundColor3 = UI.Colors.Accent }, UI.TI_FAST)
+					end
+				end)
+			end)
+
 			-- Permission Presets
-			addSectionTitle(mcpPage, "Permission Presets", 5)
+			addSectionTitle(mcpPage, "Permission Presets", 7)
 
 			local presetBar = Instance.new("Frame", mcpPage)
 			presetBar.BackgroundColor3 = UI.Colors.Surface2
 			presetBar.BorderSizePixel = 0
-			presetBar.LayoutOrder = 6
+			presetBar.LayoutOrder = 8
 			presetBar.Size = UDim2.new(1, 0, 0, 34)
 			UI.Corner(presetBar, 8)
 			UI.Pad(presetBar, 4, 4, 4, 4)
@@ -19110,7 +19258,7 @@ Guidelines:
 				end)
 			end
 
-			addSectionTitle(mcpPage, "Granular Permissions", 7)
+			addSectionTitle(mcpPage, "Granular Permissions", 9)
 
 			local permList = {
 				{ key = "Inspect", label = "Inspect DataModel, UI & Console" },
@@ -19123,7 +19271,7 @@ Guidelines:
 			}
 
 			for idx, item in ipairs(permList) do
-				local cb = addToggleCard(mcpPage, item.label, Settings.MCP.Permissions[item.key] and true or false, 7 + idx, function(v)
+				local cb = addToggleCard(mcpPage, item.label, Settings.MCP.Permissions[item.key] and true or false, 9 + idx, function(v)
 					Settings.MCP.Permissions[item.key] = v
 					Main.MCP.DetectPreset()
 					if Main.SaveSettings then pcall(Main.SaveSettings) end
