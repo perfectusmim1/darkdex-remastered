@@ -25,29 +25,13 @@ Follow these exact steps:
    `node "<INSTALL_DIR>/mcp/install.js" --self-test`
    Confirm output prints `Self-test PASSED: darkdex-mcp v1.0.0 (40 tools)`.
 
-4. Register the `"darkdex"` MCP server in my AI client configuration WITHOUT removing or overwriting any existing MCP servers:
-   - First try running the auto-installer for my client (or all detected clients):
-     `node "<INSTALL_DIR>/mcp/install.js"`
-   - If my current AI client was not auto-detected, manually merge the `"darkdex"` entry into the appropriate config file using the absolute path to `<INSTALL_DIR>/mcp/server.js`:
-     * Google Antigravity: `~/.gemini/config/mcp_config.json` (or legacy `~/.gemini/antigravity/mcp_config.json`) -> `mcpServers.darkdex`
-     * Claude Desktop: `%APPDATA%\Claude\claude_desktop_config.json` (Win) or `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) -> `mcpServers.darkdex`
-     * Claude Code CLI: run `claude mcp add darkdex -- node "<INSTALL_DIR>/mcp/server.js"` (or add to `~/.claude.json` -> `mcpServers.darkdex`)
-     * Cursor: `~/.cursor/mcp.json` -> `mcpServers.darkdex`
-     * Windsurf: `~/.codeium/windsurf/mcp_config.json` -> `mcpServers.darkdex`
-     * VS Code: User `mcp.json` -> `servers.darkdex` (include `"type": "stdio"`)
-
-   Standard JSON entry format:
-   {
-     "command": "node",
-     "args": ["<ABSOLUTE_PATH_TO_INSTALL_DIR>/mcp/server.js"],
-     "env": {
-       "DARKDEX_MCP_PORT": "17420"
-     }
-   }
-
-   IMPORTANT:
-   - Use forward slashes or properly escaped backslashes in JSON paths.
-   - Multiple AI sessions can safely run `server.js` at the same time; the server automatically shares port `17420` via its built-in localhost bridge proxy.
+4. Register the `"darkdex"` stdio MCP server in **your own active AI client/IDE** WITHOUT removing or overwriting any existing MCP servers:
+   - Do NOT guess or write into deprecated/legacy config paths. Instead, check your own client/IDE's official MCP configuration location or built-in CLI/skills/docs for THIS session's environment, and register `"darkdex"` there so this application actually loads it.
+   - Use the following stdio server definition (with the absolute resolved path to `<INSTALL_DIR>/mcp/server.js`):
+     * Command: `node`
+     * Args: `["<ABSOLUTE_PATH_TO_INSTALL_DIR>/mcp/server.js"]`
+     * Env: `{"DARKDEX_MCP_PORT": "17420"}`
+   - Note: Multiple AI sessions can safely run `server.js` at the same time; it automatically shares port `17420` via its built-in localhost bridge proxy.
 
 5. Report back concisely:
    - Exact config file(s) updated and the resolved path to `server.js`.
