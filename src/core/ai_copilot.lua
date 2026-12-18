@@ -13,14 +13,14 @@
 		AI.ApiKeyBox = nil
 		AI.SessionCancelled = false
 
-		local ThemeText = Color3.fromRGB(236,236,240)
-		local ThemeSubtle = Color3.fromRGB(170,170,180)
-		local ThemeAccent = Color3.fromRGB(10,132,255)
-		local ThemeUserBg = Color3.fromRGB(10,132,255)
-		local ThemeBotBg = Color3.fromRGB(36,36,44)
-		local ThemeToolBg = Color3.fromRGB(28,28,36)
-		local ThemeBg = Color3.fromRGB(22,22,28)
-		local ThemeInputBg = Color3.fromRGB(32,32,40)
+		local ThemeText = UI.Colors.Text
+		local ThemeSubtle = UI.Colors.TextMuted
+		local ThemeAccent = UI.Colors.Accent
+		local ThemeUserBg = UI.Colors.Accent
+		local ThemeBotBg = UI.Colors.Surface2
+		local ThemeToolBg = UI.Colors.Surface0
+		local ThemeBg = UI.Colors.Surface1
+		local ThemeInputBg = UI.Colors.Surface0
 
 		local Models = {
 			{Id = "gemini-3.6-flash", Label = "Gemini 3.6 Flash (High Thinking)"},
@@ -812,15 +812,15 @@ Guidelines:
 
 			local label = Instance.new("TextLabel")
 			label.BackgroundTransparency = 1
-			label.Font = Enum.Font.Gotham
-			label.TextSize = 14
+			label.FontFace = UI.F_MED
+			label.TextSize = 13
 			label.TextWrapped = true
 			label.RichText = true
 			label.TextXAlignment = Enum.TextXAlignment.Left
 			label.TextYAlignment = Enum.TextYAlignment.Top
 			label.AutomaticSize = Enum.AutomaticSize.Y
-			label.Size = UDim2.new(1,-16,0,0)
-			label.Position = UDim2.new(0,8,0,6)
+			label.Size = UDim2.new(1,-20,0,0)
+			label.Position = UDim2.new(0,10,0,8)
 			if kind == "bot" then
 				label.Text = markdownToRich(text or "")
 			else
@@ -830,55 +830,66 @@ Guidelines:
 			label.Parent = bubble
 
 			local bLabelPad = Instance.new("UIPadding", label)
-			bLabelPad.PaddingBottom = UDim.new(0,6)
+			bLabelPad.PaddingBottom = UDim.new(0,8)
 
 			if kind == "user" then
 				bubble.BackgroundColor3 = ThemeUserBg
 				bubble.AnchorPoint = Vector2.new(1,0)
 				bubble.Position = UDim2.new(1,0,0,0)
-				label.TextColor3 = Color3.new(1,1,1)
+				label.TextColor3 = UI.Colors.TextBright
 			elseif kind == "tool" then
 				bubble.BackgroundColor3 = ThemeToolBg
 				bubble.Size = UDim2.new(1,0,0,0)
-				label.Font = Enum.Font.Code
+				label.FontFace = UI.M_MED
 				label.TextSize = 12
 				label.TextColor3 = ThemeSubtle
 			else
 				bubble.BackgroundColor3 = ThemeBotBg
 				bubble.Size = UDim2.new(0.95,0,0,0)
+				UI.CushionStroke(bubble, UI.Colors.BezelMid, 0.55, 1.5)
 
-				-- Action buttons (Copy / Regenerate) under bot messages
+				-- Action buttons (Copy) under bot messages
 				local actionsFrame = Instance.new("Frame", bubble)
 				actionsFrame.BackgroundTransparency = 1
-				actionsFrame.Size = UDim2.new(1,-16,0,24)
-				actionsFrame.Position = UDim2.new(0,8,1,-28)
+				actionsFrame.Size = UDim2.new(1,-20,0,22)
+				actionsFrame.Position = UDim2.new(0,10,1,-26)
 				actionsFrame.AutomaticSize = Enum.AutomaticSize.None
 				actionsFrame.LayoutOrder = 999
 
 				local actLayout = Instance.new("UIListLayout", actionsFrame)
 				actLayout.FillDirection = Enum.FillDirection.Horizontal
-				actLayout.Padding = UDim.new(0,8)
+				actLayout.Padding = UDim.new(0,6)
 				actLayout.VerticalAlignment = Enum.VerticalAlignment.Center
 
 				-- Copy button
 				local copyBtn = Instance.new("TextButton", actionsFrame)
-				copyBtn.BackgroundTransparency = 1
-				copyBtn.Font = Enum.Font.Gotham
+				copyBtn.BackgroundColor3 = UI.Colors.Surface3
+				copyBtn.BackgroundTransparency = 0.35
+				copyBtn.BorderSizePixel = 0
+				copyBtn.FontFace = UI.F_BOLD
 				copyBtn.TextSize = 11
 				copyBtn.TextColor3 = ThemeSubtle
-				copyBtn.Size = UDim2.new(0,44,0,20)
+				copyBtn.Size = UDim2.new(0,52,0,20)
 				copyBtn.Text = "Copy"
 				copyBtn.AutoButtonColor = false
+				UI.Corner(copyBtn, 5)
+				UI.BindSurface(copyBtn, UI.Colors.Surface3, UI.Colors.SurfaceHover, UI.Colors.SurfacePress)
 				copyBtn.MouseButton1Click:Connect(function()
 					if env.setclipboard then
 						pcall(env.setclipboard, text or "")
-						copyBtn.Text = "Copied!"
-						task.delay(1.5, function() copyBtn.Text = "Copy" end)
+						copyBtn.Text = "Copied"
+						copyBtn.TextColor3 = UI.Colors.Success
+						task.delay(1.5, function()
+							if copyBtn.Parent then
+								copyBtn.Text = "Copy"
+								copyBtn.TextColor3 = ThemeSubtle
+							end
+						end)
 					end
 				end)
 
 				-- Adjust label padding to make room for actions
-				bLabelPad.PaddingBottom = UDim.new(0,30)
+				bLabelPad.PaddingBottom = UDim.new(0,32)
 			end
 
 			table.insert(AI.MessageBubbles, {frame = frame, label = label, kind = kind})
@@ -922,26 +933,26 @@ Guidelines:
 			frame.Parent = AI.ChatMessages
 
 			local collapsed = true
-			local headerHeight = 22
+			local headerHeight = 26
 
 			local header = Instance.new("TextButton", frame)
 			header.BackgroundColor3 = ThemeToolBg
 			header.BorderSizePixel = 0
-			header.Font = Enum.Font.Code
-			header.TextSize = 12
+			header.FontFace = UI.M_SEMI
+			header.TextSize = 11
 			header.TextColor3 = ThemeSubtle
 			header.TextXAlignment = Enum.TextXAlignment.Left
 			header.AutoButtonColor = false
 			header.Size = UDim2.new(1,0,0,headerHeight)
-			header.Text = "  ▶ " .. toolName
+			header.Text = "  >  " .. toolName
 			header.TextTruncate = Enum.TextTruncate.AtEnd
-			local hCorner = Instance.new("UICorner", header)
-			hCorner.CornerRadius = UDim.new(0,6)
+			UI.Corner(header, 6)
+			UI.BindSurface(header, ThemeToolBg, UI.Colors.Surface2, UI.Colors.SurfacePress)
 
 			local detail = Instance.new("TextLabel", frame)
 			detail.BackgroundColor3 = ThemeToolBg
 			detail.BorderSizePixel = 0
-			detail.Font = Enum.Font.Code
+			detail.FontFace = UI.M_MED
 			detail.TextSize = 11
 			detail.TextColor3 = ThemeSubtle
 			detail.TextXAlignment = Enum.TextXAlignment.Left
@@ -951,27 +962,22 @@ Guidelines:
 			detail.Text = argsText
 			detail.AutomaticSize = Enum.AutomaticSize.Y
 			detail.Size = UDim2.new(1,0,0,0)
-			detail.Position = UDim2.new(0,0,0,headerHeight+2)
+			detail.Position = UDim2.new(0,0,0,headerHeight+4)
 			detail.Visible = false
-			local dCorner = Instance.new("UICorner", detail)
-			dCorner.CornerRadius = UDim.new(0,6)
-			local dPad = Instance.new("UIPadding", detail)
-			dPad.PaddingLeft = UDim.new(0,8)
-			dPad.PaddingRight = UDim.new(0,8)
-			dPad.PaddingTop = UDim.new(0,4)
-			dPad.PaddingBottom = UDim.new(0,4)
+			UI.Corner(detail, 6)
+			UI.Pad(detail, 8, 8, 6, 6)
 
-			frame.Size = UDim2.new(1,-16,0,headerHeight)
+			frame.Size = UDim2.new(1,-8,0,headerHeight)
 
 			header.MouseButton1Click:Connect(function()
 				collapsed = not collapsed
 				if collapsed then
-					header.Text = "  ▶ " .. toolName
+					header.Text = "  >  " .. toolName
 					detail.Visible = false
 					frame.AutomaticSize = Enum.AutomaticSize.None
-					frame.Size = UDim2.new(1,-16,0,headerHeight)
+					frame.Size = UDim2.new(1,-8,0,headerHeight)
 				else
-					header.Text = "  ▼ " .. toolName
+					header.Text = "  v  " .. toolName
 					detail.Visible = true
 					frame.AutomaticSize = Enum.AutomaticSize.Y
 				end
@@ -1115,10 +1121,10 @@ Guidelines:
 			if not AI.SendButton then return end
 			if AI.Running then
 				AI.SendButton.Text = "Stop"
-				AI.SendButton.BackgroundColor3 = Color3.fromRGB(220,50,50)
+				UI.Tween(AI.SendButton, {BackgroundColor3 = UI.Colors.Danger}, 0.14)
 			else
 				AI.SendButton.Text = "Send"
-				AI.SendButton.BackgroundColor3 = ThemeAccent
+				UI.Tween(AI.SendButton, {BackgroundColor3 = ThemeAccent}, 0.14)
 			end
 		end
 
@@ -1135,133 +1141,167 @@ Guidelines:
 		function AI.Init()
 			local window = Lib.Window.new()
 			window:SetTitle("AI Copilot")
-			window:Resize(420, 520)
+			window:Resize(440, 540)
 			AI.Window = window
 
 			local content = window.GuiElems.Content
 			content.BackgroundColor3 = ThemeBg
 
-			-- Settings bar (settings gear button + clear + status)
+			-- Top action bar
 			local settingsBar = Instance.new("Frame")
-			settingsBar.BackgroundColor3 = Color3.fromRGB(26,26,32)
+			settingsBar.BackgroundColor3 = UI.Colors.Surface1
 			settingsBar.BorderSizePixel = 0
-			settingsBar.Size = UDim2.new(1,0,0,36)
+			settingsBar.Size = UDim2.new(1,0,0,38)
 			settingsBar.Parent = content
 
-			-- Settings gear button
+			local barDivider = Instance.new("Frame", settingsBar)
+			barDivider.BackgroundColor3 = UI.Colors.Divider
+			barDivider.BackgroundTransparency = 0.55
+			barDivider.BorderSizePixel = 0
+			barDivider.Position = UDim2.new(0,0,1,-1)
+			barDivider.Size = UDim2.new(1,0,0,1)
+
+			-- Settings button
 			local settingsBtn = Instance.new("TextButton", settingsBar)
-			settingsBtn.BackgroundColor3 = ThemeInputBg
+			settingsBtn.BackgroundColor3 = UI.Colors.Surface2
 			settingsBtn.BorderSizePixel = 0
-			settingsBtn.Font = Enum.Font.GothamBold
-			settingsBtn.TextSize = 14
+			settingsBtn.FontFace = UI.F_BOLD
+			settingsBtn.TextSize = 11
 			settingsBtn.TextColor3 = ThemeText
 			settingsBtn.Position = UDim2.new(0,10,0,6)
-			settingsBtn.Size = UDim2.new(0,28,0,24)
+			settingsBtn.Size = UDim2.new(0,72,0,26)
 			settingsBtn.AutoButtonColor = false
-			settingsBtn.Text = "⚙"
-			local sgCorner = Instance.new("UICorner", settingsBtn)
-			sgCorner.CornerRadius = UDim.new(0,6)
+			settingsBtn.Text = "Settings"
+			UI.Corner(settingsBtn, 7)
+			UI.BindSurface(settingsBtn, UI.Colors.Surface2, UI.Colors.SurfaceHover, UI.Colors.SurfacePress)
 
-			-- Key count badge
+			-- Key count label
 			local keyCountLabel = Instance.new("TextLabel", settingsBar)
 			keyCountLabel.BackgroundTransparency = 1
-			keyCountLabel.Font = Enum.Font.GothamMedium
+			keyCountLabel.FontFace = UI.M_SEMI
 			keyCountLabel.TextSize = 11
 			keyCountLabel.TextColor3 = ThemeSubtle
 			keyCountLabel.TextXAlignment = Enum.TextXAlignment.Left
-			keyCountLabel.Position = UDim2.new(0,44,0,12)
-			keyCountLabel.Size = UDim2.new(0,80,0,12)
+			keyCountLabel.Position = UDim2.new(0,90,0,0)
+			keyCountLabel.Size = UDim2.new(0,76,1,0)
 			local function refreshKeyCount()
 				local keys = getApiKeys()
 				if #keys > 0 then
 					keyCountLabel.Text = #keys .. " key" .. (#keys > 1 and "s" or "")
+					keyCountLabel.TextColor3 = UI.Colors.Success
 				else
 					keyCountLabel.Text = "No keys"
+					keyCountLabel.TextColor3 = UI.Colors.TextDim
 				end
 			end
 			refreshKeyCount()
 
 			-- Clear chat button
 			local clearBtn = Instance.new("TextButton", settingsBar)
-			clearBtn.BackgroundColor3 = ThemeInputBg
+			clearBtn.BackgroundColor3 = UI.Colors.Surface2
 			clearBtn.BorderSizePixel = 0
-			clearBtn.Font = Enum.Font.GothamMedium
+			clearBtn.FontFace = UI.F_BOLD
 			clearBtn.TextSize = 11
 			clearBtn.TextColor3 = ThemeSubtle
-			clearBtn.Position = UDim2.new(0,130,0,10)
-			clearBtn.Size = UDim2.new(0,70,0,16)
+			clearBtn.Position = UDim2.new(0,170,0,6)
+			clearBtn.Size = UDim2.new(0,74,0,26)
 			clearBtn.AutoButtonColor = false
-			clearBtn.Text = "Clear chat"
-			local cbCorner = Instance.new("UICorner", clearBtn)
-			cbCorner.CornerRadius = UDim.new(0,4)
+			clearBtn.Text = "Clear"
+			UI.Corner(clearBtn, 7)
+			UI.BindSurface(clearBtn, UI.Colors.Surface2, UI.Colors.SurfaceHover, UI.Colors.SurfacePress)
 			clearBtn.MouseButton1Click:Connect(AI.Clear)
 
 			local statusLabel = Instance.new("TextLabel", settingsBar)
 			statusLabel.BackgroundTransparency = 1
-			statusLabel.Font = Enum.Font.Gotham
+			statusLabel.FontFace = UI.F_SEMI
 			statusLabel.TextSize = 11
 			statusLabel.TextColor3 = ThemeAccent
 			statusLabel.TextXAlignment = Enum.TextXAlignment.Right
-			statusLabel.Position = UDim2.new(0.5,4,0,10)
-			statusLabel.Size = UDim2.new(0.5,-14,0,16)
+			statusLabel.Position = UDim2.new(0,250,0,0)
+			statusLabel.Size = UDim2.new(1,-260,1,0)
+			statusLabel.TextTruncate = Enum.TextTruncate.AtEnd
 			statusLabel.Text = ""
 			AI.StatusLabel = statusLabel
 
 			-- ===== SETTINGS POPUP =====
 			local settingsPopup = Instance.new("Frame")
-			settingsPopup.BackgroundColor3 = Color3.fromRGB(20,20,26)
+			settingsPopup.BackgroundColor3 = UI.Colors.Surface1
 			settingsPopup.BorderSizePixel = 0
-			settingsPopup.Size = UDim2.new(1,-20,0,480)
-			settingsPopup.Position = UDim2.new(0,10,0,40)
+			settingsPopup.Size = UDim2.new(1,-20,1,-50)
+			settingsPopup.Position = UDim2.new(0,10,0,42)
 			settingsPopup.Visible = false
 			settingsPopup.ZIndex = 10
+			settingsPopup.ClipsDescendants = true
 			settingsPopup.Parent = content
-			local spCorner = Instance.new("UICorner", settingsPopup)
-			spCorner.CornerRadius = UDim.new(0,10)
-			local spStroke = Instance.new("UIStroke", settingsPopup)
-			spStroke.Color = Color3.fromRGB(60,60,70)
-			spStroke.Thickness = 1
+			UI.Corner(settingsPopup, 10)
+			UI.AttachBezel(settingsPopup, 10, 2.5, 25)
 
-			-- Title
+			-- Popup header
 			local popTitle = Instance.new("TextLabel", settingsPopup)
 			popTitle.BackgroundTransparency = 1
-			popTitle.Font = Enum.Font.GothamBold
-			popTitle.TextSize = 14
-			popTitle.TextColor3 = ThemeText
+			popTitle.FontFace = UI.F_EXTRA
+			popTitle.TextSize = 13
+			popTitle.TextColor3 = UI.Colors.TextBright
 			popTitle.Position = UDim2.new(0,14,0,10)
-			popTitle.Size = UDim2.new(1,-28,0,20)
+			popTitle.Size = UDim2.new(1,-52,0,22)
 			popTitle.TextXAlignment = Enum.TextXAlignment.Left
 			popTitle.Text = "AI Settings"
 			popTitle.ZIndex = 11
 
+			local closePopBtn = Instance.new("TextButton", settingsPopup)
+			closePopBtn.BackgroundColor3 = UI.Colors.Surface2
+			closePopBtn.BorderSizePixel = 0
+			closePopBtn.FontFace = UI.F_BOLD
+			closePopBtn.TextSize = 12
+			closePopBtn.TextColor3 = ThemeSubtle
+			closePopBtn.AutoButtonColor = false
+			closePopBtn.Position = UDim2.new(1,-34,0,9)
+			closePopBtn.Size = UDim2.new(0,24,0,24)
+			closePopBtn.Text = "x"
+			closePopBtn.ZIndex = 11
+			UI.Corner(closePopBtn, 6)
+			UI.BindSurface(closePopBtn, UI.Colors.Surface2, UI.Colors.Danger, UI.Colors.DangerHover)
+			closePopBtn.MouseButton1Click:Connect(function()
+				settingsPopup.Visible = false
+			end)
+
+			-- Scrollable body so settings never clip on smaller window sizes
+			local popScroll = Instance.new("ScrollingFrame", settingsPopup)
+			popScroll.BackgroundTransparency = 1
+			popScroll.BorderSizePixel = 0
+			popScroll.Position = UDim2.new(0,0,0,38)
+			popScroll.Size = UDim2.new(1,0,1,-86)
+			popScroll.CanvasSize = UDim2.new(0,0,0,350)
+			popScroll.ScrollBarThickness = 4
+			popScroll.ScrollBarImageColor3 = UI.Colors.BezelTop
+			popScroll.ZIndex = 11
+
 			-- Model selection
-			local modelLbl = Instance.new("TextLabel", settingsPopup)
+			local modelLbl = Instance.new("TextLabel", popScroll)
 			modelLbl.BackgroundTransparency = 1
-			modelLbl.Font = Enum.Font.GothamMedium
+			modelLbl.FontFace = UI.F_BOLD
 			modelLbl.TextSize = 11
 			modelLbl.TextColor3 = ThemeSubtle
 			modelLbl.TextXAlignment = Enum.TextXAlignment.Left
-			modelLbl.Position = UDim2.new(0,14,0,36)
-			modelLbl.Size = UDim2.new(1,-28,0,14)
+			modelLbl.Position = UDim2.new(0,14,0,4)
+			modelLbl.Size = UDim2.new(1,-28,0,16)
 			modelLbl.Text = "MODEL"
-			modelLbl.ZIndex = 11
+			modelLbl.ZIndex = 12
 
-			local modelButton = Instance.new("TextButton", settingsPopup)
-			modelButton.BackgroundColor3 = ThemeInputBg
+			local modelButton = Instance.new("TextButton", popScroll)
+			modelButton.BackgroundColor3 = UI.Colors.Surface2
 			modelButton.BorderSizePixel = 0
-			modelButton.Font = Enum.Font.Gotham
+			modelButton.FontFace = UI.F_SEMI
 			modelButton.TextSize = 12
 			modelButton.TextColor3 = ThemeText
 			modelButton.TextXAlignment = Enum.TextXAlignment.Left
-			modelButton.Position = UDim2.new(0,14,0,52)
-			modelButton.Size = UDim2.new(1,-28,0,24)
+			modelButton.Position = UDim2.new(0,14,0,22)
+			modelButton.Size = UDim2.new(1,-28,0,28)
 			modelButton.AutoButtonColor = false
-			modelButton.ZIndex = 11
-			local mbCorner = Instance.new("UICorner", modelButton)
-			mbCorner.CornerRadius = UDim.new(0,6)
-			local mbPad = Instance.new("UIPadding", modelButton)
-			mbPad.PaddingLeft = UDim.new(0,8)
-			mbPad.PaddingRight = UDim.new(0,8)
+			modelButton.ZIndex = 12
+			UI.Corner(modelButton, 7)
+			UI.Pad(modelButton, 10, 10, 0, 0)
+			UI.BindSurface(modelButton, UI.Colors.Surface2, UI.Colors.SurfaceHover, UI.Colors.SurfacePress)
 
 			local function refreshModelLabel()
 				local id = Settings.AI.Model
@@ -1273,46 +1313,48 @@ Guidelines:
 			modelButton.MouseButton1Click:Connect(function()
 				local idx = 1
 				for i, m in ipairs(Models) do if m.Id == Settings.AI.Model then idx = i break end end
-				local next = Models[(idx % #Models) + 1]
-				Settings.AI.Model = next.Id
+				local nextM = Models[(idx % #Models) + 1]
+				Settings.AI.Model = nextM.Id
 				refreshModelLabel()
 			end)
 
 			-- API Keys label
-			local keysLbl = Instance.new("TextLabel", settingsPopup)
+			local keysLbl = Instance.new("TextLabel", popScroll)
 			keysLbl.BackgroundTransparency = 1
-			keysLbl.Font = Enum.Font.GothamMedium
+			keysLbl.FontFace = UI.F_BOLD
 			keysLbl.TextSize = 11
 			keysLbl.TextColor3 = ThemeSubtle
 			keysLbl.TextXAlignment = Enum.TextXAlignment.Left
-			keysLbl.Position = UDim2.new(0,14,0,84)
-			keysLbl.Size = UDim2.new(1,-28,0,14)
+			keysLbl.Position = UDim2.new(0,14,0,60)
+			keysLbl.Size = UDim2.new(1,-28,0,16)
 			keysLbl.Text = "API KEYS (one per line)"
-			keysLbl.ZIndex = 11
+			keysLbl.ZIndex = 12
 
-			local keysBox = Instance.new("TextBox", settingsPopup)
-			keysBox.BackgroundColor3 = ThemeInputBg
+			local keysWell = Instance.new("Frame", popScroll)
+			keysWell.BackgroundColor3 = ThemeInputBg
+			keysWell.BorderSizePixel = 0
+			keysWell.Position = UDim2.new(0,14,0,78)
+			keysWell.Size = UDim2.new(1,-28,0,110)
+			keysWell.ZIndex = 12
+			UI.Corner(keysWell, 8)
+
+			local keysBox = Instance.new("TextBox", keysWell)
+			keysBox.BackgroundTransparency = 1
 			keysBox.BorderSizePixel = 0
-			keysBox.Font = Enum.Font.Code
+			keysBox.FontFace = UI.M_MED
 			keysBox.TextSize = 11
 			keysBox.TextColor3 = ThemeText
-			keysBox.PlaceholderText = "Paste API keys here, one per line..."
-			keysBox.PlaceholderColor3 = Color3.fromRGB(100,100,110)
+			keysBox.PlaceholderText = "Paste Gemini API keys here..."
+			keysBox.PlaceholderColor3 = UI.Colors.TextDim
 			keysBox.TextXAlignment = Enum.TextXAlignment.Left
 			keysBox.TextYAlignment = Enum.TextYAlignment.Top
 			keysBox.ClearTextOnFocus = false
 			keysBox.MultiLine = true
 			keysBox.TextWrapped = true
-			keysBox.Position = UDim2.new(0,14,0,100)
-			keysBox.Size = UDim2.new(1,-28,0,140)
-			keysBox.ZIndex = 11
-			local kbCorner = Instance.new("UICorner", keysBox)
-			kbCorner.CornerRadius = UDim.new(0,6)
-			local kbPad = Instance.new("UIPadding", keysBox)
-			kbPad.PaddingLeft = UDim.new(0,8)
-			kbPad.PaddingRight = UDim.new(0,8)
-			kbPad.PaddingTop = UDim.new(0,6)
-			kbPad.PaddingBottom = UDim.new(0,6)
+			keysBox.Size = UDim2.new(1,0,1,0)
+			keysBox.ZIndex = 13
+			UI.Pad(keysBox, 10, 10, 8, 8)
+			UI.BindFocusWell(keysWell, keysBox)
 
 			-- Preload existing keys
 			local existingKeys = Settings.AI.ApiKeys or ""
@@ -1322,7 +1364,7 @@ Guidelines:
 			keysBox.Text = existingKeys
 
 			-- Security toggles
-			local toggleY = 248
+			local toggleY = 200
 			local toggles = {
 				{key = "AllowExecuteScript", label = "Allow AI Execute Script"},
 				{key = "AllowFireRemote", label = "Allow AI Fire Remote"},
@@ -1332,61 +1374,62 @@ Guidelines:
 			}
 			local toggleButtons = {}
 			for idx, tog in ipairs(toggles) do
-				local yPos = toggleY + (idx-1) * 26
+				local yPos = toggleY + (idx-1) * 28
 
-				local togBtn = Instance.new("TextButton", settingsPopup)
-				togBtn.BackgroundColor3 = Settings.AI[tog.key] and Color3.fromRGB(10,132,255) or Color3.fromRGB(60,60,70)
+				local togBtn = Instance.new("TextButton", popScroll)
+				togBtn.BackgroundColor3 = Settings.AI[tog.key] and UI.Colors.Accent or UI.Colors.Surface0
 				togBtn.BorderSizePixel = 0
-				togBtn.Font = Enum.Font.GothamBold
-				togBtn.TextSize = 10
-				togBtn.TextColor3 = Color3.new(1,1,1)
-				togBtn.Size = UDim2.new(0,16,0,16)
+				togBtn.FontFace = UI.F_EXTRA
+				togBtn.TextSize = 11
+				togBtn.TextColor3 = UI.Colors.TextBright
+				togBtn.Size = UDim2.new(0,18,0,18)
 				togBtn.Position = UDim2.new(0,14,0,yPos)
-				togBtn.Text = Settings.AI[tog.key] and "ON" or ""
+				togBtn.Text = Settings.AI[tog.key] and "✓" or ""
 				togBtn.AutoButtonColor = false
-				togBtn.ZIndex = 11
-				local tCorner = Instance.new("UICorner", togBtn)
-				tCorner.CornerRadius = UDim.new(0,4)
+				togBtn.ZIndex = 12
+				UI.Corner(togBtn, 5)
+				local tStroke = UI.CushionStroke(togBtn, Settings.AI[tog.key] and UI.Colors.AccentStroke or UI.Colors.BezelMid, Settings.AI[tog.key] and 0.25 or 0.45, 1.5)
 
-				local togLabel = Instance.new("TextLabel", settingsPopup)
+				local togLabel = Instance.new("TextLabel", popScroll)
 				togLabel.BackgroundTransparency = 1
-				togLabel.Font = Enum.Font.Gotham
+				togLabel.FontFace = UI.F_SEMI
 				togLabel.TextSize = 12
 				togLabel.TextColor3 = ThemeText
 				togLabel.TextXAlignment = Enum.TextXAlignment.Left
-				togLabel.Position = UDim2.new(0,36,0,yPos)
-				togLabel.Size = UDim2.new(1,-50,0,16)
+				togLabel.Position = UDim2.new(0,40,0,yPos)
+				togLabel.Size = UDim2.new(1,-54,0,18)
 				togLabel.Text = tog.label
-				togLabel.ZIndex = 11
+				togLabel.ZIndex = 12
 
 				togBtn.MouseButton1Click:Connect(function()
 					Settings.AI[tog.key] = not Settings.AI[tog.key]
-					togBtn.BackgroundColor3 = Settings.AI[tog.key] and Color3.fromRGB(10,132,255) or Color3.fromRGB(60,60,70)
-					togBtn.Text = Settings.AI[tog.key] and "ON" or ""
+					local on = Settings.AI[tog.key]
+					UI.Tween(togBtn, {BackgroundColor3 = on and UI.Colors.Accent or UI.Colors.Surface0}, 0.14)
+					UI.Tween(tStroke, {Color = on and UI.Colors.AccentStroke or UI.Colors.BezelMid, Transparency = on and 0.25 or 0.45}, 0.14)
+					togBtn.Text = on and "✓" or ""
 				end)
 
 				toggleButtons[tog.key] = togBtn
 			end
 
-			-- Save button
+			-- Fixed bottom Save button in popup
 			local saveBtn = Instance.new("TextButton", settingsPopup)
 			saveBtn.BackgroundColor3 = ThemeAccent
 			saveBtn.BorderSizePixel = 0
-			saveBtn.Font = Enum.Font.GothamBold
-			saveBtn.TextSize = 13
-			saveBtn.TextColor3 = Color3.new(1,1,1)
-			saveBtn.Text = "Save"
+			saveBtn.FontFace = UI.F_BOLD
+			saveBtn.TextSize = 12
+			saveBtn.TextColor3 = UI.Colors.TextBright
+			saveBtn.Text = "Save Settings"
 			saveBtn.AutoButtonColor = false
-			saveBtn.Position = UDim2.new(0,14,0,396)
+			saveBtn.Position = UDim2.new(0,14,1,-40)
 			saveBtn.Size = UDim2.new(1,-28,0,30)
-			saveBtn.ZIndex = 11
-			local svCorner = Instance.new("UICorner", saveBtn)
-			svCorner.CornerRadius = UDim.new(0,8)
+			saveBtn.ZIndex = 12
+			UI.Corner(saveBtn, 8)
+			UI.BindSurface(saveBtn, UI.Colors.Accent, UI.Colors.AccentHover, UI.Colors.AccentPress)
 
 			saveBtn.MouseButton1Click:Connect(function()
 				local rawText = keysBox.Text or ""
 				Settings.AI.ApiKeys = rawText
-				-- Also set first key as the legacy single key for compatibility
 				local firstKey = ""
 				for line in rawText:gmatch("[^\n]+") do
 					local k = line:match("^%s*(.-)%s*$")
@@ -1395,20 +1438,6 @@ Guidelines:
 				Settings.AI.ApiKey = firstKey
 				if Main.SaveSettings then pcall(Main.SaveSettings) end
 				refreshKeyCount()
-				settingsPopup.Visible = false
-			end)
-
-			-- Close popup button (X)
-			local closePopBtn = Instance.new("TextButton", settingsPopup)
-			closePopBtn.BackgroundTransparency = 1
-			closePopBtn.Font = Enum.Font.GothamBold
-			closePopBtn.TextSize = 16
-			closePopBtn.TextColor3 = ThemeSubtle
-			closePopBtn.Position = UDim2.new(1,-32,0,6)
-			closePopBtn.Size = UDim2.new(0,24,0,24)
-			closePopBtn.Text = "X"
-			closePopBtn.ZIndex = 11
-			closePopBtn.MouseButton1Click:Connect(function()
 				settingsPopup.Visible = false
 			end)
 
@@ -1430,73 +1459,69 @@ Guidelines:
 			chatFrame.BackgroundTransparency = 1
 			chatFrame.BorderSizePixel = 0
 			chatFrame.Position = UDim2.new(0,0,0,38)
-			chatFrame.Size = UDim2.new(1,0,1,-(38 + 48))
+			chatFrame.Size = UDim2.new(1,0,1,-(38 + 52))
 			chatFrame.CanvasSize = UDim2.new(0,0,0,0)
 			chatFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
 			chatFrame.ScrollBarThickness = 4
-			chatFrame.ScrollBarImageColor3 = Color3.fromRGB(80,80,90)
+			chatFrame.ScrollBarImageColor3 = UI.Colors.BezelTop
 			chatFrame.Parent = content
 			local layout = Instance.new("UIListLayout", chatFrame)
-			layout.Padding = UDim.new(0,6)
+			layout.Padding = UDim.new(0,8)
 			layout.SortOrder = Enum.SortOrder.LayoutOrder
-			local chatPad = Instance.new("UIPadding", chatFrame)
-			chatPad.PaddingLeft = UDim.new(0,8)
-			chatPad.PaddingRight = UDim.new(0,8)
-			chatPad.PaddingTop = UDim.new(0,8)
-			chatPad.PaddingBottom = UDim.new(0,8)
+			UI.Pad(chatFrame, 10, 10, 10, 10)
 			AI.ChatMessages = chatFrame
 
 			-- Input area
-			local INPUT_MIN_H = 32
-			local INPUT_MAX_H = 100
-			local INPUT_BAR_PAD = 16 -- top+bottom padding around inputBox in the bar
+			local INPUT_MIN_H = 34
+			local INPUT_MAX_H = 104
+			local INPUT_BAR_PAD = 18
 
 			local inputBar = Instance.new("Frame")
-			inputBar.BackgroundColor3 = Color3.fromRGB(26,26,32)
+			inputBar.BackgroundColor3 = UI.Colors.Surface1
 			inputBar.BorderSizePixel = 0
 			inputBar.Position = UDim2.new(0,0,1,-(INPUT_MIN_H + INPUT_BAR_PAD))
 			inputBar.Size = UDim2.new(1,0,0,INPUT_MIN_H + INPUT_BAR_PAD)
 			inputBar.Parent = content
 
+			local inBarDivider = Instance.new("Frame", inputBar)
+			inBarDivider.BackgroundColor3 = UI.Colors.Divider
+			inBarDivider.BackgroundTransparency = 0.55
+			inBarDivider.BorderSizePixel = 0
+			inBarDivider.Size = UDim2.new(1,0,0,1)
+
 			local inputBox = Instance.new("TextBox", inputBar)
 			inputBox.BackgroundColor3 = ThemeInputBg
 			inputBox.BorderSizePixel = 0
-			inputBox.Font = Enum.Font.Gotham
-			inputBox.TextSize = 14
+			inputBox.FontFace = UI.F_MED
+			inputBox.TextSize = 13
 			inputBox.TextColor3 = ThemeText
-			inputBox.PlaceholderText = "Ask about the workspace, scripts, properties…"
-			inputBox.PlaceholderColor3 = Color3.fromRGB(110,110,120)
+			inputBox.PlaceholderText = "Ask about workspace, scripts, properties..."
+			inputBox.PlaceholderColor3 = UI.Colors.TextDim
 			inputBox.TextXAlignment = Enum.TextXAlignment.Left
 			inputBox.TextYAlignment = Enum.TextYAlignment.Top
 			inputBox.ClearTextOnFocus = false
 			inputBox.MultiLine = true
 			inputBox.TextWrapped = true
-			inputBox.Position = UDim2.new(0,10,0,8)
-			inputBox.Size = UDim2.new(1,-90,0,INPUT_MIN_H)
+			inputBox.Position = UDim2.new(0,10,0,9)
+			inputBox.Size = UDim2.new(1,-92,0,INPUT_MIN_H)
 			inputBox.AutomaticSize = Enum.AutomaticSize.Y
 			inputBox.Text = ""
-			local ibCorner = Instance.new("UICorner", inputBox)
-			ibCorner.CornerRadius = UDim.new(0,8)
-			local ibPad = Instance.new("UIPadding", inputBox)
-			ibPad.PaddingLeft = UDim.new(0,10)
-			ibPad.PaddingRight = UDim.new(0,10)
-			ibPad.PaddingTop = UDim.new(0,6)
-			ibPad.PaddingBottom = UDim.new(0,6)
+			UI.Corner(inputBox, 8)
+			UI.Pad(inputBox, 10, 10, 8, 8)
+			UI.BindFocusWell(inputBox, inputBox)
 			local ibSizeConstraint = Instance.new("UISizeConstraint", inputBox)
 			ibSizeConstraint.MinSize = Vector2.new(0, INPUT_MIN_H)
 			ibSizeConstraint.MaxSize = Vector2.new(math.huge, INPUT_MAX_H)
 			AI.InputBox = inputBox
 
-			-- Dynamically resize inputBar & chatFrame based on inputBox height
 			local function updateInputBarSize()
 				local boxH = math.clamp(inputBox.AbsoluteSize.Y, INPUT_MIN_H, INPUT_MAX_H)
 				local barH = boxH + INPUT_BAR_PAD
 				inputBar.Size = UDim2.new(1,0,0,barH)
 				inputBar.Position = UDim2.new(0,0,1,-barH)
 				chatFrame.Size = UDim2.new(1,0,1,-(38 + barH))
-				-- Keep send button vertically centered
 				if AI.SendButton then
-					AI.SendButton.Position = UDim2.new(1,-74,0, math.floor((barH - 28)/2))
+					AI.SendButton.Position = UDim2.new(1,-74,0, math.floor((barH - 32)/2))
 				end
 			end
 			inputBox:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateInputBarSize)
@@ -1507,19 +1532,24 @@ Guidelines:
 			local sendBtn = Instance.new("TextButton", inputBar)
 			sendBtn.BackgroundColor3 = ThemeAccent
 			sendBtn.BorderSizePixel = 0
-			sendBtn.Font = Enum.Font.GothamBold
-			sendBtn.TextSize = 13
-			sendBtn.TextColor3 = Color3.new(1,1,1)
+			sendBtn.FontFace = UI.F_BOLD
+			sendBtn.TextSize = 12
+			sendBtn.TextColor3 = UI.Colors.TextBright
 			sendBtn.Text = "Send"
 			sendBtn.AutoButtonColor = false
 			sendBtn.Position = UDim2.new(1,-74,0,10)
-			sendBtn.Size = UDim2.new(0,64,0,28)
-			local sbCorner = Instance.new("UICorner", sendBtn)
-			sbCorner.CornerRadius = UDim.new(0,8)
+			sendBtn.Size = UDim2.new(0,64,0,32)
+			UI.Corner(sendBtn, 8)
+			sendBtn.MouseEnter:Connect(function()
+				UI.Tween(sendBtn, {BackgroundColor3 = AI.Running and UI.Colors.DangerHover or UI.Colors.AccentHover}, 0.12)
+			end)
+			sendBtn.MouseLeave:Connect(function()
+				UI.Tween(sendBtn, {BackgroundColor3 = AI.Running and UI.Colors.Danger or ThemeAccent}, 0.14)
+			end)
 			sendBtn.MouseButton1Click:Connect(AI.Send)
 			AI.SendButton = sendBtn
 
-			-- Shift+Enter = yeni satir, Enter = gonder
+			-- Shift+Enter = new line, Enter = send
 			service.UserInputService.InputBegan:Connect(function(input, gameProcessed)
 				if not inputBox:IsFocused() then return end
 				if input.KeyCode == Enum.KeyCode.Return and not service.UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) and not service.UserInputService:IsKeyDown(Enum.KeyCode.RightShift) then
@@ -1533,7 +1563,7 @@ Guidelines:
 				end
 			end)
 
-			addBubble("bot", "Hi — I'm your Dex Copilot. Open Settings (⚙) to add your Gemini API key(s) and ask me anything about this game's DataModel.")
+			addBubble("bot", "Hi — I'm your Dex Copilot. Open Settings to add your Gemini API key(s) and ask me anything about this game's DataModel.")
 		end
 
 		return AI

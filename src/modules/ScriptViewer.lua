@@ -187,94 +187,95 @@ local function main()
 	ScriptViewer.Init = function()
 		window = Lib.Window.new()
 		window:SetTitle("Notepad")
-		window:Resize(500,400)
+		window:Resize(560,420)
 		ScriptViewer.Window = window
 
-		codeFrame = Lib.CodeFrame.new()
-		codeFrame.Frame.Position = UDim2.new(0,0,0,20)
-		codeFrame.Frame.Size = UDim2.new(1,0,1,-40)
-		codeFrame.Frame.Parent = window.GuiElems.Content
-		
-		local copy = Instance.new("TextButton",window.GuiElems.Content)
-		copy.BackgroundTransparency = 1
-		copy.Size = UDim2.new(0.33,0,0,20)
-		copy.Position = UDim2.new(0,0,0,0)
-		copy.Text = "Copy to Clipboard"
-		
-		if env.setclipboard then
-			copy.TextColor3 = Color3.new(1,1,1)
-			copy.Interactable = true
-		else
-			copy.TextColor3 = Color3.new(0.5,0.5,0.5)
-			copy.Interactable = false
+		local topBar = Instance.new("Frame", window.GuiElems.Content)
+		topBar.BackgroundColor3 = UI.Colors.Surface1
+		topBar.BorderSizePixel = 0
+		topBar.Position = UDim2.new(0, 0, 0, 0)
+		topBar.Size = UDim2.new(1, 0, 0, 36)
+		UI.Pad(topBar, 8, 8, 6, 6)
+
+		local topLayout = Instance.new("UIListLayout", topBar)
+		topLayout.FillDirection = Enum.FillDirection.Horizontal
+		topLayout.Padding = UDim.new(0, 6)
+		topLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+		local function makeTopBtn(text, enabled, order)
+			local b = Instance.new("TextButton", topBar)
+			b.AutoButtonColor = false
+			b.BorderSizePixel = 0
+			b.BackgroundColor3 = enabled and UI.Colors.Surface3 or UI.Colors.Surface2
+			b.Size = UDim2.new(0.333, -4, 1, 0)
+			b.FontFace = UI.F_BOLD
+			b.TextSize = 12
+			b.Text = text
+			b.TextColor3 = enabled and UI.Colors.Text or UI.Colors.TextDim
+			b.Interactable = enabled
+			b.LayoutOrder = order
+			UI.Corner(b, 7)
+			if enabled then
+				UI.BindSurface(b, UI.Colors.Surface3, UI.Colors.SurfaceHover, UI.Colors.SurfacePress)
+			end
+			return b
 		end
 
+		local copy = makeTopBtn("Copy to Clipboard", env.setclipboard ~= nil, 1)
 		copy.MouseButton1Click:Connect(function()
 			if not env.setclipboard then return end
 			local source = codeFrame:GetText()
 			env.setclipboard(source)
 		end)
 
-		local save = Instance.new("TextButton",window.GuiElems.Content)
-		save.BackgroundTransparency = 1
-		save.Size = UDim2.new(0.33,0,0,20)
-		save.Position = UDim2.new(0.33,0,0,0)
-		save.Text = "Save to File"
-		save.TextColor3 = Color3.new(1,1,1)
-		
-		if env.writefile then
-			save.TextColor3 = Color3.new(1,1,1)
-			save.Interactable = true
-		else
-			save.TextColor3 = Color3.new(0.5,0.5,0.5)
-			--save.Interactable = false
-		end
-
+		local save = makeTopBtn("Save to File", env.writefile ~= nil, 2)
 		save.MouseButton1Click:Connect(function()
 			local source = codeFrame:GetText()
 			local filename = "Place_"..game.PlaceId.."_Script_"..os.time()..".txt"
-
 			Lib.SaveAsPrompt(filename,source)
-			--env.writefile(filename,source)
 		end)
-		
-		dumpbtn = Instance.new("TextButton",window.GuiElems.Content)
-		dumpbtn.BackgroundTransparency = 1
-		dumpbtn.Position = UDim2.new(0.7,0,0,0)
-		dumpbtn.Size = UDim2.new(0.3,0,0,20)
-		dumpbtn.Text = "Dump Functions"
-		dumpbtn.TextColor3 = Color3.new(0.5,0.5,0.5)
-		
-		if env.getgc then
-			dumpbtn.TextColor3 = Color3.new(1,1,1)
-			dumpbtn.Interactable = true
-		else
-			dumpbtn.TextColor3 = Color3.new(0.5,0.5,0.5)
-			dumpbtn.Interactable = false
-		end
 
+		dumpbtn = makeTopBtn("Dump Functions", env.getgc ~= nil, 3)
 		dumpbtn.MouseButton1Click:Connect(function()
 			if PreviousScr ~= nil then
 				pcall(ScriptViewer.DumpFunctions, PreviousScr)
 			end
 		end)
-		
-		-- Buttons below the editor
-		
-		
-		execute = Instance.new("TextButton",window.GuiElems.Content)
-		execute.BackgroundTransparency = 1
-		execute.Size = UDim2.new(0.5,0,0,20)
-		execute.Position = UDim2.new(0,0,1,-20)
+
+		local editorWell = Instance.new("Frame", window.GuiElems.Content)
+		editorWell.BackgroundColor3 = UI.Colors.Surface0
+		editorWell.BorderSizePixel = 0
+		editorWell.ClipsDescendants = true
+		editorWell.Position = UDim2.new(0, 8, 0, 38)
+		editorWell.Size = UDim2.new(1, -16, 1, -86)
+		UI.Corner(editorWell, 8)
+
+		codeFrame = Lib.CodeFrame.new()
+		codeFrame.Frame.Position = UDim2.new(0,0,0,0)
+		codeFrame.Frame.Size = UDim2.new(1,0,1,0)
+		codeFrame.Frame.Parent = editorWell
+
+		-- Bottom action bar
+		local bottomBar = Instance.new("Frame", window.GuiElems.Content)
+		bottomBar.BackgroundColor3 = UI.Colors.Surface1
+		bottomBar.BorderSizePixel = 0
+		bottomBar.Position = UDim2.new(0, 0, 1, -44)
+		bottomBar.Size = UDim2.new(1, 0, 0, 44)
+
+		execute = Instance.new("TextButton", bottomBar)
+		execute.AutoButtonColor = false
+		execute.BorderSizePixel = 0
+		execute.BackgroundColor3 = env.loadstring and UI.Colors.Success or UI.Colors.Surface2
+		execute.Size = UDim2.new(1, -96, 0, 30)
+		execute.Position = UDim2.new(0, 8, 0, 7)
+		execute.FontFace = UI.F_BOLD
+		execute.TextSize = 13
 		execute.Text = "Execute"
-		execute.TextColor3 = Color3.new(1,1,1)
-		
+		execute.TextColor3 = env.loadstring and UI.Colors.White or UI.Colors.TextDim
+		execute.Interactable = env.loadstring ~= nil
+		UI.Corner(execute, 8)
 		if env.loadstring then
-			execute.TextColor3 = Color3.new(1,1,1)
-			execute.Interactable = true
-		else
-			execute.TextColor3 = Color3.new(0.5,0.5,0.5)
-			execute.Interactable = false
+			UI.BindSurface(execute, UI.Colors.Success, UI.Colors.SuccessHover, UI.Colors.SuccessPress)
 		end
 
 		execute.MouseButton1Click:Connect(function()
@@ -291,12 +292,18 @@ local function main()
 			end
 		end)
 
-		clear = Instance.new("TextButton",window.GuiElems.Content)
-		clear.BackgroundTransparency = 1
-		clear.Size = UDim2.new(0.5,0,0,20)
-		clear.Position = UDim2.new(0.5,0,1,-20)
+		clear = Instance.new("TextButton", bottomBar)
+		clear.AutoButtonColor = false
+		clear.BorderSizePixel = 0
+		clear.BackgroundColor3 = UI.Colors.Surface3
+		clear.Size = UDim2.new(0, 72, 0, 30)
+		clear.Position = UDim2.new(1, -80, 0, 7)
+		clear.FontFace = UI.F_BOLD
+		clear.TextSize = 12
 		clear.Text = "Clear"
-		clear.TextColor3 = Color3.new(1,1,1)
+		clear.TextColor3 = UI.Colors.Text
+		UI.Corner(clear, 8)
+		UI.BindSurface(clear, UI.Colors.Surface3, UI.Colors.SurfaceHover, UI.Colors.SurfacePress)
 
 		clear.MouseButton1Click:Connect(function()
 			codeFrame:SetText("")

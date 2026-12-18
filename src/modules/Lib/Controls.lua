@@ -20,8 +20,10 @@
 			local leftEnd = -self.TextBox.Position.X.Offset
 			local rightEnd = leftEnd + self.View.AbsoluteSize.X
 
-			local totalTextSize = textService:GetTextSize(text,self.TextBox.TextSize,self.TextBox.Font,Vector2.new(999999999,100)).X
-			local cursorTextSize = textService:GetTextSize(cursorText,self.TextBox.TextSize,self.TextBox.Font,Vector2.new(999999999,100)).X
+			local font = self.TextBox.Font
+			if font == Enum.Font.Unknown then font = Enum.Font.GothamMedium end
+			local totalTextSize = textService:GetTextSize(text,self.TextBox.TextSize,font,Vector2.new(999999999,100)).X
+			local cursorTextSize = textService:GetTextSize(cursorText,self.TextBox.TextSize,font,Vector2.new(999999999,100)).X
 
 			if cursorTextSize > rightEnd then
 				pos = math.max(-1,cursorTextSize - self.View.AbsoluteSize.X + 2)
@@ -88,15 +90,20 @@
 		local function new()
 			local textBox = Instance.new("TextBox")
 			textBox.Active = true
-			textBox.Size = UDim2.new(0,100,0,20)
-			textBox.BackgroundColor3 = Settings.Theme.TextBox
-			textBox.BorderColor3 = Settings.Theme.Outline3
+			textBox.Size = UDim2.new(0,120,0,28)
+			textBox.BackgroundColor3 = UI.Colors.Surface0
+			textBox.BorderSizePixel = 0
 			textBox.ClearTextOnFocus = false
-			textBox.TextColor3 = Settings.Theme.Text
-			textBox.Font = Enum.Font.SourceSans
-			textBox.TextSize = 14
+			textBox.TextColor3 = UI.Colors.Text
+			textBox.PlaceholderColor3 = UI.Colors.TextDim
+			textBox.FontFace = UI.F_MED
+			textBox.TextSize = 13
 			textBox.Text = ""
-			return convert(textBox)
+			local obj = convert(textBox)
+			UI.Corner(obj.View, 8)
+			UI.Pad(obj.View, 8, 8, 0, 0)
+			UI.BindFocusWell(obj.View, textBox)
+			return obj
 		end
 
 		return {new = new, convert = convert}
@@ -111,11 +118,11 @@
 			local label = Instance.new("TextLabel")
 			label.BackgroundTransparency = 1
 			label.TextXAlignment = Enum.TextXAlignment.Left
-			label.TextColor3 = Settings.Theme.Text
-			label.TextTransparency = 0.1
+			label.TextColor3 = UI.Colors.Text
+			label.TextTransparency = 0
 			label.Size = UDim2.new(0,100,0,20)
-			label.Font = Enum.Font.SourceSans
-			label.TextSize = 14
+			label.FontFace = UI.F_SEMI
+			label.TextSize = 13
 
 			local obj = setmetatable({
 				Gui = label
@@ -133,9 +140,10 @@
 
 		local function new()
 			local fr = Instance.new("Frame")
-			fr.BackgroundColor3 = Settings.Theme.Main1
-			fr.BorderColor3 = Settings.Theme.Outline1
+			fr.BackgroundColor3 = UI.Colors.Surface2
+			fr.BorderSizePixel = 0
 			fr.Size = UDim2.new(0,50,0,50)
+			UI.Corner(fr, 8)
 
 			local obj = setmetatable({
 				Gui = fr
@@ -182,17 +190,18 @@
 		local function new()
 			local b = Instance.new("TextButton")
 			b.AutoButtonColor = false
-			b.TextColor3 = Settings.Theme.Text
-			b.TextTransparency = 0.1
-			b.Size = UDim2.new(0,100,0,20)
-			b.Font = Enum.Font.SourceSans
-			b.TextSize = 14
-			b.BackgroundColor3 = Settings.Theme.Button
-			b.BorderColor3 = Settings.Theme.Outline2
+			b.TextColor3 = UI.Colors.Text
+			b.TextTransparency = 0
+			b.Size = UDim2.new(0,100,0,26)
+			b.FontFace = UI.F_BOLD
+			b.TextSize = 13
+			b.BackgroundColor3 = UI.Colors.Surface3
+			b.BorderSizePixel = 0
+			UI.Corner(b, 8)
 
 			local obj = initObj(props,mt)
 			obj.Gui = b
-			obj.Anim = Lib.ButtonAnim(b,{Mode = 2, StartColor = Settings.Theme.Button, HoverColor = Settings.Theme.ButtonHover, PressColor = Settings.Theme.ButtonPress, OutlineColor = Settings.Theme.Outline2})
+			obj.Anim = Lib.ButtonAnim(b,{Mode = 2, StartColor = UI.Colors.Surface3, HoverColor = UI.Colors.SurfaceHover, PressColor = UI.Colors.SurfacePress})
 
 			b.MouseButton1Click:Connect(function() obj:Trigger("Click",1) end)
 			b.MouseButton1Down:Connect(function() obj:Trigger("Down",1) end)
@@ -280,26 +289,26 @@
 			local f = Instance.new("TextButton")
 			f.AutoButtonColor = false
 			f.Text = ""
-			f.Size = UDim2.new(0,100,0,20)
-			f.BackgroundColor3 = Settings.Theme.TextBox
-			f.BorderColor3 = Settings.Theme.Outline3
+			f.Size = UDim2.new(0,120,0,28)
+			f.BackgroundColor3 = UI.Colors.Surface0
+			f.BorderSizePixel = 0
+			UI.Corner(f, 8)
+			UI.CushionStroke(f, UI.Colors.BezelMid, 0.65, 2)
 
 			local label = Lib.Label.new()
-			label.Position = UDim2.new(0,2,0,0)
-			label.Size = UDim2.new(1,-22,1,0)
+			label.Position = UDim2.new(0,8,0,0)
+			label.Size = UDim2.new(1,-26,1,0)
 			label.TextTruncate = Enum.TextTruncate.AtEnd
 			label.Parent = f
 			local arrow = create({
-				{1,"Frame",{BackgroundTransparency=1,Name="EnumArrow",Position=UDim2.new(1,-16,0,2),Size=UDim2.new(0,16,0,16),}},
-				{2,"Frame",{BackgroundColor3=Color3.new(0.86274510622025,0.86274510622025,0.86274510622025),BorderSizePixel=0,Parent={1},Position=UDim2.new(0,8,0,9),Size=UDim2.new(0,1,0,1),}},
-				{3,"Frame",{BackgroundColor3=Color3.new(0.86274510622025,0.86274510622025,0.86274510622025),BorderSizePixel=0,Parent={1},Position=UDim2.new(0,7,0,8),Size=UDim2.new(0,3,0,1),}},
-				{4,"Frame",{BackgroundColor3=Color3.new(0.86274510622025,0.86274510622025,0.86274510622025),BorderSizePixel=0,Parent={1},Position=UDim2.new(0,6,0,7),Size=UDim2.new(0,5,0,1),}},
+				{1,"Frame",{AnchorPoint=Vector2.new(1,0.5),BackgroundTransparency=1,Name="EnumArrow",Position=UDim2.new(1,-6,0.5,0),Size=UDim2.new(0,14,0,14),}},
+				{2,"TextLabel",{BackgroundTransparency=1,FontFace=UI.F_BOLD,Position=UDim2.new(0,0,0,0),Size=UDim2.new(1,0,1,0),Text="v",TextColor3=UI.Colors.TextMuted,TextSize=11,Parent={1},}},
 			})
 			arrow.Parent = f
 
 			local obj = initObj(props,mt)
 			obj.Gui = f
-			obj.Anim = Lib.ButtonAnim(f,{Mode = 2, StartColor = Settings.Theme.TextBox, LerpTo = Settings.Theme.Button, LerpDelta = 0.15})
+			obj.Anim = Lib.ButtonAnim(f,{Mode = 2, StartColor = UI.Colors.Surface0, HoverColor = UI.Colors.Surface2, PressColor = UI.Colors.SurfacePress})
 			obj.Context = Lib.ContextMenu.new()
 			obj.Context.Iconless = true
 			obj.Context.MaxHeight = 200

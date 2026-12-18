@@ -326,7 +326,7 @@
 
 		local function makeFrame(obj)
 			local frame = create({
-				{1,"Frame",{BackgroundColor3=Color3.new(0.15686275064945,0.15686275064945,0.15686275064945),BorderSizePixel = 0,Position=UDim2.new(0.5,-300,0.5,-200),Size=UDim2.new(0,600,0,400),}},
+				{1,"Frame",{BackgroundColor3=UI.Colors.Surface0,BorderSizePixel=0,Position=UDim2.new(0.5,-300,0.5,-200),Size=UDim2.new(0,600,0,400),}},
 			})
 
 			-- transparency override intentionally disabled; frame stays opaque
@@ -369,7 +369,7 @@
 			elems.LineNumbersLabel = lineNumbersLabel
 			elems.Cursor = cursor
 			elems.EditBox = editBox
-			elems.ScrollCorner = create({{1,"Frame",{BackgroundColor3=Color3.new(0.15686275064945,0.15686275064945,0.15686275064945),BorderSizePixel=0,Name="ScrollCorner",Position=UDim2.new(1,-16,1,-16),Size=UDim2.new(0,16,0,16),Visible=false,}}})
+			elems.ScrollCorner = create({{1,"Frame",{BackgroundColor3=UI.Colors.Surface0,BorderSizePixel=0,Name="ScrollCorner",Position=UDim2.new(1,-10,1,-10),Size=UDim2.new(0,10,0,10),Visible=false,}}})
 
 			elems.ScrollCorner.Parent = frame
 			linesFrame.InputBegan:Connect(function(input)
@@ -1183,7 +1183,7 @@
 			scrollH.Gui.Visible = totalWidth > hSize
 
 			local oldOffsets = self.FrameOffsets
-			self.FrameOffsets = Vector2.new(scrollV.Gui.Visible and -16 or 0, scrollH.Gui.Visible and -16 or 0)
+			self.FrameOffsets = Vector2.new(scrollV.Gui.Visible and -10 or 0, scrollH.Gui.Visible and -10 or 0)
 			if oldOffsets ~= self.FrameOffsets then
 				self:UpdateView()
 			else
@@ -1191,12 +1191,12 @@
 				scrollH:ScrollTo(self.ViewX,true)
 
 				if scrollV.Gui.Visible and scrollH.Gui.Visible then
-					scrollV.Gui.Size = UDim2.new(0,16,1,-16)
-					scrollH.Gui.Size = UDim2.new(1,-16,0,16)
+					scrollV.Gui.Size = UDim2.new(0,10,1,-10)
+					scrollH.Gui.Size = UDim2.new(1,-10,0,10)
 					self.GuiElems.ScrollCorner.Visible = true
 				else
-					scrollV.Gui.Size = UDim2.new(0,16,1,0)
-					scrollH.Gui.Size = UDim2.new(1,0,0,16)
+					scrollV.Gui.Size = UDim2.new(0,10,1,0)
+					scrollH.Gui.Size = UDim2.new(1,0,0,10)
 					self.GuiElems.ScrollCorner.Visible = false
 				end
 
@@ -1284,7 +1284,7 @@
 
 			local scrollV = Lib.ScrollBar.new()
 			local scrollH = Lib.ScrollBar.new(true)
-			scrollH.Gui.Position = UDim2.new(0,0,1,-16)
+			scrollH.Gui.Position = UDim2.new(0,0,1,-10)
 			local obj = setmetatable({
 				FontSize = 16,
 				ViewX = 0,

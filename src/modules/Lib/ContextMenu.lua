@@ -4,27 +4,30 @@
 
 		local function createGui(self)
 			local contextGui = create({
-				{1,"ScreenGui",{DisplayOrder=1000000,Name="Context",ZIndexBehavior=1,}},
-				{2,"Frame",{Active=true,BackgroundColor3=Color3.new(0.14117647707462,0.14117647707462,0.14117647707462),BorderColor3=Color3.new(0.14117647707462,0.14117647707462,0.14117647707462),Name="Main",Parent={1},Position=UDim2.new(0.5,-100,0.5,-150),Size=UDim2.new(0,200,0,100),}},
-				{3,"UICorner",{CornerRadius=UDim.new(0,4),Parent={2},}},
-				{4,"Frame",{BackgroundColor3=Color3.new(0.17647059261799,0.17647059261799,0.17647059261799),Name="Container",Parent={2},Position=UDim2.new(0,1,0,1),Size=UDim2.new(1,-2,1,-2),}},
-				{5,"UICorner",{CornerRadius=UDim.new(0,4),Parent={4},}},
-				{6,"ScrollingFrame",{Active=true,BackgroundColor3=Color3.new(0.20392157137394,0.20392157137394,0.20392157137394),BackgroundTransparency=1,BorderSizePixel=0,CanvasSize=UDim2.new(0,0,0,0),Name="List",Parent={4},Position=UDim2.new(0,2,0,2),ScrollBarImageColor3=Color3.new(0,0,0),ScrollBarThickness=4,Size=UDim2.new(1,-4,1,-4),VerticalScrollBarInset=1,}},
-				{7,"UIListLayout",{Parent={6},SortOrder=2,}},
-				{8,"Frame",{BackgroundColor3=Color3.new(0.20392157137394,0.20392157137394,0.20392157137394),BorderSizePixel=0,Name="SearchFrame",Parent={4},Size=UDim2.new(1,0,0,24),Visible=false,}},
-				{9,"Frame",{BackgroundColor3=Color3.new(0.14901961386204,0.14901961386204,0.14901961386204),BorderColor3=Color3.new(0.1176470592618,0.1176470592618,0.1176470592618),BorderSizePixel=0,Name="SearchContainer",Parent={8},Position=UDim2.new(0,3,0,3),Size=UDim2.new(1,-6,0,18),}},
-				{10,"TextBox",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=3,Name="SearchBox",Parent={9},PlaceholderColor3=Color3.new(0.39215689897537,0.39215689897537,0.39215689897537),PlaceholderText="Search",Position=UDim2.new(0,4,0,0),Size=UDim2.new(1,-8,0,18),Text="",TextColor3=Color3.new(1,1,1),TextSize=14,TextXAlignment=0,}},
-				{11,"UICorner",{CornerRadius=UDim.new(0,2),Parent={9},}},
-				{12,"Frame",{BackgroundColor3=Color3.new(0.14117647707462,0.14117647707462,0.14117647707462),BorderSizePixel=0,Name="Line",Parent={8},Position=UDim2.new(0,0,1,0),Size=UDim2.new(1,0,0,1),}},
-				{13,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.20392157137394,0.20392157137394,0.20392157137394),BackgroundTransparency=1,BorderColor3=Color3.new(0.33725491166115,0.49019610881805,0.73725491762161),BorderSizePixel=0,Font=3,Name="Entry",Parent={1},Size=UDim2.new(1,0,0,22),Text="",TextSize=14,Visible=false,}},
-				{14,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="EntryName",Parent={13},Position=UDim2.new(0,24,0,0),Size=UDim2.new(1,-24,1,0),Text="Duplicate",TextColor3=Color3.new(0.86274516582489,0.86274516582489,0.86274516582489),TextSize=14,TextXAlignment=0,}},
-				{15,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=3,Name="Shortcut",Parent={13},Position=UDim2.new(0,24,0,0),Size=UDim2.new(1,-30,1,0),Text="Ctrl+D",TextColor3=Color3.new(0.86274516582489,0.86274516582489,0.86274516582489),TextSize=14,TextXAlignment=1,}},
-				{16,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,ImageRectOffset=Vector2.new(304,0),ImageRectSize=Vector2.new(16,16),Name="Icon",Parent={13},Position=UDim2.new(0,2,0,3),ScaleType=4,Size=UDim2.new(0,16,0,16),}},
-				{17,"UICorner",{CornerRadius=UDim.new(0,4),Parent={13},}},
-				{18,"Frame",{BackgroundColor3=Color3.new(0.21568629145622,0.21568629145622,0.21568629145622),BackgroundTransparency=1,BorderSizePixel=0,Name="Divider",Parent={1},Position=UDim2.new(0,0,0,20),Size=UDim2.new(1,0,0,7),Visible=false,}},
-				{19,"Frame",{BackgroundColor3=Color3.new(0.20392157137394,0.20392157137394,0.20392157137394),BorderSizePixel=0,Name="Line",Parent={18},Position=UDim2.new(0,0,0.5,0),Size=UDim2.new(1,0,0,1),}},
-				{20,"TextLabel",{AnchorPoint=Vector2.new(0,0.5),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="DividerName",Parent={18},Position=UDim2.new(0,2,0.5,0),Size=UDim2.new(1,-4,1,0),Text="Objects",TextColor3=Color3.new(1,1,1),TextSize=14,TextTransparency=0.60000002384186,TextXAlignment=0,Visible=false,}}
+				{1,"ScreenGui",{DisplayOrder=1000000,Name="Context",ZIndexBehavior=Enum.ZIndexBehavior.Sibling,}},
+				{2,"Frame",{Active=true,BackgroundColor3=UI.Colors.Surface2,BorderSizePixel=0,Name="Main",Parent={1},Position=UDim2.new(0.5,-105,0.5,-150),Size=UDim2.new(0,210,0,100),ZIndex=2,}},
+				{3,"UICorner",{CornerRadius=UDim.new(0,10),Parent={2},}},
+				{4,"Frame",{BackgroundColor3=UI.Colors.Surface2,BackgroundTransparency=1,BorderSizePixel=0,ClipsDescendants=true,Name="Container",Parent={2},Position=UDim2.new(0,0,0,0),Size=UDim2.new(1,0,1,0),ZIndex=3,}},
+				{5,"UICorner",{CornerRadius=UDim.new(0,10),Parent={4},}},
+				{6,"ScrollingFrame",{Active=true,BackgroundTransparency=1,BorderSizePixel=0,CanvasSize=UDim2.new(0,0,0,0),Name="List",Parent={4},Position=UDim2.new(0,4,0,4),ScrollBarImageColor3=UI.Colors.SurfaceHover,ScrollBarThickness=4,Size=UDim2.new(1,-8,1,-8),VerticalScrollBarInset=1,ZIndex=4,}},
+				{7,"UIListLayout",{Padding=UDim.new(0,2),Parent={6},SortOrder=2,}},
+				{8,"Frame",{BackgroundTransparency=1,BorderSizePixel=0,Name="SearchFrame",Parent={4},Size=UDim2.new(1,0,0,34),Visible=false,ZIndex=5,}},
+				{9,"Frame",{BackgroundColor3=UI.Colors.Surface0,BorderSizePixel=0,Name="SearchContainer",Parent={8},Position=UDim2.new(0,6,0,5),Size=UDim2.new(1,-12,0,24),ZIndex=6,}},
+				{10,"TextBox",{BackgroundTransparency=1,FontFace=UI.F_MED,Name="SearchBox",Parent={9},PlaceholderColor3=UI.Colors.TextDim,PlaceholderText="Search...",Position=UDim2.new(0,8,0,0),Size=UDim2.new(1,-16,1,0),Text="",TextColor3=UI.Colors.Text,TextSize=12,TextXAlignment=0,ZIndex=7,}},
+				{11,"UICorner",{CornerRadius=UDim.new(0,7),Parent={9},}},
+				{12,"Frame",{BackgroundColor3=UI.Colors.Divider,BackgroundTransparency=0.5,BorderSizePixel=0,Name="Line",Parent={8},Position=UDim2.new(0,6,1,-1),Size=UDim2.new(1,-12,0,1),ZIndex=6,}},
+				{13,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.AccentSoft,BackgroundTransparency=1,BorderSizePixel=0,FontFace=UI.F_SEMI,Name="Entry",Parent={1},Size=UDim2.new(1,0,0,26),Text="",TextSize=13,Visible=false,ZIndex=5,}},
+				{14,"TextLabel",{BackgroundTransparency=1,BorderSizePixel=0,FontFace=UI.F_SEMI,Name="EntryName",Parent={13},Position=UDim2.new(0,28,0,0),Size=UDim2.new(1,-34,1,0),Text="Duplicate",TextColor3=UI.Colors.Text,TextSize=12,TextTruncate=Enum.TextTruncate.AtEnd,TextXAlignment=0,ZIndex=6,}},
+				{15,"TextLabel",{BackgroundTransparency=1,FontFace=UI.M_MED,Name="Shortcut",Parent={13},Position=UDim2.new(0,28,0,0),Size=UDim2.new(1,-36,1,0),Text="Ctrl+D",TextColor3=UI.Colors.TextDim,TextSize=11,TextXAlignment=1,ZIndex=6,}},
+				{16,"ImageLabel",{AnchorPoint=Vector2.new(0,0.5),BackgroundTransparency=1,ImageRectOffset=Vector2.new(304,0),ImageRectSize=Vector2.new(16,16),Name="Icon",Parent={13},Position=UDim2.new(0,6,0.5,0),ScaleType=4,Size=UDim2.new(0,16,0,16),ZIndex=6,}},
+				{17,"UICorner",{CornerRadius=UDim.new(0,6),Parent={13},}},
+				{18,"Frame",{BackgroundTransparency=1,BorderSizePixel=0,Name="Divider",Parent={1},Position=UDim2.new(0,0,0,20),Size=UDim2.new(1,0,0,9),Visible=false,ZIndex=5,}},
+				{19,"Frame",{BackgroundColor3=UI.Colors.Divider,BackgroundTransparency=0.5,BorderSizePixel=0,Name="Line",Parent={18},Position=UDim2.new(0,6,0.5,0),Size=UDim2.new(1,-12,0,1),ZIndex=6,}},
+				{20,"TextLabel",{AnchorPoint=Vector2.new(0,0.5),BackgroundTransparency=1,BorderSizePixel=0,FontFace=UI.F_BOLD,Name="DividerName",Parent={18},Position=UDim2.new(0,6,0.5,0),Size=UDim2.new(1,-12,1,0),Text="Objects",TextColor3=UI.Colors.TextDim,TextSize=11,TextXAlignment=0,Visible=false,ZIndex=6,}}
 			})
+
+			UI.AttachBezel(contextGui.Main, 10, 2.5, 25)
+			UI.BindFocusWell(contextGui.Main.Container.SearchFrame.SearchContainer, contextGui.Main.Container.SearchFrame.SearchContainer.SearchBox)
 
 			self.GuiElems.Main = contextGui.Main
 			self.GuiElems.List = contextGui.Main.Container.List
@@ -184,8 +187,8 @@
 					end
 
 					if self.Iconless then
-						newEntry.EntryName.Position = UDim2.new(0,2,0,0)
-						newEntry.EntryName.Size = UDim2.new(1,-4,0,20)
+						newEntry.EntryName.Position = UDim2.new(0,8,0,0)
+						newEntry.EntryName.Size = UDim2.new(1,-16,1,0)
 						newEntry.Icon.Visible = false
 					else			
 						local iconIndex
@@ -229,13 +232,13 @@
 
 					newEntry.InputBegan:Connect(function(input)
 						if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-							newEntry.BackgroundTransparency = 0
+							UI.Tween(newEntry, { BackgroundTransparency = 0 }, UI.TI_FAST)
 						end
 					end)
 
 					newEntry.InputEnded:Connect(function(input)
 						if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-							newEntry.BackgroundTransparency = 1
+							UI.Tween(newEntry, { BackgroundTransparency = 1 }, UI.TI_FAST)
 						end
 					end)
 
@@ -250,8 +253,8 @@
 		funcs.Show = function(self,x,y)
 			local elems = self.GuiElems
 			elems.SearchFrame.Visible = self.SearchEnabled
-			elems.List.Position = UDim2.new(0,2,0,2 + (self.SearchEnabled and 24 or 0))
-			elems.List.Size = UDim2.new(1,-4,1,-4 - (self.SearchEnabled and 24 or 0))
+			elems.List.Position = UDim2.new(0,4,0,4 + (self.SearchEnabled and 34 or 0))
+			elems.List.Size = UDim2.new(1,-8,1,-8 - (self.SearchEnabled and 34 or 0))
 			if self.SearchEnabled and self.ClearSearchOnShow then elems.SearchBar.Text = "" end
 			self.GuiElems.List.CanvasPosition = Vector2.new(0,0)
 
@@ -274,9 +277,10 @@
 			Lib.ShowGui(self.Gui)
 
 			-- Size adjustment
-			local toSize = elems.List.UIListLayout.AbsoluteContentSize.Y + 6 -- Padding
+			local extraSearch = self.SearchEnabled and 34 or 0
+			local toSize = elems.List.UIListLayout.AbsoluteContentSize.Y + 10 + extraSearch
 			if self.MaxHeight and toSize > self.MaxHeight then
-				elems.List.CanvasSize = UDim2.new(0,0,0,toSize-6)
+				elems.List.CanvasSize = UDim2.new(0,0,0,elems.List.UIListLayout.AbsoluteContentSize.Y + 4)
 				toSize = self.MaxHeight
 			else
 				elems.List.CanvasSize = UDim2.new(0,0,0,0)
@@ -323,13 +327,13 @@
 
 		funcs.ApplyTheme = function(self,data)
 			local theme = self.Theme
-			theme.ContentColor = data.ContentColor or Settings.Theme.Menu
-			theme.OutlineColor = data.OutlineColor or Settings.Theme.Menu
-			theme.DividerColor = data.DividerColor or Settings.Theme.Outline2
-			theme.TextColor = data.TextColor or Settings.Theme.Text
-			theme.HighlightColor = data.HighlightColor or Settings.Theme.Main1
+			theme.ContentColor = data.ContentColor or UI.Colors.Surface2
+			theme.OutlineColor = data.OutlineColor or UI.Colors.Surface2
+			theme.DividerColor = data.DividerColor or UI.Colors.Divider
+			theme.TextColor = data.TextColor or UI.Colors.Text
+			theme.HighlightColor = data.HighlightColor or UI.Colors.AccentSoft
 
-			self.GuiElems.Main.BackgroundColor3 = theme.OutlineColor
+			self.GuiElems.Main.BackgroundColor3 = theme.ContentColor
 			self.GuiElems.Main.Container.BackgroundColor3 = theme.ContentColor
 		end
 

@@ -304,17 +304,17 @@ local function main()
 			if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
 				if not holding then
 					if mode == 1 then
-						button.BackgroundTransparency = 0.4
+						UI.Tween(button, { BackgroundTransparency = 0.25 }, UI.TI_FAST)
 					elseif mode == 2 then
-						button.BackgroundColor3 = control.HoverColor
+						UI.Tween(button, { BackgroundColor3 = control.HoverColor }, UI.TI_FAST)
 					end
 				end
 			elseif input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 				holding = true
 				if mode == 1 then
-					button.BackgroundTransparency = 0
+					UI.Tween(button, { BackgroundTransparency = 0 }, UI.TI_FAST)
 				elseif mode == 2 then
-					button.BackgroundColor3 = control.PressColor
+					UI.Tween(button, { BackgroundColor3 = control.PressColor }, UI.TI_FAST)
 					if control.OutlineColor then button.BorderColor3 = control.PressColor end
 				end
 			end
@@ -326,17 +326,17 @@ local function main()
 			if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
 				if not holding then
 					if mode == 1 then
-						button.BackgroundTransparency = 1
+						UI.Tween(button, { BackgroundTransparency = 1 }, UI.TI_MED)
 					elseif mode == 2 then
-						button.BackgroundColor3 = control.StartColor
+						UI.Tween(button, { BackgroundColor3 = control.StartColor }, UI.TI_MED)
 					end
 				end
 			elseif input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 				holding = false
 				if mode == 1 then
-					button.BackgroundTransparency = Lib.CheckMouseInGui(button) and 0.4 or 1
+					UI.Tween(button, { BackgroundTransparency = Lib.CheckMouseInGui(button) and 0.25 or 1 }, UI.TI_FAST)
 				elseif mode == 2 then
-					button.BackgroundColor3 = Lib.CheckMouseInGui(button) and control.HoverColor or control.StartColor
+					UI.Tween(button, { BackgroundColor3 = Lib.CheckMouseInGui(button) and control.HoverColor or control.StartColor }, UI.TI_FAST)
 					if control.OutlineColor then button.BorderColor3 = control.OutlineColor end
 				end
 			end
@@ -467,21 +467,21 @@ local function main()
 			win.Alignable = false
 			win.Resizable = false
 			win:SetTitle("Save As")
-			win:SetSize(300,95)
+			win:SetSize(340,136)
 
 			local saveButton = Lib.Button.new()
 			local nameLabel = Lib.Label.new()
-			nameLabel.Text = "Name"
-			nameLabel.Position = UDim2.new(0,30,0,10)
-			nameLabel.Size = UDim2.new(0,40,0,20)
+			nameLabel.Text = "File Name"
+			nameLabel.Position = UDim2.new(0,12,0,12)
+			nameLabel.Size = UDim2.new(1,-24,0,16)
+			nameLabel.TextSize = 11
+			nameLabel.TextColor3 = UI.Colors.TextMuted
 			win:Add(nameLabel)
 
 			local nameBox = Lib.ViewportTextBox.new()
-			nameBox.Position = UDim2.new(0,75,0,10)
-			nameBox.Size = UDim2.new(0,220,0,20)
+			nameBox.Position = UDim2.new(0,12,0,32)
+			nameBox.Size = UDim2.new(1,-24,0,28)
 			win:Add(nameBox,"NameBox")
-
-			--nameBox.TextBox.Text = filename or ""
 
 			nameBox.TextBox:GetPropertyChangedSignal("Text"):Connect(function()
 				saveButton:SetDisabled(#nameBox:GetText() == 0)
@@ -489,17 +489,18 @@ local function main()
 
 			local errorLabel = Lib.Label.new()
 			errorLabel.Text = ""
-			errorLabel.Position = UDim2.new(0,5,1,-45)
-			errorLabel.Size = UDim2.new(1,-10,0,20)
-			errorLabel.TextColor3 = Settings.Theme.Important
+			errorLabel.Position = UDim2.new(0,12,0,62)
+			errorLabel.Size = UDim2.new(1,-24,0,16)
+			errorLabel.TextSize = 11
+			errorLabel.TextColor3 = UI.Colors.Danger
 			win.ErrorLabel = errorLabel
 			win:Add(errorLabel,"Error")
 
 			local cancelButton = Lib.Button.new()
 			cancelButton.AnchorPoint = Vector2.new(1,1)
 			cancelButton.Text = "Cancel"
-			cancelButton.Position = UDim2.new(1,-5,1,-5)
-			cancelButton.Size = UDim2.new(0.5,-10,0,20)
+			cancelButton.Position = UDim2.new(1,-12,1,-10)
+			cancelButton.Size = UDim2.new(0.5,-16,0,28)
 			cancelButton.OnClick:Connect(function()
 				win:Close()
 			end)
@@ -507,8 +508,12 @@ local function main()
 
 			saveButton.Text = "Save"
 			saveButton.AnchorPoint = Vector2.new(0,1)
-			saveButton.Position = UDim2.new(0,5,1,-5)
-			saveButton.Size = UDim2.new(0.5,-5,0,20)
+			saveButton.Position = UDim2.new(0,12,1,-10)
+			saveButton.Size = UDim2.new(0.5,-16,0,28)
+			saveButton.Gui.BackgroundColor3 = UI.Colors.Accent
+			saveButton.Anim.StartColor = UI.Colors.Accent
+			saveButton.Anim.HoverColor = UI.Colors.AccentHover
+			saveButton.Anim.PressColor = UI.Colors.AccentPress
 			saveButton.OnClick:Connect(function()
 				currentclickhandler()
 			end)

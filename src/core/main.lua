@@ -509,8 +509,12 @@ Main = (function()
 				end
 
 				local deserializedData = recur(decoded)
+				local isOldTheme = deserializedData.UIThemeVersion ~= DefaultSettings.UIThemeVersion
 				local function mergeSettings(target, source)
 					for k, v in pairs(source) do
+						if isOldTheme and k == "Theme" then
+							continue
+						end
 						if type(v) == "table" and type(target[k]) == "table" and typeof(target[k]) == "table" then
 							mergeSettings(target[k], v)
 						else
@@ -519,6 +523,11 @@ Main = (function()
 					end
 				end
 				mergeSettings(Settings, deserializedData)
+				if isOldTheme then
+					Settings.Properties.ScaleType = DefaultSettings.Properties.ScaleType
+					Settings.UIThemeVersion = DefaultSettings.UIThemeVersion
+					pcall(Main.SaveSettings)
+				end
 
 			else
 				warn("failed to decode settings json")
@@ -847,32 +856,32 @@ Main = (function()
 
 	Main.ShowGui = Main.SecureGui
 
-	Main.CreateIntro = function(initStatus) -- TODO: Must theme and show errors
+	Main.CreateIntro = function(initStatus)
 		local gui = create({
-			{1,"ScreenGui",{Name="Intro",}},
-			{2,"Frame",{Active=true,BackgroundColor3=Color3.fromRGB(22,22,28),BorderSizePixel=0,Name="Main",Parent={1},Position=UDim2.new(0.5,-175,0.5,-100),Size=UDim2.new(0,350,0,200),}},
+			{1,"ScreenGui",{Name="Intro",ZIndexBehavior=Enum.ZIndexBehavior.Sibling,}},
+			{2,"Frame",{Active=true,BackgroundColor3=UI.Colors.Surface1,BorderSizePixel=0,Name="Main",Parent={1},Position=UDim2.new(0.5,-180,0.5,-98),Size=UDim2.new(0,360,0,196),ZIndex=2,}},
 			{100,"UICorner",{CornerRadius=UDim.new(0,14),Parent={2},}},
-			{101,"UIStroke",{ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Color=Color3.fromRGB(50,50,62),Thickness=1,Transparency=0.4,Parent={2},}},
-			{3,"Frame",{BackgroundColor3=Color3.fromRGB(30,30,36),BorderSizePixel=0,ClipsDescendants=true,Name="Holder",Parent={2},Size=UDim2.new(1,0,1,0),}},
+			{3,"Frame",{BackgroundColor3=UI.Colors.Surface1,BorderSizePixel=0,ClipsDescendants=true,Name="Holder",Parent={2},Size=UDim2.new(1,0,1,0),ZIndex=3,}},
 			{102,"UICorner",{CornerRadius=UDim.new(0,14),Parent={3},}},
-			{4,"UIGradient",{Parent={3},Rotation=30,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1,0),NumberSequenceKeypoint.new(1,1,0),}),}},
-			{5,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=Enum.Font.GothamBlack,Name="Title",Parent={3},Position=UDim2.new(0,-190,0,20),Size=UDim2.new(0,140,0,48),Text="Dex",TextColor3=Color3.fromRGB(236,236,240),TextSize=44,TextTransparency=1,TextXAlignment=0,}},
-			{6,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=Enum.Font.GothamMedium,Name="Desc",Parent={3},Position=UDim2.new(0,-230,0,66),Size=UDim2.new(0,220,0,22),Text="Ultimate Debugging Suite",TextColor3=Color3.fromRGB(200,200,210),TextSize=16,TextTransparency=1,TextXAlignment=0,}},
-			{7,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=Enum.Font.GothamMedium,Name="StatusText",Parent={3},Position=UDim2.new(0,0,0,110),Size=UDim2.new(1,0,0,20),Text="Fetching API",TextColor3=Color3.fromRGB(200,200,210),TextSize=13,TextTransparency=1,TextXAlignment=2,}},
-			{8,"Frame",{BackgroundColor3=Color3.fromRGB(46,46,58),BorderSizePixel=0,Name="ProgressBar",Parent={3},Position=UDim2.new(0.5,-50,0,148),Size=UDim2.new(0,0,0,4),}},
+			{4,"UIGradient",{Parent={3},Rotation=135,Color=ColorSequence.new(UI.Colors.ShellTop,UI.Colors.ShellBot),Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1,0),NumberSequenceKeypoint.new(1,1,0),}),}},
+			{5,"TextLabel",{BackgroundTransparency=1,FontFace=UI.F_EXTRA,Name="Title",Parent={3},Position=UDim2.new(0,-160,0,22),Size=UDim2.new(0,160,0,46),Text="Dex",TextColor3=UI.Colors.Text,TextSize=40,TextTransparency=1,TextXAlignment=0,ZIndex=5,}},
+			{6,"TextLabel",{BackgroundTransparency=1,FontFace=UI.F_SEMI,Name="Desc",Parent={3},Position=UDim2.new(0,-220,0,68),Size=UDim2.new(0,240,0,20),Text="Obsidian Debugging Suite",TextColor3=UI.Colors.TextMuted,TextSize=14,TextTransparency=1,TextXAlignment=0,ZIndex=5,}},
+			{7,"TextLabel",{BackgroundTransparency=1,FontFace=UI.F_SEMI,Name="StatusText",Parent={3},Position=UDim2.new(0,0,0,114),Size=UDim2.new(1,0,0,18),Text="Fetching API",TextColor3=UI.Colors.TextMuted,TextSize=12,TextTransparency=1,TextXAlignment=2,ZIndex=5,}},
+			{8,"Frame",{BackgroundColor3=UI.Colors.Surface0,BorderSizePixel=0,Name="ProgressBar",Parent={3},Position=UDim2.new(0.5,-70,0,144),Size=UDim2.new(0,0,0,5),ZIndex=5,}},
 			{103,"UICorner",{CornerRadius=UDim.new(1,0),Parent={8},}},
-			{9,"Frame",{BackgroundColor3=Color3.fromRGB(10,132,255),BorderSizePixel=0,Name="Bar",Parent={8},Size=UDim2.new(0,0,1,0),}},
+			{9,"Frame",{BackgroundColor3=UI.Colors.Accent,BorderSizePixel=0,Name="Bar",Parent={8},Size=UDim2.new(0,0,1,0),ZIndex=6,}},
 			{104,"UICorner",{CornerRadius=UDim.new(1,0),Parent={9},}},
-			{10,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://2764171053",ImageColor3=Color3.fromRGB(30,30,36),ImageTransparency=1,Parent={8},ScaleType=1,Size=UDim2.new(1,0,1,0),SliceCenter=Rect.new(2,2,254,254),}},
-			{11,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=Enum.Font.Gotham,Name="Creator",Parent={2},Position=UDim2.new(1,-130,1,-24),Size=UDim2.new(0,120,0,18),Text="Developed by Perfectus.",TextColor3=Color3.fromRGB(180,180,190),TextSize=12,TextXAlignment=1,}},
+			{10,"ImageLabel",{BackgroundTransparency=1,Image="",ImageTransparency=1,Parent={8},Size=UDim2.new(1,0,1,0),}},
+			{11,"TextLabel",{BackgroundTransparency=1,FontFace=UI.F_MED,Name="Creator",Parent={2},Position=UDim2.new(1,-148,1,-24),Size=UDim2.new(0,136,0,16),Text="Developed by Perfectus.",TextColor3=UI.Colors.TextDim,TextSize=11,TextXAlignment=1,ZIndex=6,}},
 			{12,"UIGradient",{Parent={11},Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1,0),NumberSequenceKeypoint.new(1,1,0),}),}},
-			{13,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=Enum.Font.GothamBold,Name="Version",Parent={2},Position=UDim2.new(1,-130,1,-42),Size=UDim2.new(0,120,0,18),Text=Main.Version,TextColor3=Color3.fromRGB(200,200,210),TextSize=13,TextXAlignment=1,}},
+			{13,"TextLabel",{BackgroundTransparency=1,FontFace=UI.M_BOLD,Name="Version",Parent={2},Position=UDim2.new(1,-148,1,-42),Size=UDim2.new(0,136,0,16),Text="v"..Main.Version,TextColor3=UI.Colors.Accent,TextSize=12,TextXAlignment=1,ZIndex=6,}},
 			{14,"UIGradient",{Parent={13},Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1,0),NumberSequenceKeypoint.new(1,1,0),}),}},
-			{15,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Image="rbxassetid://1427967925",Name="Outlines",Parent={2},Position=UDim2.new(0,-5,0,-5),ScaleType=1,Size=UDim2.new(1,10,1,10),SliceCenter=Rect.new(6,6,25,25),TileSize=UDim2.new(0,20,0,20),ImageTransparency=1,}},
+			{15,"ImageLabel",{BackgroundTransparency=1,BorderSizePixel=0,Image="",Name="Outlines",Parent={2},Size=UDim2.new(1,0,1,0),ImageTransparency=1,Visible=false,}},
 			{16,"UIGradient",{Parent={15},Rotation=-30,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1,0),NumberSequenceKeypoint.new(1,1,0),}),}},
-			{17,"UIGradient",{Parent={2},Rotation=-30,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1,0),NumberSequenceKeypoint.new(1,1,0),}),}},
+			{17,"UIGradient",{Parent={2},Rotation=135,Color=ColorSequence.new(UI.Colors.ShellTop,UI.Colors.ShellBot),Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1,0),NumberSequenceKeypoint.new(1,1,0),}),}},
 			{18,"UIDragDetector", {Parent={2}}}
 		})
+		UI.AttachBezel(gui.Main, 14, 3, 25)
 		Main.ShowGui(gui)
 		local backGradient = gui.Main.UIGradient
 		local outlinesGradient = gui.Main.Outlines.UIGradient
@@ -963,8 +972,8 @@ Main = (function()
 			fastwait(0.35)
 			if isClosed or not gui.Parent then return end
 
-			tweenS:Create(statusText,progressTI,{Position = UDim2.new(0,0,0,124), TextTransparency = 0}):Play()
-			tweenS:Create(progressBar,progressTI,{Position = UDim2.new(0.5,-50,0,148), Size = UDim2.new(0,100,0,4)}):Play()
+			tweenS:Create(statusText,progressTI,{Position = UDim2.new(0,0,0,118), TextTransparency = 0}):Play()
+			tweenS:Create(progressBar,progressTI,{Position = UDim2.new(0.5,-70,0,144), Size = UDim2.new(0,140,0,5)}):Play()
 		end)
 
 		local function setProgress(text,n)
@@ -1037,12 +1046,17 @@ Main = (function()
 			app.Main.Icon.Image = ""
 		end
 
-		local appTweenInfo = TweenInfo.new(0.18,Enum.EasingStyle.Quart,Enum.EasingDirection.Out)
+		local appTweenInfo = UI.TI_FAST
+		local activeDot = app.Main:FindFirstChild("ActiveDot")
 
 		local function updateState()
-			local targetTrans = data.Open and 0 or (Lib.CheckMouseInGui(app.Main) and 0 or 1)
-			local targetColor = data.Open and Settings.Theme.ButtonHover or Settings.Theme.Button
+			local isHover = Lib.CheckMouseInGui(app.Main)
+			local targetTrans = data.Open and 0 or (isHover and 0 or 0.35)
+			local targetColor = data.Open and UI.Colors.AccentSoft or (isHover and UI.Colors.SurfaceHover or UI.Colors.Surface2)
 			service.TweenService:Create(app.Main,appTweenInfo,{BackgroundTransparency = targetTrans, BackgroundColor3 = targetColor}):Play()
+			if activeDot then
+				service.TweenService:Create(activeDot,appTweenInfo,{BackgroundTransparency = data.Open and 0 or 1}):Play()
+			end
 		end
 
 		local function enable(silent)
@@ -1067,22 +1081,20 @@ Main = (function()
 
 		updateState()
 
-		local ySize = service.TextService:GetTextSize(data.Name,14,Enum.Font.SourceSans,Vector2.new(62,999999)).Y
-		app.Main.Size = UDim2.new(1,0,0,math.clamp(46+ySize,60,74))
+		app.Main.Size = UDim2.new(1,0,1,0)
 		app.Main.AppName.Text = data.Name
 
 		app.Main.InputBegan:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-				service.TweenService:Create(app.Main,appTweenInfo,{BackgroundTransparency = 0, BackgroundColor3 = Settings.Theme.ButtonHover}):Play()
+				local targetCol = data.Open and UI.Colors.Accent or UI.Colors.SurfaceHover
+				service.TweenService:Create(app.Main,appTweenInfo,{BackgroundTransparency = 0, BackgroundColor3 = targetCol}):Play()
 			end
 		end)
 
 
 		app.Main.InputEnded:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-				local targetTrans = data.Open and 0 or 1
-				local targetColor = data.Open and Settings.Theme.ButtonHover or Settings.Theme.Button
-				service.TweenService:Create(app.Main,appTweenInfo,{BackgroundTransparency = targetTrans, BackgroundColor3 = targetColor}):Play()
+				updateState()
 			end
 		end)
 
@@ -1098,7 +1110,8 @@ Main = (function()
 
 		app.Visible = true
 		app.Parent = Main.AppsContainer
-		Main.AppsFrame.CanvasSize = UDim2.new(0,0,0,Main.AppsContainerGrid.AbsoluteCellCount.Y*82 + 8)
+		local rows = math.max(1, Main.AppsContainerGrid.AbsoluteCellCount.Y)
+		Main.AppsFrame.CanvasSize = UDim2.new(0,0,0,rows * 82 + 16)
 
 		control.Enable = enable
 		control.Disable = disable
@@ -1109,13 +1122,18 @@ Main = (function()
 	Main.SetMainGuiOpen = function(val)
 		Main.MainGuiOpen = val
 
-		Main.MainGui.OpenButton.Text = val and "Close" or "Dex"
-		if val then Main.MainGui.OpenButton.MainFrame.Visible = true end
-		Main.MainGui.OpenButton.MainFrame:TweenSize(
-			val and UDim2.new(0,260,0,220) or UDim2.new(0,0,0,0),
+		local openBtn = Main.MainGui.OpenButton
+		openBtn.Text = val and "Close" or "Dex"
+		local dot = openBtn:FindFirstChild("StatusDot")
+		if dot then
+			UI.Tween(dot, { BackgroundColor3 = val and UI.Colors.Gold or UI.Colors.Accent }, UI.TI_FAST)
+		end
+		if val then openBtn.MainFrame.Visible = true end
+		openBtn.MainFrame:TweenSize(
+			val and UDim2.new(0,286,0,286) or UDim2.new(0,0,0,0),
 			Enum.EasingDirection.Out,
-			Enum.EasingStyle.Quart,
-			0.28,
+			Enum.EasingStyle.Quint,
+			0.22,
 			true
 		)
 
@@ -1125,13 +1143,12 @@ Main = (function()
 			local startTime = tick()
 			Main.MainGuiCloseTime = startTime
 			coroutine.wrap(function()
-				Lib.FastWait(0.28)
+				Lib.FastWait(0.22)
 				if not Main.MainGuiOpen and startTime == Main.MainGuiCloseTime then Main.MainGui.OpenButton.MainFrame.Visible = false end
 			end)()
 		else
 			Main.MainGuiMouseEvent = service.UserInputService.InputBegan:Connect(function(input)
 				if (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) and not Lib.CheckMouseInGui(Main.MainGui.OpenButton) and not Lib.CheckMouseInGui(Main.MainGui.OpenButton.MainFrame) then
-
 					Main.SetMainGuiOpen(false)
 				end
 			end)
@@ -1143,30 +1160,37 @@ Main = (function()
 
 	Main.CreateMainGui = function()
 		local gui = create({
-			{1,"ScreenGui",{IgnoreGuiInset=true,Name="MainMenu",}},
-			{2,"TextButton",{AnchorPoint=Vector2.new(0.5,0),AutoButtonColor=false,BackgroundColor3=Color3.fromRGB(14,14,20),BorderSizePixel=0,Font=Enum.Font.GothamBold,Name="OpenButton",Parent={1},Position=UDim2.new(0.5,0,0,8),Size=UDim2.new(0,120,0,32),Text="Dex",TextColor3=Color3.fromRGB(236,236,240),TextSize=14,TextTransparency=0,}},
+			{1,"ScreenGui",{IgnoreGuiInset=true,Name="MainMenu",ZIndexBehavior=Enum.ZIndexBehavior.Sibling,}},
+			{2,"TextButton",{AnchorPoint=Vector2.new(0.5,0),AutoButtonColor=false,BackgroundColor3=UI.Colors.Surface1,BorderSizePixel=0,FontFace=UI.F_EXTRA,Name="OpenButton",Parent={1},Position=UDim2.new(0.5,0,0,8),Size=UDim2.new(0,126,0,34),Text="Dex",TextColor3=UI.Colors.Text,TextSize=14,TextTransparency=0,ZIndex=5,}},
 			{3,"UICorner",{CornerRadius=UDim.new(1,0),Parent={2},}},
-			{101,"UIStroke",{ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Color=Color3.fromRGB(54,54,66),Thickness=1,Transparency=0.35,Parent={2},}},
-			{4,"Frame",{AnchorPoint=Vector2.new(0.5,0),BackgroundColor3=Color3.fromRGB(22,22,28),ClipsDescendants=true,Name="MainFrame",Parent={2},Position=UDim2.new(0.5,0,1,6),Size=UDim2.new(0,260,0,220),}},
+			{102,"Frame",{AnchorPoint=Vector2.new(0,0.5),BackgroundColor3=UI.Colors.Accent,BorderSizePixel=0,Name="StatusDot",Parent={2},Position=UDim2.new(0,16,0.5,0),Size=UDim2.new(0,7,0,7),ZIndex=6,}},
+			{103,"UICorner",{CornerRadius=UDim.new(1,0),Parent={102},}},
+			{4,"Frame",{AnchorPoint=Vector2.new(0.5,0),BackgroundColor3=UI.Colors.Surface1,ClipsDescendants=true,Name="MainFrame",Parent={2},Position=UDim2.new(0.5,0,1,8),Size=UDim2.new(0,286,0,286),ZIndex=4,}},
 			{5,"UICorner",{CornerRadius=UDim.new(0,14),Parent={4},}},
-			{104,"UIStroke",{ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Color=Color3.fromRGB(50,50,62),Thickness=1,Transparency=0.4,Parent={4},}},
-			{6,"Frame",{BackgroundColor3=Color3.fromRGB(28,28,36),BorderSizePixel=0,Name="BottomFrame",Parent={4},Position=UDim2.new(0,0,1,-28),Size=UDim2.new(1,0,0,28),}},
+			{6,"Frame",{BackgroundColor3=UI.Colors.Surface2,BorderSizePixel=0,Name="BottomFrame",Parent={4},Position=UDim2.new(0,0,1,-30),Size=UDim2.new(1,0,0,30),ZIndex=6,}},
 			{7,"UICorner",{CornerRadius=UDim.new(0,14),Parent={6},}},
-			{8,"Frame",{BackgroundColor3=Color3.fromRGB(28,28,36),BorderSizePixel=0,Name="CoverFrame",Parent={6},Size=UDim2.new(1,0,0,8),}},
-			{9,"Frame",{BackgroundColor3=Color3.fromRGB(46,46,56),BorderSizePixel=0,Name="Line",Parent={8},Position=UDim2.new(0,10,0,-1),Size=UDim2.new(1,-20,0,1),}},
-			{10,"TextButton",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=3,Name="Settings",Parent={6},Position=UDim2.new(1,-54,0,2),Size=UDim2.new(0,24,0,24),Text="",TextColor3=Color3.new(1,1,1),TextSize=14,}},
-			{11,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://6578871732",ImageColor3=Color3.fromRGB(236,236,240),ImageTransparency=0.2,Name="Icon",Parent={10},Position=UDim2.new(0,4,0,4),Size=UDim2.new(0,16,0,16),}},
-			{12,"TextButton",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=3,Name="Information",Parent={6},Position=UDim2.new(1,-28,0,2),Size=UDim2.new(0,24,0,24),Text="",TextColor3=Color3.new(1,1,1),TextSize=14,}},
-			{13,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://6578933307",ImageColor3=Color3.fromRGB(236,236,240),ImageTransparency=0.2,Name="Icon",Parent={12},Position=UDim2.new(0,4,0,4),Size=UDim2.new(0,16,0,16),}},
-			{14,"ScrollingFrame",{Active=true,AnchorPoint=Vector2.new(0.5,0),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderColor3=Color3.fromRGB(28,28,36),BorderSizePixel=0,Name="AppsFrame",Parent={4},Position=UDim2.new(0.5,0,0,0),ScrollBarImageColor3=Color3.fromRGB(90,90,104),ScrollBarThickness=3,Size=UDim2.new(0,258,1,-30),}},
-			{15,"Frame",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Name="Container",Parent={14},Position=UDim2.new(0,10,0,10),Size=UDim2.new(1,-20,0,2),}},
-			{16,"UIGridLayout",{CellSize=UDim2.new(0,72,0,80),CellPadding=UDim2.new(0,6,0,6),Parent={15},SortOrder=2,}},
-			{17,"Frame",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Name="App",Parent={1},Size=UDim2.new(0,100,0,100),Visible=false,}},
-			{18,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.fromRGB(38,38,48),BorderSizePixel=0,Font=Enum.Font.Gotham,Name="Main",Parent={17},Size=UDim2.new(1,0,0,60),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,BackgroundTransparency=1,}},
+			{8,"Frame",{BackgroundColor3=UI.Colors.Surface2,BorderSizePixel=0,Name="CoverFrame",Parent={6},Size=UDim2.new(1,0,0,10),ZIndex=6,}},
+			{9,"Frame",{BackgroundColor3=UI.Colors.Divider,BackgroundTransparency=0.5,BorderSizePixel=0,Name="Line",Parent={8},Position=UDim2.new(0,10,0,0),Size=UDim2.new(1,-20,0,1),ZIndex=7,}},
+			{106,"TextLabel",{BackgroundTransparency=1,FontFace=UI.M_BOLD,Name="BrandVer",Parent={6},Position=UDim2.new(0,12,0,0),Size=UDim2.new(0,130,1,0),Text="DEX v"..Main.Version,TextColor3=UI.Colors.TextDim,TextSize=11,TextXAlignment=0,ZIndex=7,}},
+			{10,"TextButton",{BackgroundTransparency=1,Font=3,Name="Settings",Parent={6},Position=UDim2.new(1,-56,0,3),Size=UDim2.new(0,24,0,24),Text="",TextColor3=UI.Colors.Text,TextSize=14,ZIndex=7,}},
+			{11,"ImageLabel",{BackgroundTransparency=1,Image="rbxassetid://6578871732",ImageColor3=UI.Colors.TextMuted,Name="Icon",Parent={10},Position=UDim2.new(0,4,0,4),Size=UDim2.new(0,16,0,16),ZIndex=8,}},
+			{12,"TextButton",{BackgroundTransparency=1,Font=3,Name="Information",Parent={6},Position=UDim2.new(1,-30,0,3),Size=UDim2.new(0,24,0,24),Text="",TextColor3=UI.Colors.Text,TextSize=14,ZIndex=7,}},
+			{13,"ImageLabel",{BackgroundTransparency=1,Image="rbxassetid://6578933307",ImageColor3=UI.Colors.TextMuted,Name="Icon",Parent={12},Position=UDim2.new(0,4,0,4),Size=UDim2.new(0,16,0,16),ZIndex=8,}},
+			{14,"ScrollingFrame",{Active=true,AnchorPoint=Vector2.new(0.5,0),BackgroundTransparency=1,BorderSizePixel=0,Name="AppsFrame",Parent={4},Position=UDim2.new(0.5,0,0,0),ScrollBarImageColor3=UI.Colors.SurfaceHover,ScrollBarThickness=4,Size=UDim2.new(1,0,1,-32),ZIndex=5,}},
+			{15,"Frame",{BackgroundTransparency=1,Name="Container",Parent={14},Position=UDim2.new(0,12,0,12),Size=UDim2.new(1,-24,1,-12),ZIndex=5,}},
+			{16,"UIGridLayout",{CellSize=UDim2.new(0,82,0,74),CellPadding=UDim2.new(0,8,0,8),Parent={15},SortOrder=2,}},
+			{17,"Frame",{BackgroundTransparency=1,Name="App",Parent={1},Size=UDim2.new(0,82,0,74),Visible=false,}},
+			{18,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Surface2,BorderSizePixel=0,FontFace=UI.F_SEMI,Name="Main",Parent={17},Size=UDim2.new(1,0,1,0),Text="",TextColor3=UI.Colors.Text,TextSize=12,BackgroundTransparency=0.35,ZIndex=6,}},
 			{105,"UICorner",{CornerRadius=UDim.new(0,10),Parent={18},}},
-			{19,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://6579106223",ImageRectSize=Vector2.new(32,32),Name="Icon",Parent={18},Position=UDim2.new(0.5,-16,0,6),ScaleType=4,Size=UDim2.new(0,32,0,32),}},
-			{20,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Font=Enum.Font.Gotham,Name="AppName",Parent={18},Position=UDim2.new(0,2,0,42),Size=UDim2.new(1,-4,1,-44),Text="Explorer",TextColor3=Color3.fromRGB(230,230,236),TextSize=12,TextTransparency=0.05,TextTruncate=1,TextWrapped=true,TextYAlignment=0,}},
+			{107,"Frame",{AnchorPoint=Vector2.new(1,0),BackgroundColor3=UI.Colors.Accent,BackgroundTransparency=1,BorderSizePixel=0,Name="ActiveDot",Parent={18},Position=UDim2.new(1,-6,0,6),Size=UDim2.new(0,6,0,6),ZIndex=8,}},
+			{108,"UICorner",{CornerRadius=UDim.new(1,0),Parent={107},}},
+			{19,"ImageLabel",{BackgroundTransparency=1,Image="rbxassetid://6579106223",ImageRectSize=Vector2.new(32,32),Name="Icon",Parent={18},Position=UDim2.new(0.5,-15,0,10),ScaleType=4,Size=UDim2.new(0,30,0,30),ZIndex=7,}},
+			{20,"TextLabel",{BackgroundTransparency=1,BorderSizePixel=0,FontFace=UI.F_SEMI,Name="AppName",Parent={18},Position=UDim2.new(0,4,0,44),Size=UDim2.new(1,-8,0,26),Text="Explorer",TextColor3=UI.Colors.Text,TextSize=11,TextTruncate=1,TextWrapped=true,TextYAlignment=0,ZIndex=7,}},
 		})
+		UI.AttachBezel(gui.OpenButton, 99, 2.5, 10)
+		UI.AttachBezel(gui.OpenButton.MainFrame, 14, 3, 20)
+		UI.ShellGradient(gui.OpenButton.MainFrame)
+
 		Main.MainGui = gui
 		Main.AppsFrame = gui.OpenButton.MainFrame.AppsFrame
 		Main.AppsContainer = Main.AppsFrame.Container
@@ -1179,11 +1203,11 @@ Main = (function()
 		openButton.MainFrame.Size = UDim2.new(0,0,0,0)
 		openButton.MainFrame.Visible = false
 
-		local pillIdleSize = UDim2.new(0,120,0,32)
-		local pillHoverSize = UDim2.new(0,128,0,34)
-		local pillIdleColor = Color3.fromRGB(14,14,20)
-		local pillHoverColor = Color3.fromRGB(26,26,34)
-		local pillTweenInfo = TweenInfo.new(0.22,Enum.EasingStyle.Quart,Enum.EasingDirection.Out)
+		local pillIdleSize = UDim2.new(0,126,0,34)
+		local pillHoverSize = UDim2.new(0,136,0,36)
+		local pillIdleColor = UI.Colors.Surface1
+		local pillHoverColor = UI.Colors.Surface3
+		local pillTweenInfo = UI.TI_MED
 
 		openButton.MouseButton1Click:Connect(function()
 			Main.SetMainGuiOpen(not Main.MainGuiOpen)

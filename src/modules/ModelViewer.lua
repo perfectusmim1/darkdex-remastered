@@ -165,37 +165,49 @@ local function main()
 	ModelViewer.Init = function()
 		window = Lib.Window.new()
 		window:SetTitle("3D Preview")
-		window:Resize(350,200)
-		ModelViewer.Window =  window
+		window:Resize(380,260)
+		ModelViewer.Window = window
 		
+		local well = Instance.new("Frame", window.GuiElems.Content)
+		well.BackgroundColor3 = UI.Colors.Surface0
+		well.BorderSizePixel = 0
+		well.ClipsDescendants = true
+		well.Position = UDim2.new(0, 8, 0, 8)
+		well.Size = UDim2.new(1, -16, 1, -38)
+		UI.Corner(well, 10)
+
 		viewportFrame = Instance.new("ViewportFrame")
-		viewportFrame.Parent = window.GuiElems.Content
+		viewportFrame.Parent = well
 		viewportFrame.BackgroundTransparency = 1
-		viewportFrame.Size = UDim2.new(1,0,1,0)
+		viewportFrame.Size = UDim2.new(1, 0, 1, 0)
 		
 		pathLabel = Lib.Label.new()
 		pathLabel.Gui.Parent = window.GuiElems.Content
-		pathLabel.Gui.AnchorPoint = Vector2.new(0,1)
-		pathLabel.Gui.Text = ""
-		pathLabel.Gui.TextSize = 12
-		pathLabel.Gui.TextTransparency = 0.8
-		pathLabel.Gui.Position = UDim2.new(0,1,1,0)
-		pathLabel.Gui.Size = UDim2.new(1,-1,0,15)
+		pathLabel.Gui.AnchorPoint = Vector2.new(0, 1)
+		pathLabel.Gui.FontFace = UI.M_MED
+		pathLabel.Gui.Text = "Right-click a Model/Part in Explorer → 3D Preview"
+		pathLabel.Gui.TextSize = 11
+		pathLabel.Gui.TextColor3 = UI.Colors.TextMuted
+		pathLabel.Gui.TextTransparency = 0
+		pathLabel.Gui.TextTruncate = Enum.TextTruncate.AtEnd
+		pathLabel.Gui.Position = UDim2.new(0, 10, 1, -6)
+		pathLabel.Gui.Size = UDim2.new(1, -20, 0, 18)
 		pathLabel.Gui.BackgroundTransparency = 1
 		
-		settingsButton = Instance.new("ImageButton",window.GuiElems.Content)
-		settingsButton.AnchorPoint = Vector2.new(1,0)
-		settingsButton.BackgroundTransparency = 1
-		settingsButton.Size = UDim2.new(0,15,0,15)
-		settingsButton.Position = UDim2.new(1,-3,0,3)
+		settingsButton = Instance.new("ImageButton", well)
+		settingsButton.AutoButtonColor = false
+		settingsButton.AnchorPoint = Vector2.new(1, 0)
+		settingsButton.BackgroundColor3 = UI.Colors.Surface2
+		settingsButton.BackgroundTransparency = 0.2
+		settingsButton.BorderSizePixel = 0
+		settingsButton.Size = UDim2.new(0, 24, 0, 24)
+		settingsButton.Position = UDim2.new(1, -8, 0, 8)
 		settingsButton.Image = "rbxassetid://6578871732"
-		settingsButton.ImageTransparency = 0.5
-		-- mobile input check
-		if UserInputService:GetLastInputType() == Enum.UserInputType.Touch then
-			settingsButton.Visible = true
-		else
-			settingsButton.Visible = false
-		end
+		settingsButton.ImageColor3 = UI.Colors.TextMuted
+		settingsButton.ScaleType = Enum.ScaleType.Fit
+		UI.Corner(settingsButton, 7)
+		UI.Pad(settingsButton, 4, 4, 4, 4)
+		UI.BindSurface(settingsButton, UI.Colors.Surface2, UI.Colors.SurfaceHover, UI.Colors.SurfacePress)
 
 		local rotationX, rotationY = -15, 0
 		local distance = 10

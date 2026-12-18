@@ -1,4 +1,5 @@
 -- @include "./preamble.lua"
+-- @include "./core/ui_tokens.lua"
 local EmbeddedModules = {
 -- @module "Console" "./modules/Console.lua"
 -- @module "Explorer" "./modules/Explorer.lua"

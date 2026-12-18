@@ -36,352 +36,221 @@ local function main()
 	local OutputLimit = 500 -- Same as Roblox Console.
 
 
-	-- Instances: 29 | Scripts: 1 | Modules: 1 | Tags: 0
 	local G2L = {};
 
-	-- StarterGui.ScreenGui
+	-- Window
 	window = Lib.Window.new()
 	window:SetTitle("Console")
-	window:Resize(500,400)
+	window:Resize(540,400)
 	Console.Window = window
 
-	-- StarterGui.ScreenGui.Console
 	ConsoleFrame = Instance.new("ImageButton", window.GuiElems.Content);
-	ConsoleFrame["BorderSizePixel"] = 0;
-	ConsoleFrame["AutoButtonColor"] = false;
-	ConsoleFrame["BackgroundTransparency"] = 1;
-	ConsoleFrame["BackgroundColor3"] = Color3.fromRGB(47, 47, 47);
-	ConsoleFrame["Selectable"] = false;
-	ConsoleFrame["Size"] = UDim2.new(1,0,1,0);
-	ConsoleFrame["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	ConsoleFrame["Name"] = [[Console]];
-	ConsoleFrame["Position"] = UDim2.new(0,0,0,0);
+	ConsoleFrame.BorderSizePixel = 0;
+	ConsoleFrame.AutoButtonColor = false;
+	ConsoleFrame.BackgroundTransparency = 1;
+	ConsoleFrame.Selectable = false;
+	ConsoleFrame.Size = UDim2.new(1,0,1,0);
+	ConsoleFrame.Name = "Console";
+	ConsoleFrame.Position = UDim2.new(0,0,0,0);
 
+	-- Command Line (bottom recessed well)
+	G2L["3"] = Instance.new("Frame", ConsoleFrame);
+	G2L["3"].BorderSizePixel = 0;
+	G2L["3"].BackgroundColor3 = UI.Colors.Surface0;
+	G2L["3"].AnchorPoint = Vector2.new(0.5, 1);
+	G2L["3"].ClipsDescendants = true;
+	G2L["3"].Size = UDim2.new(1, -16, 0, 30);
+	G2L["3"].Position = UDim2.new(0.5, 0, 1, -8);
+	G2L["3"].Name = "CommandLine";
+	UI.Corner(G2L["3"], 8);
 
-	-- StarterGui.ScreenGui.Console.CommandLine
-	G2L["3"] = Lib.Frame.new().Gui--Instance.new("Frame", ConsoleFrame);
-	G2L["3"].Parent = ConsoleFrame
-	G2L["3"]["BorderSizePixel"] = 0;
-	G2L["3"]["BackgroundColor3"] = Color3.fromRGB(37, 37, 37);
-	G2L["3"]["AnchorPoint"] = Vector2.new(0.5, 1);
-	G2L["3"]["ClipsDescendants"] = true;
-	G2L["3"]["Size"] = UDim2.new(1, -8, 0, 22);
-	G2L["3"]["Position"] = UDim2.new(0.5, 0, 1, -5);
-	G2L["3"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["3"]["Name"] = [[CommandLine]];
-
-
-	-- StarterGui.ScreenGui.Console.CommandLine.UIStroke
-	G2L["4"] = Instance.new("UIStroke", G2L["3"]);
-	G2L["4"]["Transparency"] = 0.65;
-	G2L["4"]["Thickness"] = 1.25;
-
-
-	-- StarterGui.ScreenGui.Console.CommandLine.ScrollingFrame
 	G2L["5"] = Instance.new("ScrollingFrame", G2L["3"]);
-	G2L["5"]["Active"] = true;
-	G2L["5"]["ScrollingDirection"] = Enum.ScrollingDirection.X;
-	G2L["5"]["BorderSizePixel"] = 0;
-	G2L["5"]["CanvasSize"] = UDim2.new(0, 0, 0, 0);
-	G2L["5"]["ElasticBehavior"] = Enum.ElasticBehavior.Never;
-	G2L["5"]["TopImage"] = [[rbxasset://textures/ui/Scroll/scroll-middle.png]];
-	G2L["5"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
-	G2L["5"]["HorizontalScrollBarInset"] = Enum.ScrollBarInset.Always;
-	G2L["5"]["BottomImage"] = [[rbxasset://textures/ui/Scroll/scroll-middle.png]];
-	G2L["5"]["AutomaticCanvasSize"] = Enum.AutomaticSize.X;
-	G2L["5"]["Size"] = UDim2.new(1, 0, 1, 0);
-	G2L["5"]["ScrollBarImageColor3"] = Color3.fromRGB(57, 57, 57);
-	G2L["5"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["5"]["ScrollBarThickness"] = 2;
-	G2L["5"]["BackgroundTransparency"] = 1;
+	G2L["5"].Active = true;
+	G2L["5"].ScrollingDirection = Enum.ScrollingDirection.X;
+	G2L["5"].BorderSizePixel = 0;
+	G2L["5"].CanvasSize = UDim2.new(0, 0, 0, 0);
+	G2L["5"].ElasticBehavior = Enum.ElasticBehavior.Never;
+	G2L["5"].TopImage = "";
+	G2L["5"].BottomImage = "";
+	G2L["5"].HorizontalScrollBarInset = Enum.ScrollBarInset.Always;
+	G2L["5"].AutomaticCanvasSize = Enum.AutomaticSize.X;
+	G2L["5"].Size = UDim2.new(1, 0, 1, 0);
+	G2L["5"].ScrollBarImageColor3 = UI.Colors.SurfaceHover;
+	G2L["5"].ScrollBarThickness = 2;
+	G2L["5"].BackgroundTransparency = 1;
 
-	-- StarterGui.ScreenGui.Console.CommandLine.ScrollingFrame.TextBox
 	G2L["6"] = Instance.new("TextBox", G2L["5"]);
-	G2L["6"]["CursorPosition"] = -1;
-	G2L["6"]["TextXAlignment"] = Enum.TextXAlignment.Left;
-	G2L["6"]["PlaceholderColor3"] = Color3.fromRGB(211, 211, 211);
-	G2L["6"]["BorderSizePixel"] = 0;
-	G2L["6"]["TextSize"] = 13;
-	G2L["6"]["TextColor3"] = Color3.fromRGB(211, 211, 211);
-	G2L["6"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
-	G2L["6"]["FontFace"] = Font.new([[rbxasset://fonts/families/Inconsolata.json]], Enum.FontWeight.Regular, Enum.FontStyle.Normal);
-	G2L["6"]["AutomaticSize"] = Enum.AutomaticSize.X;
-	G2L["6"]["ClearTextOnFocus"] = false;
-	G2L["6"]["PlaceholderText"] = [[Run a command]];
-	G2L["6"]["Size"] = UDim2.new(0, 246, 0, 22);
-	G2L["6"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["6"]["Text"] = [[]];
-	G2L["6"]["BackgroundTransparency"] = 1;
+	G2L["6"].CursorPosition = -1;
+	G2L["6"].TextXAlignment = Enum.TextXAlignment.Left;
+	G2L["6"].PlaceholderColor3 = UI.Colors.TextDim;
+	G2L["6"].BorderSizePixel = 0;
+	G2L["6"].TextSize = 13;
+	G2L["6"].TextColor3 = UI.Colors.Text;
+	G2L["6"].FontFace = UI.M_SEMI;
+	G2L["6"].AutomaticSize = Enum.AutomaticSize.X;
+	G2L["6"].ClearTextOnFocus = false;
+	G2L["6"].PlaceholderText = "Run Luau command...";
+	G2L["6"].Size = UDim2.new(1, 0, 1, 0);
+	G2L["6"].Text = "";
+	G2L["6"].BackgroundTransparency = 1;
+	UI.Pad(G2L["6"], 10, 10, 0, 0);
+	UI.BindFocusWell(G2L["3"], G2L["6"]);
 
-
-	-- StarterGui.ScreenGui.Console.CommandLine.ScrollingFrame.TextBox.UIPadding
-	G2L["7"] = Instance.new("UIPadding", G2L["6"]);
-	G2L["7"]["PaddingLeft"] = UDim.new(0, 7);
-
-
-	-- StarterGui.ScreenGui.Console.CommandLine.ScrollingFrame.Highlight
 	G2L["8"] = Instance.new("TextLabel", G2L["5"]);
-	G2L["8"]["Interactable"] = false;
-	G2L["8"]["ZIndex"] = 2;
-	G2L["8"]["BorderSizePixel"] = 0;
-	G2L["8"]["TextSize"] = 13;
-	G2L["8"]["TextXAlignment"] = Enum.TextXAlignment.Left;
-	G2L["8"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
-	G2L["8"]["FontFace"] = Font.new([[rbxasset://fonts/families/Inconsolata.json]], Enum.FontWeight.Regular, Enum.FontStyle.Normal);
-	G2L["8"]["TextColor3"] = Color3.fromRGB(255, 255, 255);
-	G2L["8"]["BackgroundTransparency"] = 1;
-	G2L["8"]["RichText"] = true;
-	G2L["8"]["Size"] = UDim2.new(0, 246, 0, 22);
-	G2L["8"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["8"]["Text"] = [[]];
-	G2L["8"]["Selectable"] = true;
-	G2L["8"]["AutomaticSize"] = Enum.AutomaticSize.X;
-	G2L["8"]["Name"] = [[Highlight]];
+	G2L["8"].Interactable = false;
+	G2L["8"].ZIndex = 2;
+	G2L["8"].BorderSizePixel = 0;
+	G2L["8"].TextSize = 13;
+	G2L["8"].TextXAlignment = Enum.TextXAlignment.Left;
+	G2L["8"].FontFace = UI.M_SEMI;
+	G2L["8"].TextColor3 = UI.Colors.Text;
+	G2L["8"].BackgroundTransparency = 1;
+	G2L["8"].RichText = true;
+	G2L["8"].Size = UDim2.new(1, 0, 1, 0);
+	G2L["8"].Text = "";
+	G2L["8"].Selectable = false;
+	G2L["8"].AutomaticSize = Enum.AutomaticSize.X;
+	G2L["8"].Name = "Highlight";
+	UI.Pad(G2L["8"], 10, 10, 0, 0);
 
-
-	-- StarterGui.ScreenGui.Console.CommandLine.ScrollingFrame.Highlight.UIPadding
-	G2L["9"] = Instance.new("UIPadding", G2L["8"]);
-	G2L["9"]["PaddingLeft"] = UDim.new(0, 7);
-
+	-- Output well
 	G2L["backgroundOutput"] = Instance.new("Frame", ConsoleFrame);
-	G2L["backgroundOutput"]["BorderSizePixel"] = 0;
-	G2L["backgroundOutput"]["BackgroundColor3"] = Color3.fromRGB(36, 36, 36);
-	G2L["backgroundOutput"]["Name"] = [[BackgroundOutput]];
-	G2L["backgroundOutput"]["AnchorPoint"] = Vector2.new(0, 0);
-	G2L["backgroundOutput"]["Size"] = UDim2.new(1, -8, 1, -55);
-	G2L["backgroundOutput"]["Position"] = UDim2.new(0, 4, 0, 23);
-	G2L["backgroundOutput"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["backgroundOutput"]["ZIndex"] = 1;
+	G2L["backgroundOutput"].BorderSizePixel = 0;
+	G2L["backgroundOutput"].BackgroundColor3 = UI.Colors.Surface0;
+	G2L["backgroundOutput"].Name = "BackgroundOutput";
+	G2L["backgroundOutput"].Size = UDim2.new(1, -16, 1, -86);
+	G2L["backgroundOutput"].Position = UDim2.new(0, 8, 0, 40);
+	G2L["backgroundOutput"].ZIndex = 1;
+	UI.Corner(G2L["backgroundOutput"], 10);
 
-	local scrollbar = Lib.ScrollBar.new()
-	scrollbar.Gui.Parent = ConsoleFrame
-	scrollbar.Gui.Size = UDim2.new(0, 16, 1, -55);
-	scrollbar.Gui.Position = UDim2.new(1, -20,0, 23);
-	scrollbar.Gui.Up.ZIndex = 3
-	scrollbar.Gui.Down.ZIndex = 3
-
-	-- StarterGui.ScreenGui.Console.Output
 	G2L["a"] = Instance.new("ScrollingFrame", ConsoleFrame);
-	G2L["a"]["Active"] = true;
-	G2L["a"]["BorderSizePixel"] = 0;
-	G2L["a"]["CanvasSize"] = UDim2.new(0, 0, 0, 0);
-	G2L["a"]["TopImage"] = '';
-	G2L["a"]["BackgroundColor3"] = Color3.fromRGB(36, 36, 36);
-	G2L["a"].BackgroundTransparency = 1
-	G2L["a"]["Name"] = [[Output]];
-	G2L["a"]["ScrollBarImageTransparency"] = 0;
-	G2L["a"]["BottomImage"] = '';
-	G2L["a"]["AnchorPoint"] = Vector2.new(0, 0);
-	G2L["a"]["AutomaticCanvasSize"] = Enum.AutomaticSize.Y;
-	G2L["a"]["Size"] = UDim2.new(1, -8, 1, -55);
-	G2L["a"]["Position"] = UDim2.new(0, 4, 0, 23);
-	G2L["a"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["a"].ScrollBarImageColor3 = Color3.fromRGB(70, 70, 70)
-	G2L["a"]["ScrollBarThickness"] = 16;
-	G2L["a"]["ZIndex"] = 1;
+	G2L["a"].Active = true;
+	G2L["a"].BorderSizePixel = 0;
+	G2L["a"].CanvasSize = UDim2.new(0, 0, 0, 0);
+	G2L["a"].TopImage = "";
+	G2L["a"].BottomImage = "";
+	G2L["a"].BackgroundTransparency = 1;
+	G2L["a"].Name = "Output";
+	G2L["a"].ScrollBarImageTransparency = 0.2;
+	G2L["a"].AutomaticCanvasSize = Enum.AutomaticSize.Y;
+	G2L["a"].Size = UDim2.new(1, -16, 1, -86);
+	G2L["a"].Position = UDim2.new(0, 8, 0, 40);
+	G2L["a"].ScrollBarImageColor3 = UI.Colors.SurfaceHover;
+	G2L["a"].ScrollBarThickness = 5;
+	G2L["a"].ZIndex = 2;
 
-	G2L["a"]:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(function()
-		if G2L["a"].AbsoluteCanvasSize ~= G2L["a"].AbsoluteWindowSize then
-			scrollbar.Gui.Visible = true
-		else
-			scrollbar.Gui.Visible = false
-		end
-	end)
-
-	-- StarterGui.ScreenGui.Console.Output.UIListLayout
 	G2L["b"] = Instance.new("UIListLayout", G2L["a"]);
-	G2L["b"]["SortOrder"] = Enum.SortOrder.LayoutOrder;
+	G2L["b"].SortOrder = Enum.SortOrder.LayoutOrder;
+	G2L["b"].Padding = UDim.new(0, 2);
 
-
-	-- StarterGui.ScreenGui.Console.Output.UIStroke
-	G2L["c"] = Instance.new("UIStroke", G2L["a"]);
-	G2L["c"]["Transparency"] = 0.7;
-	G2L["c"]["Thickness"] = 1.25;
-	G2L["c"]["Color"] = Color3.fromRGB(12, 12, 12);
-
-
-	-- StarterGui.ScreenGui.Console.Output.OutputTextSize
 	G2L["d"] = Instance.new("NumberValue", G2L["a"]);
-	G2L["d"]["Name"] = [[OutputTextSize]];
-	G2L["d"]["Value"] = 15;
+	G2L["d"].Name = "OutputTextSize";
+	G2L["d"].Value = 13;
 
-
-	-- StarterGui.ScreenGui.Console.Output.OutputLimit
 	G2L["e"] = Instance.new("NumberValue", G2L["a"]);
-	G2L["e"]["Name"] = [[OutputLimit]];
-	G2L["e"]["Value"] = OutputLimit;
+	G2L["e"].Name = "OutputLimit";
+	G2L["e"].Value = OutputLimit;
 
+	UI.Pad(G2L["a"], 8, 12, 8, 8);
 
-	-- StarterGui.ScreenGui.Console.Output.UIPadding
-	G2L["f"] = Instance.new("UIPadding", G2L["a"]);
-	G2L["f"]["PaddingTop"] = UDim.new(0, 2);
-
-
-	-- StarterGui.ScreenGui.Console.TextSizeBox
+	-- Top Toolbar controls
 	G2L["10"] = Instance.new("Frame", ConsoleFrame);
-	G2L["10"]["BorderSizePixel"] = 0;
-	G2L["10"]["BackgroundColor3"] = Color3.fromRGB(37, 37, 37);
-	G2L["10"]["ClipsDescendants"] = true;
-	G2L["10"]["Size"] = UDim2.new(0, 37, 0, 15);
-	G2L["10"]["Position"] = UDim2.new(0, 4, 0, 4);
-	G2L["10"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["10"]["Name"] = [[TextSizeBox]];
+	G2L["10"].BorderSizePixel = 0;
+	G2L["10"].BackgroundColor3 = UI.Colors.Surface0;
+	G2L["10"].ClipsDescendants = true;
+	G2L["10"].Size = UDim2.new(0, 48, 0, 24);
+	G2L["10"].Position = UDim2.new(0, 8, 0, 8);
+	G2L["10"].Name = "TextSizeBox";
+	UI.Corner(G2L["10"], 7);
 
-
-	-- StarterGui.ScreenGui.Console.TextSizeBox.TextBox
 	G2L["11"] = Instance.new("TextBox", G2L["10"]);
-	G2L["11"]["PlaceholderColor3"] = Color3.fromRGB(108, 108, 108);
-	G2L["11"]["BorderSizePixel"] = 0;
-	G2L["11"]["TextWrapped"] = true;
-	G2L["11"]["TextSize"] = 15;
-	G2L["11"]["TextColor3"] = Color3.fromRGB(211, 211, 211);
-	G2L["11"]["TextScaled"] = true;
-	G2L["11"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
-	G2L["11"]["FontFace"] = Font.new([[rbxasset://fonts/families/Inconsolata.json]], Enum.FontWeight.Regular, Enum.FontStyle.Normal);
-	G2L["11"]["PlaceholderText"] = [[Size]];
-	G2L["11"]["Size"] = UDim2.new(1, 0, 1, 0);
-	G2L["11"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["11"]["Text"] = [[]];
-	G2L["11"]["BackgroundTransparency"] = 1;
+	G2L["11"].PlaceholderColor3 = UI.Colors.TextDim;
+	G2L["11"].BorderSizePixel = 0;
+	G2L["11"].TextSize = 12;
+	G2L["11"].TextColor3 = UI.Colors.Text;
+	G2L["11"].FontFace = UI.M_SEMI;
+	G2L["11"].PlaceholderText = "Size";
+	G2L["11"].Size = UDim2.new(1, 0, 1, 0);
+	G2L["11"].Text = "";
+	G2L["11"].BackgroundTransparency = 1;
+	UI.BindFocusWell(G2L["10"], G2L["11"]);
 
-
-	-- StarterGui.ScreenGui.Console.TextSizeBox.TextBox.UIPadding
-	G2L["12"] = Instance.new("UIPadding", G2L["11"]);
-	G2L["12"]["PaddingTop"] = UDim.new(0, 2);
-	G2L["12"]["PaddingRight"] = UDim.new(0, 5);
-	G2L["12"]["PaddingLeft"] = UDim.new(0, 5);
-	G2L["12"]["PaddingBottom"] = UDim.new(0, 2);
-
-
-	-- StarterGui.ScreenGui.Console.TextSizeBox.UIStroke
-	G2L["13"] = Instance.new("UIStroke", G2L["10"]);
-	G2L["13"]["Transparency"] = 0.65;
-	G2L["13"]["Thickness"] = 1.25;
-
-
-	-- StarterGui.ScreenGui.Console.Clear
 	G2L["14"] = Instance.new("ImageButton", ConsoleFrame);
-	G2L["14"]["BorderSizePixel"] = 0;
-	G2L["14"]["BackgroundColor3"] = Color3.fromRGB(57, 57, 57);
-	G2L["14"]["Size"] = UDim2.new(0, 37, 0, 15);
-	G2L["14"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["14"]["Name"] = [[Clear]];
-	G2L["14"]["Position"] = UDim2.new(1, -42, 0, 4);
+	G2L["14"].AutoButtonColor = false;
+	G2L["14"].BorderSizePixel = 0;
+	G2L["14"].BackgroundColor3 = UI.Colors.Surface3;
+	G2L["14"].Size = UDim2.new(0, 62, 0, 24);
+	G2L["14"].Name = "Clear";
+	G2L["14"].Position = UDim2.new(1, -70, 0, 8);
+	UI.Corner(G2L["14"], 7);
+	UI.BindSurface(G2L["14"], UI.Colors.Surface3, UI.Colors.DangerSoft, UI.Colors.Danger);
 
-
-	-- StarterGui.ScreenGui.Console.Clear.TextLabel
 	G2L["15"] = Instance.new("TextLabel", G2L["14"]);
-	G2L["15"]["TextWrapped"] = true;
-	G2L["15"]["Interactable"] = false;
-	G2L["15"]["BorderSizePixel"] = 0;
-	G2L["15"]["TextSize"] = 20;
-	G2L["15"]["TextScaled"] = true;
-	G2L["15"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
-	G2L["15"]["FontFace"] = Font.new([[rbxasset://fonts/families/SourceSansPro.json]], Enum.FontWeight.Regular, Enum.FontStyle.Normal);
-	G2L["15"]["TextColor3"] = Color3.fromRGB(255, 255, 255);
-	G2L["15"]["BackgroundTransparency"] = 1;
-	G2L["15"]["Size"] = UDim2.new(1, 0, 1, 0);
-	G2L["15"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["15"]["Text"] = [[Clear]];
+	G2L["15"].Interactable = false;
+	G2L["15"].BorderSizePixel = 0;
+	G2L["15"].TextSize = 12;
+	G2L["15"].FontFace = UI.F_BOLD;
+	G2L["15"].TextColor3 = UI.Colors.Text;
+	G2L["15"].BackgroundTransparency = 1;
+	G2L["15"].Size = UDim2.new(1, 0, 1, 0);
+	G2L["15"].Text = "Clear";
 
-
-	-- StarterGui.ScreenGui.Console.Clear.UIPadding
-	G2L["16"] = Instance.new("UIPadding", G2L["14"]);
-	G2L["16"]["PaddingTop"] = UDim.new(0, 1);
-	G2L["16"]["PaddingBottom"] = UDim.new(0, 1);
-
-
-	-- StarterGui.ScreenGui.Console.OutputTemplate
 	G2L["17"] = Instance.new("TextBox", ConsoleFrame);
-	G2L["17"]["Visible"] = false;
-	G2L["17"]["Active"] = false;
-	G2L["17"]["Name"] = [[OutputTemplate]];
-	G2L["17"]["TextXAlignment"] = Enum.TextXAlignment.Left;
-	G2L["17"]["BorderSizePixel"] = 0;
-	G2L["17"]["TextEditable"] = false;
-	G2L["17"]["TextWrapped"] = true;
-	G2L["17"]["TextSize"] = 15;
-	G2L["17"]["TextColor3"] = Color3.fromRGB(171, 171, 171);
-	G2L["17"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
-	G2L["17"]["RichText"] = true;
-	G2L["17"]["FontFace"] = Font.new([[rbxasset://fonts/families/SourceSansPro.json]], Enum.FontWeight.Regular, Enum.FontStyle.Normal);
-	G2L["17"]["AutomaticSize"] = Enum.AutomaticSize.Y;
-	G2L["17"]["Selectable"] = false;
-	G2L["17"]["ClearTextOnFocus"] = false;
-	G2L["17"]["Size"] = UDim2.new(1, 0, 0, 1);
-	G2L["17"]["Position"] = UDim2.new(0, 20, 0, 0);
-	G2L["17"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["17"]["Text"] = [[(timestamp) <font color="rgb(255, 255, 255)">Output</font>]];
-	G2L["17"]["BackgroundTransparency"] = 1;
+	G2L["17"].Visible = false;
+	G2L["17"].Active = false;
+	G2L["17"].Name = "OutputTemplate";
+	G2L["17"].TextXAlignment = Enum.TextXAlignment.Left;
+	G2L["17"].BorderSizePixel = 0;
+	G2L["17"].TextEditable = false;
+	G2L["17"].TextWrapped = true;
+	G2L["17"].TextSize = 13;
+	G2L["17"].TextColor3 = UI.Colors.TextMuted;
+	G2L["17"].RichText = true;
+	G2L["17"].FontFace = UI.M_MED;
+	G2L["17"].AutomaticSize = Enum.AutomaticSize.Y;
+	G2L["17"].Selectable = false;
+	G2L["17"].ClearTextOnFocus = false;
+	G2L["17"].Size = UDim2.new(1, 0, 0, 1);
+	G2L["17"].Text = "";
+	G2L["17"].BackgroundTransparency = 1;
 
-
-	-- StarterGui.ScreenGui.Console.OutputTemplate.UIPadding
-	G2L["18"] = Instance.new("UIPadding", G2L["17"]);
-	G2L["18"]["PaddingRight"] = UDim.new(0, 6);
-	G2L["18"]["PaddingLeft"] = UDim.new(0, 6);
-
-
-	-- StarterGui.ScreenGui.Console.CtrlScroll
 	G2L["19"] = Instance.new("ImageButton", ConsoleFrame);
-	G2L["19"]["BorderSizePixel"] = 0;
-	G2L["19"]["BackgroundColor3"] = Color3.fromRGB(57, 57, 57);
-	G2L["19"]["Size"] = UDim2.new(0, 60, 0, 15);
-	G2L["19"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["19"]["Name"] = [[CtrlScroll]];
-	G2L["19"]["Position"] = UDim2.new(0, 46, 0, 4);
+	G2L["19"].AutoButtonColor = false;
+	G2L["19"].BorderSizePixel = 0;
+	G2L["19"].BackgroundColor3 = UI.Colors.Surface3;
+	G2L["19"].Size = UDim2.new(0, 82, 0, 24);
+	G2L["19"].Name = "CtrlScroll";
+	G2L["19"].Position = UDim2.new(0, 62, 0, 8);
+	UI.Corner(G2L["19"], 7);
 
-
-	-- StarterGui.ScreenGui.Console.CtrlScroll.TextLabel
 	G2L["1a"] = Instance.new("TextLabel", G2L["19"]);
-	G2L["1a"]["TextWrapped"] = true;
-	G2L["1a"]["Interactable"] = false;
-	G2L["1a"]["BorderSizePixel"] = 0;
-	G2L["1a"]["TextSize"] = 20;
-	G2L["1a"]["TextScaled"] = true;
-	G2L["1a"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
-	G2L["1a"]["FontFace"] = Font.new([[rbxasset://fonts/families/SourceSansPro.json]], Enum.FontWeight.Regular, Enum.FontStyle.Normal);
-	G2L["1a"]["TextColor3"] = Color3.fromRGB(255, 255, 255);
-	G2L["1a"]["BackgroundTransparency"] = 1;
-	G2L["1a"]["Size"] = UDim2.new(1, 0, 1, 0);
-	G2L["1a"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["1a"]["Text"] = [[Ctrl Scroll]];
+	G2L["1a"].Interactable = false;
+	G2L["1a"].BorderSizePixel = 0;
+	G2L["1a"].TextSize = 11;
+	G2L["1a"].FontFace = UI.F_BOLD;
+	G2L["1a"].TextColor3 = UI.Colors.Text;
+	G2L["1a"].BackgroundTransparency = 1;
+	G2L["1a"].Size = UDim2.new(1, 0, 1, 0);
+	G2L["1a"].Text = "Ctrl Scroll";
 
-
-	-- StarterGui.ScreenGui.Console.CtrlScroll.UIPadding
-	G2L["1b"] = Instance.new("UIPadding", G2L["19"]);
-	G2L["1b"]["PaddingTop"] = UDim.new(0, 1);
-	G2L["1b"]["PaddingBottom"] = UDim.new(0, 1);
-
-	-- StarterGui.ScreenGui.Console.AutoScroll
 	G2L["20"] = Instance.new("ImageButton", ConsoleFrame);
-	G2L["20"]["BorderSizePixel"] = 0;
-	G2L["20"]["BackgroundColor3"] = Color3.fromRGB(57, 57, 57);
-	G2L["20"]["Size"] = UDim2.new(0, 60, 0, 15);
-	G2L["20"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["20"]["Name"] = [[AutoScroll]];
-	G2L["20"]["Position"] = UDim2.new(0, 110, 0, 4);
+	G2L["20"].AutoButtonColor = false;
+	G2L["20"].BorderSizePixel = 0;
+	G2L["20"].BackgroundColor3 = UI.Colors.Surface3;
+	G2L["20"].Size = UDim2.new(0, 84, 0, 24);
+	G2L["20"].Name = "AutoScroll";
+	G2L["20"].Position = UDim2.new(0, 150, 0, 8);
+	UI.Corner(G2L["20"], 7);
 
-
-	-- StarterGui.ScreenGui.Console.AutoScroll.TextLabel
 	G2L["1e"] = Instance.new("TextLabel", G2L["20"]);
-	G2L["1e"]["TextWrapped"] = true;
-	G2L["1e"]["Interactable"] = false;
-	G2L["1e"]["BorderSizePixel"] = 0;
-	G2L["1e"]["TextSize"] = 20;
-	G2L["1e"]["TextScaled"] = true;
-	G2L["1e"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
-	G2L["1e"]["FontFace"] = Font.new([[rbxasset://fonts/families/SourceSansPro.json]], Enum.FontWeight.Regular, Enum.FontStyle.Normal);
-	G2L["1e"]["TextColor3"] = Color3.fromRGB(255, 255, 255);
-	G2L["1e"]["BackgroundTransparency"] = 1;
-	G2L["1e"]["Size"] = UDim2.new(1, 0, 1, 0);
-	G2L["1e"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["1e"]["Text"] = [[Auto Scroll]];
-
-
-	-- StarterGui.ScreenGui.Console.AutoScroll.UIPadding
-	G2L["1f"] = Instance.new("UIPadding", G2L["20"]);
-	G2L["1f"]["PaddingTop"] = UDim.new(0, 1);
-	G2L["1f"]["PaddingBottom"] = UDim.new(0, 1);
+	G2L["1e"].Interactable = false;
+	G2L["1e"].BorderSizePixel = 0;
+	G2L["1e"].TextSize = 11;
+	G2L["1e"].FontFace = UI.F_BOLD;
+	G2L["1e"].TextColor3 = UI.Colors.Text;
+	G2L["1e"].BackgroundTransparency = 1;
+	G2L["1e"].Size = UDim2.new(1, 0, 1, 0);
+	G2L["1e"].Text = "Auto Scroll";
 
 
 	local SyntaxHighlightingModule = (function()
@@ -586,18 +455,10 @@ local function main()
 
 		-- MOUSE STUFFS
 
-		if CtrlScroll == true then
-			Console.CtrlScroll.BackgroundColor3 = Color3.fromRGB(11, 90, 175)
-		elseif CtrlScroll == false then
-			Console.CtrlScroll.BackgroundColor3 = Color3.fromRGB(56, 56, 56)
-		end
+		Console.CtrlScroll.BackgroundColor3 = CtrlScroll and UI.Colors.Accent or UI.Colors.Surface3
 		Console.CtrlScroll.MouseButton1Click:Connect(function()
 			CtrlScroll = not CtrlScroll
-			if CtrlScroll == true then
-				Console.CtrlScroll.BackgroundColor3 = Color3.fromRGB(11, 90, 175)
-			elseif CtrlScroll == false then
-				Console.CtrlScroll.BackgroundColor3 = Color3.fromRGB(56, 56, 56)
-			end
+			UI.Tween(Console.CtrlScroll, { BackgroundColor3 = CtrlScroll and UI.Colors.Accent or UI.Colors.Surface3 }, UI.TI_FAST)
 		end)
 
 		local IsHoldingCTRL = false
@@ -616,18 +477,12 @@ local function main()
 			end
 		end)
 
-		if AutoScroll == true then
-			Console.AutoScroll.BackgroundColor3 = Color3.fromRGB(11, 90, 175)
-		elseif AutoScroll == false then
-			Console.AutoScroll.BackgroundColor3 = Color3.fromRGB(56, 56, 56)
-		end
+		Console.AutoScroll.BackgroundColor3 = AutoScroll and UI.Colors.Accent or UI.Colors.Surface3
 		Console.AutoScroll.MouseButton1Click:Connect(function()
 			AutoScroll = not AutoScroll
-			if AutoScroll == true then
-				Console.AutoScroll.BackgroundColor3 = Color3.fromRGB(11, 90, 175)
+			UI.Tween(Console.AutoScroll, { BackgroundColor3 = AutoScroll and UI.Colors.Accent or UI.Colors.Surface3 }, UI.TI_FAST)
+			if AutoScroll then
 				Console.Output.CanvasPosition = Vector2.new(0, 9e9)
-			elseif AutoScroll == false then
-				Console.AutoScroll.BackgroundColor3 = Color3.fromRGB(56, 56, 56)
 			end
 		end)
 

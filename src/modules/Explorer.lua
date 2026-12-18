@@ -273,14 +273,23 @@ local function main()
 		end
 	end
 
+	local ROW_H = 24
+	local TB_H = UI.ToolBarHeight
+	local SB_W = UI.ScrollBarWidth
+
 	Explorer.ViewWidth = 0
 	Explorer.Index = 0
-	Explorer.EntryIndent = 20
-	Explorer.FreeWidth = 32
+	Explorer.EntryIndent = 18
+	Explorer.FreeWidth = 24
 	Explorer.GuiElems = {}
 
 	Explorer.InitRenameBox = function()
-		renameBox = create({{1,"TextBox",{BackgroundColor3=Color3.new(0.17647059261799,0.17647059261799,0.17647059261799),BorderColor3=Color3.new(0.062745101749897,0.51764708757401,1),BorderMode=2,ClearTextOnFocus=false,Font=3,Name="RenameBox",PlaceholderColor3=Color3.new(0.69803923368454,0.69803923368454,0.69803923368454),Position=UDim2.new(0,26,0,2),Size=UDim2.new(0,200,0,16),Text="",TextColor3=Color3.new(1,1,1),TextSize=14,TextXAlignment=0,Visible=false,ZIndex=2}}})
+		renameBox = create({
+			{1,"TextBox",{BackgroundColor3=UI.Colors.Surface0,BorderSizePixel=0,ClearTextOnFocus=false,FontFace=UI.F_SEMI,Name="RenameBox",PlaceholderColor3=UI.Colors.TextDim,Position=UDim2.new(0,26,0,2),Size=UDim2.new(0,200,0,20),Text="",TextColor3=UI.Colors.Text,TextSize=12,TextXAlignment=0,Visible=false,ZIndex=4}},
+			{2,"UICorner",{CornerRadius=UDim.new(0,6),Parent={1}}},
+		})
+		UI.CushionStroke(renameBox, UI.Colors.AccentStroke, 0.15, 2)
+		UI.Pad(renameBox, 6, 6, 0, 0)
 
 		renameBox.Parent = Explorer.Window.GuiElems.Content.List
 
@@ -311,9 +320,8 @@ local function main()
 	end
 
 	Explorer.UpdateView = function()
-		local uiScale = 1.175
-		local maxNodes = math.ceil(treeFrame.AbsoluteSize.Y / (20 * uiScale))
-		local maxX = treeFrame.AbsoluteSize.X / uiScale
+		local maxNodes = math.ceil(treeFrame.AbsoluteSize.Y / ROW_H)
+		local maxX = treeFrame.AbsoluteSize.X
 		local totalWidth = Explorer.ViewWidth + Explorer.FreeWidth
 
 		scrollV.VisibleSpace = maxNodes
@@ -325,22 +333,22 @@ local function main()
 		scrollH.Gui.Visible = totalWidth > maxX
 
 		local oldSize = treeFrame.Size
-		treeFrame.Size = UDim2.new(1,(scrollV.Gui.Visible and -16 or 0),1,(scrollH.Gui.Visible and -39 or -23))
+		treeFrame.Size = UDim2.new(1,(scrollV.Gui.Visible and -SB_W or 0),1,(scrollH.Gui.Visible and -(TB_H + SB_W) or -TB_H))
 		if oldSize ~= treeFrame.Size then
 			Explorer.UpdateView()
 		else
 			scrollV:Update()
 			scrollH:Update()
 
-			renameBox.Size = UDim2.new(0,maxX-100,0,16)
+			renameBox.Size = UDim2.new(0,math.max(80, maxX-80),0,ROW_H - 4)
 
 			if scrollV.Gui.Visible and scrollH.Gui.Visible then
-				scrollV.Gui.Size = UDim2.new(0,16,1,-39)
-				scrollH.Gui.Size = UDim2.new(1,-16,0,16)
+				scrollV.Gui.Size = UDim2.new(0,SB_W,1,-(TB_H + SB_W))
+				scrollH.Gui.Size = UDim2.new(1,-SB_W,0,SB_W)
 				Explorer.Window.GuiElems.Content.ScrollCorner.Visible = true
 			else
-				scrollV.Gui.Size = UDim2.new(0,16,1,-23)
-				scrollH.Gui.Size = UDim2.new(1,0,0,16)
+				scrollV.Gui.Size = UDim2.new(0,SB_W,1,-TB_H)
+				scrollH.Gui.Size = UDim2.new(1,0,0,SB_W)
 				Explorer.Window.GuiElems.Content.ScrollCorner.Visible = false
 			end
 
@@ -540,12 +548,12 @@ local function main()
 		end)
 	end
 
-	local hoverInTweenInfo = TweenInfo.new(0.15,Enum.EasingStyle.Quart,Enum.EasingDirection.Out)
-	local hoverOutTweenInfo = TweenInfo.new(0.18,Enum.EasingStyle.Quart,Enum.EasingDirection.Out)
+	local hoverInTweenInfo = UI.TI_FAST
+	local hoverOutTweenInfo = UI.TI_MED
 
 	Explorer.NewListEntry = function(index)
 		local newEntry = entryTemplate:Clone()
-		newEntry.Position = UDim2.new(0,0,0,20*(index-1))
+		newEntry.Position = UDim2.new(0,0,0,ROW_H*(index-1))
 
 		local isRenaming = false
 
@@ -554,7 +562,7 @@ local function main()
 			if not node or selection.Map[node] or (input.UserInputType ~= Enum.UserInputType.MouseMovement and input.UserInputType ~= Enum.UserInputType.Touch) then return end
 
 			newEntry.Indent.BorderSizePixel = 0
-			service.TweenService:Create(newEntry.Indent,hoverInTweenInfo,{BackgroundColor3 = Settings.Theme.Button, BackgroundTransparency = 0}):Play()
+			service.TweenService:Create(newEntry.Indent,hoverInTweenInfo,{BackgroundColor3 = UI.Colors.Surface2, BackgroundTransparency = 0}):Play()
 		end)
 
 		newEntry.InputEnded:Connect(function(input)
@@ -651,8 +659,7 @@ local function main()
 	end
 
 	Explorer.Refresh = function()
-		local uiScale = 1.175
-		local maxNodes = math.max(math.ceil((treeFrame.AbsoluteSize.Y) / (20 * uiScale)), 0)	
+		local maxNodes = math.max(math.ceil(treeFrame.AbsoluteSize.Y / ROW_H), 0)
 		local renameNodeVisible = false
 		local isa = game.IsA
 
@@ -660,10 +667,10 @@ local function main()
 		local textTruncate = useNameWidth and Enum.TextTruncate.None or Enum.TextTruncate.AtEnd
 		local entryIndentPx = Explorer.EntryIndent
 		local scrollHIdx = scrollH.Index
-		local viewWidth = Explorer.ViewWidth
+		local viewWidth = math.max(Explorer.ViewWidth, treeFrame.AbsoluteSize.X)
 		local sMap = selection.Map
-		local themeListSelection = Settings.Theme.ListSelection
-		local themeButton = Settings.Theme.Button
+		local themeListSelection = UI.Colors.Accent
+		local themeButton = UI.Colors.Surface2
 		local miscIcons = Explorer.MiscIcons
 		local checkMouseInGui = Lib.CheckMouseInGui
 
@@ -681,11 +688,11 @@ local function main()
 				local indent = entry.Indent
 
 				entry.Visible = true
-				entry.Position = UDim2.new(0,-scrollHIdx,0,entry.Position.Y.Offset)
-				entry.Size = UDim2.new(0,viewWidth,0,20)
+				entry.Position = UDim2.new(0,-scrollHIdx,0,ROW_H*(i-1))
+				entry.Size = UDim2.new(0,viewWidth,0,ROW_H)
 				indent.EntryName.Text = obj.Name
 				indent.Position = UDim2.new(0,depth,0,1)
-				indent.Size = UDim2.new(1,-depth-2,1,-2)
+				indent.Size = UDim2.new(1,-depth-6,1,-2)
 				indent.EntryName.TextTruncate = textTruncate
 
 				miscIcons:DisplayExplorerIcons(indent.Icon, nodeClass)
@@ -694,9 +701,12 @@ local function main()
 					indent.BackgroundColor3 = themeListSelection
 					indent.BorderSizePixel = 0
 					indent.BackgroundTransparency = 0
+					indent.EntryName.TextColor3 = UI.Colors.White
 				else
+					indent.EntryName.TextColor3 = UI.Colors.Text
 					if checkMouseInGui(entry) then
 						indent.BackgroundColor3 = themeButton
+						indent.BackgroundTransparency = 0
 					else
 						indent.BackgroundTransparency = 1
 					end
@@ -2225,13 +2235,13 @@ return search]==]
 
 	Explorer.InitEntryTemplate = function()
 		entryTemplate = create({
-			{1,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0,0,0),BackgroundTransparency=1,BorderColor3=Color3.new(0,0,0),Font=3,Name="Entry",Position=UDim2.new(0,1,0,1),Size=UDim2.new(0,250,0,20),Text="",TextSize=14,}},
-			{2,"Frame",{BackgroundColor3=Color3.new(0.04313725605607,0.35294118523598,0.68627452850342),BackgroundTransparency=1,BorderColor3=Color3.new(0.33725491166115,0.49019610881805,0.73725491762161),BorderSizePixel=0,Name="Indent",Parent={1},Position=UDim2.new(0,20,0,1),Size=UDim2.new(1,-22,1,-2),}},
-			{7,"UICorner",{CornerRadius=UDim.new(0,5),Parent={2},}},
-			{3,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=3,Name="EntryName",Parent={2},Position=UDim2.new(0,26,0,0),Size=UDim2.new(1,-26,1,0),Text="Workspace",TextColor3=Color3.new(0.86274516582489,0.86274516582489,0.86274516582489),TextSize=14,TextXAlignment=0,}},
-			{4,"TextButton",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,ClipsDescendants=true,Font=3,Name="Expand",Parent={2},Position=UDim2.new(0,-20,0,0),Size=UDim2.new(0,20,0,18),Text="",TextSize=14,}},
-			{5,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://5642383285",ImageRectOffset=Vector2.new(144,16),ImageRectSize=Vector2.new(16,16),Name="Icon",Parent={4},Position=UDim2.new(0,2,0,1),ScaleType=4,Size=UDim2.new(0,16,0,16),}},
-			{6,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,ImageRectOffset=Vector2.new(304,0),ImageRectSize=Vector2.new(16,16),Name="Icon",Parent={2},Position=UDim2.new(0,4,0,1),ScaleType=4,Size=UDim2.new(0,16,0,16),}},
+			{1,"TextButton",{AutoButtonColor=false,BackgroundTransparency=1,BorderSizePixel=0,FontFace=UI.F_SEMI,Name="Entry",Position=UDim2.new(0,0,0,0),Size=UDim2.new(0,250,0,ROW_H),Text="",TextSize=12,}},
+			{2,"Frame",{BackgroundColor3=UI.Colors.Accent,BackgroundTransparency=1,BorderSizePixel=0,Name="Indent",Parent={1},Position=UDim2.new(0,18,0,1),Size=UDim2.new(1,-24,1,-2),}},
+			{7,"UICorner",{CornerRadius=UDim.new(0,6),Parent={2},}},
+			{3,"TextLabel",{BackgroundTransparency=1,FontFace=UI.F_SEMI,Name="EntryName",Parent={2},Position=UDim2.new(0,26,0,0),Size=UDim2.new(1,-30,1,0),Text="Workspace",TextColor3=UI.Colors.Text,TextSize=12,TextTruncate=Enum.TextTruncate.AtEnd,TextXAlignment=0,}},
+			{4,"TextButton",{AnchorPoint=Vector2.new(0,0.5),BackgroundTransparency=1,ClipsDescendants=true,Font=3,Name="Expand",Parent={2},Position=UDim2.new(0,-19,0.5,0),Size=UDim2.new(0,18,0,18),Text="",TextSize=14,}},
+			{5,"ImageLabel",{AnchorPoint=Vector2.new(0.5,0.5),BackgroundTransparency=1,Image="rbxassetid://5642383285",ImageRectOffset=Vector2.new(144,16),ImageRectSize=Vector2.new(16,16),Name="Icon",Parent={4},Position=UDim2.new(0.5,0,0.5,0),ScaleType=4,Size=UDim2.new(0,14,0,14),}},
+			{6,"ImageLabel",{AnchorPoint=Vector2.new(0,0.5),BackgroundTransparency=1,ImageRectOffset=Vector2.new(304,0),ImageRectSize=Vector2.new(16,16),Name="Icon",Parent={2},Position=UDim2.new(0,5,0.5,0),ScaleType=4,Size=UDim2.new(0,16,0,16),}},
 		})
 
 		local sys = Lib.ClickSystem.new()
@@ -2501,18 +2511,18 @@ return search]==]
 
 		local explorerItems = create({
 			{1,"Folder",{Name="ExplorerItems",}},
-			{2,"Frame",{BackgroundColor3=Color3.fromRGB(26,26,32),BorderSizePixel=0,Name="ToolBar",Parent={1},Size=UDim2.new(1,0,0,26),}},
-			{3,"Frame",{BackgroundColor3=Color3.fromRGB(38,38,48),BorderColor3=Color3.fromRGB(20,20,26),BorderSizePixel=0,Name="SearchFrame",Parent={2},Position=UDim2.new(0,6,0,4),Size=UDim2.new(1,-12,0,18),}},
-			{4,"TextBox",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,ClearTextOnFocus=false,Font=Enum.Font.Gotham,Name="SearchBox",Parent={3},PlaceholderColor3=Color3.fromRGB(130,130,140),PlaceholderText="Search workspace",Position=UDim2.new(0,8,0,0),Size=UDim2.new(1,-28,0,18),Text="",TextColor3=Color3.fromRGB(236,236,240),TextSize=12,TextXAlignment=0,}},
-			{5,"UICorner",{CornerRadius=UDim.new(0,6),Parent={3},}},
-			{6,"UIStroke",{Thickness=1,Parent={3},Color=Color3.fromRGB(54,54,66),Transparency=0.5}},
-			{7,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.12549020349979,0.12549020349979,0.12549020349979),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="Reset",Parent={3},Position=UDim2.new(1,-17,0,1),Size=UDim2.new(0,16,0,16),Text="",TextColor3=Color3.new(1,1,1),TextSize=14,}},
-			{8,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://5034718129",ImageColor3=Color3.new(0.39215686917305,0.39215686917305,0.39215686917305),Parent={7},Size=UDim2.new(0,16,0,16),}},
-			{9,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.12549020349979,0.12549020349979,0.12549020349979),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="Refresh",Parent={2},Position=UDim2.new(1,-20,0,1),Size=UDim2.new(0,18,0,18),Text="",TextColor3=Color3.new(1,1,1),TextSize=14,Visible=false,}},
-			{10,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://5642310344",Parent={9},Position=UDim2.new(0,3,0,3),Size=UDim2.new(0,12,0,12),}},
-			{11,"Frame",{BackgroundColor3=Color3.new(0.15686275064945,0.15686275064945,0.15686275064945),BorderSizePixel=0,Name="ScrollCorner",Parent={1},Position=UDim2.new(1,-16,1,-16),Size=UDim2.new(0,16,0,16),Visible=false,}},
-			{12,"Frame",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,ClipsDescendants=true,Name="List",Parent={1},Position=UDim2.new(0,0,0,27),Size=UDim2.new(1,0,1,-27),}}
+			{2,"Frame",{BackgroundColor3=UI.Colors.Surface1,BorderSizePixel=0,Name="ToolBar",Parent={1},Size=UDim2.new(1,0,0,TB_H),}},
+			{3,"Frame",{BackgroundColor3=UI.Colors.Surface0,BorderSizePixel=0,Name="SearchFrame",Parent={2},Position=UDim2.new(0,8,0,6),Size=UDim2.new(1,-16,0,24),}},
+			{4,"TextBox",{BackgroundTransparency=1,ClearTextOnFocus=false,FontFace=UI.F_MED,Name="SearchBox",Parent={3},PlaceholderColor3=UI.Colors.TextDim,PlaceholderText="Search workspace...",Position=UDim2.new(0,10,0,0),Size=UDim2.new(1,-34,1,0),Text="",TextColor3=UI.Colors.Text,TextSize=12,TextXAlignment=0,}},
+			{5,"UICorner",{CornerRadius=UDim.new(0,8),Parent={3},}},
+			{7,"TextButton",{AutoButtonColor=false,AnchorPoint=Vector2.new(1,0.5),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="Reset",Parent={3},Position=UDim2.new(1,-5,0.5,0),Size=UDim2.new(0,18,0,18),Text="",TextColor3=UI.Colors.TextMuted,TextSize=14,}},
+			{8,"ImageLabel",{AnchorPoint=Vector2.new(0.5,0.5),BackgroundTransparency=1,Image="rbxassetid://5034718129",ImageColor3=UI.Colors.TextDim,Parent={7},Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(0,14,0,14),}},
+			{9,"TextButton",{AutoButtonColor=false,BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="Refresh",Parent={2},Position=UDim2.new(1,-20,0,1),Size=UDim2.new(0,18,0,18),Text="",TextColor3=UI.Colors.Text,TextSize=14,Visible=false,}},
+			{10,"ImageLabel",{BackgroundTransparency=1,Image="rbxassetid://5642310344",Parent={9},Position=UDim2.new(0,3,0,3),Size=UDim2.new(0,12,0,12),}},
+			{11,"Frame",{BackgroundColor3=UI.Colors.Surface0,BorderSizePixel=0,Name="ScrollCorner",Parent={1},Position=UDim2.new(1,-SB_W,1,-SB_W),Size=UDim2.new(0,SB_W,0,SB_W),Visible=false,}},
+			{12,"Frame",{BackgroundTransparency=1,ClipsDescendants=true,Name="List",Parent={1},Position=UDim2.new(0,0,0,TB_H),Size=UDim2.new(1,0,1,-TB_H),}}
 		})
+		UI.BindFocusWell(explorerItems.ToolBar.SearchFrame, explorerItems.ToolBar.SearchFrame.SearchBox)
 
 		toolBar = explorerItems.ToolBar
 		treeFrame = explorerItems.List
@@ -2522,7 +2532,7 @@ return search]==]
 
 		scrollV = Lib.ScrollBar.new()		
 		scrollV.WheelIncrement = 3
-		scrollV.Gui.Position = UDim2.new(1,-16,0,23)
+		scrollV.Gui.Position = UDim2.new(1,-SB_W,0,TB_H)
 		scrollV:SetScrollFrame(treeFrame)
 		scrollV.Scrolled:Connect(function()
 			Explorer.Index = scrollV.Index
@@ -2532,7 +2542,7 @@ return search]==]
 		scrollH = Lib.ScrollBar.new(true)
 		scrollH.Increment = 5
 		scrollH.WheelIncrement = Explorer.EntryIndent
-		scrollH.Gui.Position = UDim2.new(0,0,1,-16)
+		scrollH.Gui.Position = UDim2.new(0,0,1,-SB_W)
 		scrollH.Scrolled:Connect(function()
 			Explorer.Refresh()
 		end)
@@ -2540,11 +2550,6 @@ return search]==]
 		local window = Lib.Window.new()
 		Explorer.Window = window
 		window:SetTitle("Explorer")
-		window.GuiElems.Line.Position = UDim2.new(0,0,0,22)
-
-		local explorerScale = Instance.new("UIScale")
-		explorerScale.Scale = 1.175
-		explorerScale.Parent = window.GuiElems.Content
 
 		Explorer.InitEntryTemplate()
 		toolBar.Parent = window.GuiElems.Content

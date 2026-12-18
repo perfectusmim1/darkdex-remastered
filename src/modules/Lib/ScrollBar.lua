@@ -19,70 +19,42 @@
 			end
 
 			if self.Horizontal then
-				scrollThumb.Size = UDim2.new(visible/total,0,1,0)
-				if scrollThumb.AbsoluteSize.X < 16 then
-					scrollThumb.Size = UDim2.new(0,16,1,0)
+				scrollThumb.Size = UDim2.new(visible/total,0,0,6)
+				if scrollThumb.AbsoluteSize.X < 24 then
+					scrollThumb.Size = UDim2.new(0,24,0,6)
 				end
-				local fs = scrollThumbFrame.AbsoluteSize.X
+				local fs = math.max(1, scrollThumbFrame.AbsoluteSize.X)
 				local bs = scrollThumb.AbsoluteSize.X
-				scrollThumb.Position = UDim2.new(self:GetScrollPercent()*(fs-bs)/fs,0,0,0)
+				scrollThumb.Position = UDim2.new(self:GetScrollPercent()*(fs-bs)/fs,0,0.5,-3)
 			else
-				scrollThumb.Size = UDim2.new(1,0,visible/total,0)
-				if scrollThumb.AbsoluteSize.Y < 16 then
-					scrollThumb.Size = UDim2.new(1,0,0,16)
+				scrollThumb.Size = UDim2.new(0,6,visible/total,0)
+				if scrollThumb.AbsoluteSize.Y < 24 then
+					scrollThumb.Size = UDim2.new(0,6,0,24)
 				end
-				local fs = scrollThumbFrame.AbsoluteSize.Y
+				local fs = math.max(1, scrollThumbFrame.AbsoluteSize.Y)
 				local bs = scrollThumb.AbsoluteSize.Y
-				scrollThumb.Position = UDim2.new(0,0,self:GetScrollPercent()*(fs-bs)/fs,0)
+				scrollThumb.Position = UDim2.new(0.5,-3,self:GetScrollPercent()*(fs-bs)/fs,0)
 			end
 		end
 
 		local function createFrame(self)
-			local newFrame = createSimple("Frame",{Style=0,Active=true,AnchorPoint=Vector2.new(0,0),BackgroundColor3=Color3.new(0.35294118523598,0.35294118523598,0.35294118523598),BackgroundTransparency=0,BorderColor3=Color3.new(0.10588236153126,0.16470588743687,0.20784315466881),BorderSizePixel=0,ClipsDescendants=false,Draggable=false,Position=UDim2.new(1,-16,0,0),Rotation=0,Selectable=false,Size=UDim2.new(0,16,1,0),SizeConstraint=0,Visible=true,ZIndex=1,Name="ScrollBar",})
+			local sbW = UI.ScrollBarWidth
+			local newFrame = createSimple("Frame",{Style=0,Active=true,AnchorPoint=Vector2.new(0,0),BackgroundColor3=UI.Colors.Surface0,BackgroundTransparency=0.4,BorderSizePixel=0,ClipsDescendants=false,Draggable=false,Position=UDim2.new(1,-sbW,0,0),Rotation=0,Selectable=false,Size=UDim2.new(0,sbW,1,0),SizeConstraint=0,Visible=true,ZIndex=1,Name="ScrollBar",})
 			local button1, button2
 
+			-- Keep invisible Up/Down/Left/Right stubs for backwards compatibility with callers referencing scrollbar.Gui.Up
 			if self.Horizontal then
-				newFrame.Size = UDim2.new(1,0,0,16)
-				button1 = createSimple("ImageButton",{
-					Parent = newFrame,
-					Name = "Left",
-					Size = UDim2.new(0,16,0,16),
-					BackgroundTransparency = 1,
-					BorderSizePixel = 0,
-					AutoButtonColor = false
-				})
-				createArrow(16,4,"left").Parent = button1
-				button2 = createSimple("ImageButton",{
-					Parent = newFrame,
-					Name = "Right",
-					Position = UDim2.new(1,-16,0,0),
-					Size = UDim2.new(0,16,0,16),
-					BackgroundTransparency = 1,
-					BorderSizePixel = 0,
-					AutoButtonColor = false
-				})
-				createArrow(16,4,"right").Parent = button2
+				newFrame.Size = UDim2.new(1,0,0,sbW)
+				button1 = createSimple("ImageButton",{Parent = newFrame, Name = "Left", Size = UDim2.new(0,0,0,0), BackgroundTransparency = 1, BorderSizePixel = 0, Visible = false})
+				createSimple("Frame",{Name="Arrow",BackgroundTransparency=1,Parent=button1})
+				button2 = createSimple("ImageButton",{Parent = newFrame, Name = "Right", Size = UDim2.new(0,0,0,0), BackgroundTransparency = 1, BorderSizePixel = 0, Visible = false})
+				createSimple("Frame",{Name="Arrow",BackgroundTransparency=1,Parent=button2})
 			else
-				newFrame.Size = UDim2.new(0,16,1,0)
-				button1 = createSimple("ImageButton",{
-					Parent = newFrame,
-					Name = "Up",
-					Size = UDim2.new(0,16,0,16),
-					BackgroundTransparency = 1,
-					BorderSizePixel = 0,
-					AutoButtonColor = false
-				})
-				createArrow(16,4,"up").Parent = button1
-				button2 = createSimple("ImageButton",{
-					Parent = newFrame,
-					Name = "Down",
-					Position = UDim2.new(0,0,1,-16),
-					Size = UDim2.new(0,16,0,16),
-					BackgroundTransparency = 1,
-					BorderSizePixel = 0,
-					AutoButtonColor = false
-				})
-				createArrow(16,4,"down").Parent = button2
+				newFrame.Size = UDim2.new(0,sbW,1,0)
+				button1 = createSimple("ImageButton",{Parent = newFrame, Name = "Up", Size = UDim2.new(0,0,0,0), BackgroundTransparency = 1, BorderSizePixel = 0, Visible = false})
+				createSimple("Frame",{Name="Arrow",BackgroundTransparency=1,Parent=button1})
+				button2 = createSimple("ImageButton",{Parent = newFrame, Name = "Down", Size = UDim2.new(0,0,0,0), BackgroundTransparency = 1, BorderSizePixel = 0, Visible = false})
+				createSimple("Frame",{Name="Arrow",BackgroundTransparency=1,Parent=button2})
 			end
 
 			local scrollThumbFrame = createSimple("ImageButton", {
@@ -90,18 +62,20 @@
 				Parent = newFrame
 			})
 			if self.Horizontal then
-				scrollThumbFrame.Position = UDim2.new(0,16,0,0)
-				scrollThumbFrame.Size = UDim2.new(1,-32,1,0)
+				scrollThumbFrame.Position = UDim2.new(0,4,0,0)
+				scrollThumbFrame.Size = UDim2.new(1,-8,1,0)
 			else
-				scrollThumbFrame.Position = UDim2.new(0,0,0,16)
-				scrollThumbFrame.Size = UDim2.new(1,0,1,-32)
+				scrollThumbFrame.Position = UDim2.new(0,0,0,4)
+				scrollThumbFrame.Size = UDim2.new(1,0,1,-8)
 			end
 
 			local scrollThumb = createSimple("Frame", {
-				BackgroundColor3 = Color3.new(120/255, 120/255, 120/255),
+				BackgroundColor3 = UI.Colors.Surface3,
+				BackgroundTransparency = 0.1,
 				BorderSizePixel = 0,
 				Parent = scrollThumbFrame
 			})
+			UI.Corner(scrollThumb, 99)
 
 			local markerFrame = createSimple("Frame", {
 				BackgroundTransparency = 1,
@@ -160,12 +134,23 @@
 				end
 			end)
 
+			scrollThumb.MouseEnter:Connect(function()
+				if not thumbPress then
+					UI.Tween(scrollThumb, { BackgroundColor3 = self.ThumbSelectColor or UI.Colors.Accent, BackgroundTransparency = 0 }, UI.TI_FAST)
+				end
+			end)
+			scrollThumb.MouseLeave:Connect(function()
+				if not thumbPress then
+					UI.Tween(scrollThumb, { BackgroundColor3 = self.ThumbColor or UI.Colors.Surface3, BackgroundTransparency = 0.1 }, UI.TI_MED)
+				end
+			end)
+
 			scrollThumb.InputBegan:Connect(function(input)
 				if (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
 					local dir = self.Horizontal and "X" or "Y"
 					local lastThumbPos = nil
 					thumbPress = true
-					scrollThumb.BackgroundTransparency = 0
+					UI.Tween(scrollThumb, { BackgroundColor3 = UI.Colors.Accent, BackgroundTransparency = 0 }, UI.TI_FAST)
 					local mouseOffset = mouse[dir] - scrollThumb.AbsolutePosition[dir]
 					local releaseEvent
 					local mouseEvent
@@ -174,14 +159,14 @@
 						if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 							releaseEvent:Disconnect()
 							if mouseEvent then mouseEvent:Disconnect() end
-							scrollThumb.BackgroundTransparency = 0.2
 							thumbPress = false
+							UI.Tween(scrollThumb, { BackgroundColor3 = self.ThumbColor or UI.Colors.Surface3, BackgroundTransparency = 0.1 }, UI.TI_MED)
 						end
 					end)
 
 					mouseEvent = user.InputChanged:Connect(function(input)
 						if (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) and thumbPress then
-							local thumbFrameSize = scrollThumbFrame.AbsoluteSize[dir] - scrollThumb.AbsoluteSize[dir]
+							local thumbFrameSize = math.max(1, scrollThumbFrame.AbsoluteSize[dir] - scrollThumb.AbsoluteSize[dir])
 							local pos = mouse[dir] - scrollThumbFrame.AbsolutePosition[dir] - mouseOffset
 							if pos > thumbFrameSize then pos = thumbFrameSize
 							elseif pos < 0 then pos = 0 end
@@ -191,12 +176,6 @@
 							end
 						end
 					end)
-				end
-			end)
-
-			scrollThumb.InputEnded:Connect(function(input)
-				if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-					scrollThumb.BackgroundTransparency = 0
 				end
 			end)
 
@@ -395,11 +374,11 @@
 			},mt)
 			obj.Gui = createFrame(obj)
 			obj:Texture({
-				ThumbColor = Color3.fromRGB(60,60,60),
-				ThumbSelectColor = Color3.fromRGB(75,75,75),
-				ArrowColor = Color3.new(1,1,1),
-				FrameColor = Color3.fromRGB(40,40,40),
-				ButtonColor = Color3.fromRGB(75,75,75)
+				ThumbColor = UI.Colors.SurfaceHover,
+				ThumbSelectColor = UI.Colors.Accent,
+				ArrowColor = UI.Colors.TextMuted,
+				FrameColor = UI.Colors.Surface0,
+				ButtonColor = UI.Colors.Surface2
 			})
 			return obj
 		end

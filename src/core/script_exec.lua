@@ -5,51 +5,54 @@
 		function Executor.Init()
 			local window = Lib.Window.new()
 			window:SetTitle("Script Executor")
-			window:Resize(400, 300)
+			window:Resize(440, 320)
 			Executor.Window = window
 
 			local content = window.GuiElems.Content
-			content.BackgroundColor3 = Color3.fromRGB(22,22,28)
+			content.BackgroundColor3 = UI.Colors.Surface1
 
-			-- Code input
-			local codeBox = Instance.new("TextBox", content)
-			codeBox.BackgroundColor3 = Color3.fromRGB(32,32,40)
+			-- Recessed Code well
+			local codeWell = Instance.new("Frame", content)
+			codeWell.BackgroundColor3 = UI.Colors.Surface0
+			codeWell.BorderSizePixel = 0
+			codeWell.ClipsDescendants = true
+			codeWell.Position = UDim2.new(0, 10, 0, 10)
+			codeWell.Size = UDim2.new(1, -20, 1, -60)
+			UI.Corner(codeWell, 10)
+
+			local codeBox = Instance.new("TextBox", codeWell)
+			codeBox.BackgroundTransparency = 1
 			codeBox.BorderSizePixel = 0
-			codeBox.Font = Enum.Font.Code
+			codeBox.FontFace = UI.M_SEMI
 			codeBox.TextSize = 13
-			codeBox.TextColor3 = Color3.fromRGB(220,220,230)
-			codeBox.PlaceholderText = "-- Write Lua code here..."
-			codeBox.PlaceholderColor3 = Color3.fromRGB(100,100,110)
+			codeBox.TextColor3 = UI.Colors.Text
+			codeBox.PlaceholderText = "-- Write Luau code here..."
+			codeBox.PlaceholderColor3 = UI.Colors.TextDim
 			codeBox.TextXAlignment = Enum.TextXAlignment.Left
 			codeBox.TextYAlignment = Enum.TextYAlignment.Top
 			codeBox.ClearTextOnFocus = false
 			codeBox.MultiLine = true
 			codeBox.TextWrapped = true
-			codeBox.Position = UDim2.new(0,8,0,8)
-			codeBox.Size = UDim2.new(1,-16,1,-52)
+			codeBox.Position = UDim2.new(0, 0, 0, 0)
+			codeBox.Size = UDim2.new(1, 0, 1, 0)
 			codeBox.Text = ""
-			local cbCorner = Instance.new("UICorner", codeBox)
-			cbCorner.CornerRadius = UDim.new(0,8)
-			local cbPad = Instance.new("UIPadding", codeBox)
-			cbPad.PaddingLeft = UDim.new(0,10)
-			cbPad.PaddingRight = UDim.new(0,10)
-			cbPad.PaddingTop = UDim.new(0,8)
-			cbPad.PaddingBottom = UDim.new(0,8)
+			UI.Pad(codeBox, 12, 12, 10, 10)
+			UI.BindFocusWell(codeWell, codeBox)
 			Executor.CodeBox = codeBox
 
-			-- Execute button
+			-- Execute button (Emerald CTA)
 			local execBtn = Instance.new("TextButton", content)
-			execBtn.BackgroundColor3 = Color3.fromRGB(10,132,255)
+			execBtn.BackgroundColor3 = UI.Colors.Success
 			execBtn.BorderSizePixel = 0
-			execBtn.Font = Enum.Font.GothamBold
-			execBtn.TextSize = 14
-			execBtn.TextColor3 = Color3.new(1,1,1)
+			execBtn.FontFace = UI.F_BOLD
+			execBtn.TextSize = 13
+			execBtn.TextColor3 = UI.Colors.White
 			execBtn.Text = "Execute"
 			execBtn.AutoButtonColor = false
-			execBtn.Position = UDim2.new(0,8,1,-38)
-			execBtn.Size = UDim2.new(1,-86,0,30)
-			local ebCorner = Instance.new("UICorner", execBtn)
-			ebCorner.CornerRadius = UDim.new(0,8)
+			execBtn.Position = UDim2.new(0, 10, 1, -40)
+			execBtn.Size = UDim2.new(1, -96, 0, 30)
+			UI.Corner(execBtn, 8)
+			UI.BindSurface(execBtn, UI.Colors.Success, UI.Colors.SuccessHover, UI.Colors.SuccessPress)
 
 			execBtn.MouseButton1Click:Connect(function()
 				local code = codeBox.Text
@@ -67,17 +70,17 @@
 
 			-- Clear button
 			local clearBtn = Instance.new("TextButton", content)
-			clearBtn.BackgroundColor3 = Color3.fromRGB(50,50,60)
+			clearBtn.BackgroundColor3 = UI.Colors.Surface3
 			clearBtn.BorderSizePixel = 0
-			clearBtn.Font = Enum.Font.GothamMedium
-			clearBtn.TextSize = 11
-			clearBtn.TextColor3 = Color3.fromRGB(180,180,190)
+			clearBtn.FontFace = UI.F_BOLD
+			clearBtn.TextSize = 12
+			clearBtn.TextColor3 = UI.Colors.Text
 			clearBtn.Text = "Clear"
 			clearBtn.AutoButtonColor = false
-			clearBtn.Position = UDim2.new(1,-68,1,-38)
-			clearBtn.Size = UDim2.new(0,60,0,30)
-			local clCorner = Instance.new("UICorner", clearBtn)
-			clCorner.CornerRadius = UDim.new(0,8)
+			clearBtn.Position = UDim2.new(1, -78, 1, -40)
+			clearBtn.Size = UDim2.new(0, 68, 0, 30)
+			UI.Corner(clearBtn, 8)
+			UI.BindSurface(clearBtn, UI.Colors.Surface3, UI.Colors.SurfaceHover, UI.Colors.SurfacePress)
 			clearBtn.MouseButton1Click:Connect(function()
 				codeBox.Text = ""
 			end)

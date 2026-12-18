@@ -95,80 +95,77 @@ local function main()
 	}
 	
 	local function AddCheckbox(title, default)
-		local frame = Lib.Frame.new()
-		frame.Gui.Parent = ListFrame
-		frame.Gui.Transparency = 1
-		frame.Gui.Size = UDim2.new(1,0,0,20)
-		
-		local listlayout = Instance.new("UIListLayout")
-		listlayout.Parent = frame.Gui
-		listlayout.FillDirection = Enum.FillDirection.Horizontal
-		listlayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
-		listlayout.VerticalAlignment = Enum.VerticalAlignment.Center
-		listlayout.Padding = UDim.new(0, 10)
-		
-		-- Checkbox
-		local checkbox = Lib.Checkbox.new()
-		
-		checkbox.Gui.Parent = frame.Gui
-		checkbox.Gui.Size = UDim2.new(0,15,0,15)
-		
-		-- Label
+		local row = Instance.new("Frame")
+		row.BackgroundColor3 = UI.Colors.Surface2
+		row.BorderSizePixel = 0
+		row.Size = UDim2.new(1, 0, 0, 32)
+		row.Parent = ListFrame
+		UI.Corner(row, 8)
+		UI.Pad(row, 10, 10, 0, 0)
+
+		local checkbox = Lib.Checkbox.new(1)
+		checkbox.Gui.Parent = row
+		checkbox.Gui.AnchorPoint = Vector2.new(0, 0.5)
+		checkbox.Gui.Position = UDim2.new(0, 0, 0.5, 0)
+		checkbox.Gui.Size = UDim2.new(0, 18, 0, 18)
+
 		local label = Lib.Label.new()
-		
-		label.Gui.Parent = frame.Gui
-		label.Gui.Size = UDim2.new(1, 0,1, -15)
+		label.Gui.Parent = row
+		label.Gui.Position = UDim2.new(0, 28, 0, 0)
+		label.Gui.Size = UDim2.new(1, -28, 1, 0)
+		label.Gui.FontFace = UI.F_SEMI
+		label.Gui.TextSize = 12
 		label.Gui.Text = title
-		label.TextTruncate = Enum.TextTruncate.AtEnd
-		
+		label.Gui.TextTruncate = Enum.TextTruncate.AtEnd
+
 		checkbox:SetState(default)
-		
 		return checkbox
 	end
 	
 	local function AddTextbox(title, default, sizeX)
 		default = tostring(default)
-		local frame = Lib.Frame.new()
-		frame.Gui.Parent = ListFrame
-		frame.Gui.Transparency = 1
-		frame.Gui.Size = UDim2.new(1,0,0,20)
+		local row = Instance.new("Frame")
+		row.BackgroundColor3 = UI.Colors.Surface2
+		row.BorderSizePixel = 0
+		row.Size = UDim2.new(1, 0, 0, 34)
+		row.Parent = ListFrame
+		UI.Corner(row, 8)
+		UI.Pad(row, 10, 10, 0, 0)
 
-		local listlayout = Instance.new("UIListLayout")
-		listlayout.Parent = frame.Gui
-		listlayout.FillDirection = Enum.FillDirection.Horizontal
-		listlayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
-		listlayout.VerticalAlignment = Enum.VerticalAlignment.Center
-		listlayout.Padding = UDim.new(0, 10)
-
-		-- Textbox
-		local textbox = Instance.new("TextBox") -- replaced cuz why Moon make every inputs only work on mouse/pc users >:( 
-		textbox.BackgroundColor3 = Settings.Theme.TextBox
-		textbox.BorderColor3 = Settings.Theme.Outline3
-		textbox.ClearTextOnFocus = false
-		textbox.TextColor3 = Settings.Theme.Text
-		textbox.Font = Enum.Font.SourceSans
-		textbox.TextSize = 14
-		textbox.ZIndex = 2
-
-		textbox.Parent = frame.Gui
-		if sizeX and type(sizeX) == "number" then
-			textbox.Size = UDim2.new(0,sizeX,0,15)
-		else
-			textbox.Size = UDim2.new(0,45,0,15)
-		end
-		
-		frame.Gui.AutomaticSize = Enum.AutomaticSize.X
-		textbox.AutomaticSize = Enum.AutomaticSize.X
-
-		-- Label
 		local label = Lib.Label.new()
+		label.Gui.Parent = row
+		label.Gui.Position = UDim2.new(0, 0, 0, 0)
+		label.Gui.Size = UDim2.new(0.48, -8, 1, 0)
+		label.Gui.FontFace = UI.F_SEMI
+		label.Gui.TextSize = 12
+		label.Gui.Text = title
+		label.Gui.TextTruncate = Enum.TextTruncate.AtEnd
 
-		label.Parent = frame.Gui
-		label.Size = UDim2.new(1, 0,1, -15)
-		label.Text = title
-		label.TextTruncate = Enum.TextTruncate.AtEnd
+		local inputWell = Instance.new("Frame")
+		inputWell.BackgroundColor3 = UI.Colors.Surface0
+		inputWell.BorderSizePixel = 0
+		inputWell.AnchorPoint = Vector2.new(1, 0.5)
+		inputWell.Position = UDim2.new(1, 0, 0.5, 0)
+		inputWell.Size = UDim2.new(0.52, 0, 0, 24)
+		inputWell.ClipsDescendants = true
+		inputWell.Parent = row
+		UI.Corner(inputWell, 6)
 
+		local textbox = Instance.new("TextBox")
+		textbox.BackgroundTransparency = 1
+		textbox.BorderSizePixel = 0
+		textbox.ClipsDescendants = true
+		textbox.ClearTextOnFocus = false
+		textbox.TextColor3 = UI.Colors.Text
+		textbox.PlaceholderColor3 = UI.Colors.TextDim
+		textbox.FontFace = UI.M_SEMI
+		textbox.TextSize = 12
+		textbox.TextXAlignment = Enum.TextXAlignment.Left
+		textbox.Size = UDim2.new(1, -14, 1, 0)
+		textbox.Position = UDim2.new(0, 7, 0, 0)
 		textbox.Text = default
+		textbox.Parent = inputWell
+		UI.BindFocusWell(inputWell, textbox)
 
 		return {TextBox = textbox}
 	end
@@ -176,49 +173,29 @@ local function main()
 	SaveInstance.Init = function()
 		window = Lib.Window.new()
 		window:SetTitle("Save Instance")
-		window:Resize(350,350)
+		window:Resize(426, 424)
 		SaveInstance.Window = window
 		
-		-- ListFrame
-		
-		-- Fake ScrollBar dex, because its too advanced
 		ListFrame = Instance.new("ScrollingFrame")
 		ListFrame.Parent = window.GuiElems.Content
-		ListFrame.Size = UDim2.new(1, 0,1, -40)
+		ListFrame.Size = UDim2.new(1, 0, 1, -82)
 		ListFrame.Position = UDim2.new(0, 0, 0, 0)
-		ListFrame.Transparency = 1
+		ListFrame.BackgroundTransparency = 1
 		ListFrame.CanvasSize = UDim2.new(0,0,0,0)
 		ListFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
-		ListFrame.ScrollBarThickness = 16
+		ListFrame.ScrollBarThickness = 5
 		ListFrame.BottomImage = ""
 		ListFrame.TopImage = ""
-		ListFrame.ScrollBarImageColor3 = Color3.fromRGB(70, 70, 70)
-		ListFrame.ScrollBarImageTransparency = 0
+		ListFrame.ScrollBarImageColor3 = UI.Colors.SurfaceHover
+		ListFrame.ScrollBarImageTransparency = 0.2
 		ListFrame.ZIndex = 2
 		ListFrame.BorderSizePixel = 0
 		
-		local scrollbar = Lib.ScrollBar.new()
-		scrollbar.Gui.Parent = window.GuiElems.Content
-		scrollbar.Gui.Size = UDim2.new(1, 0,1, -40)
-		scrollbar.Gui.Up.ZIndex = 3
-		scrollbar.Gui.Down.ZIndex = 3
-		
-		local function updateScrollbarVisibility()
-			scrollbar.Gui.Visible = ListFrame.AbsoluteCanvasSize.Y > ListFrame.AbsoluteWindowSize.Y
-		end
-		ListFrame:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(updateScrollbarVisibility)
-		ListFrame:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(updateScrollbarVisibility)
-		
 		local ListLayout = Instance.new("UIListLayout")
 		ListLayout.Parent = ListFrame
-		ListLayout.Padding = UDim.new(0, 5)
+		ListLayout.Padding = UDim.new(0, 6)
 		
-		local Padding = Instance.new("UIPadding")
-		Padding.Parent = ListFrame
-		Padding.PaddingBottom = UDim.new(0, 5)
-		Padding.PaddingLeft = UDim.new(0, 10)
-		Padding.PaddingRight = UDim.new(0, 10)
-		Padding.PaddingTop = UDim.new(0, 5)
+		UI.Pad(ListFrame, 10, 12, 10, 10)
 		
 		-- Options
 		
@@ -292,34 +269,34 @@ local function main()
 		end)
 		
 		
-		-- Decompile buttons below
+		-- Bottom action tray
+		local actionTray = Instance.new("Frame")
+		actionTray.BackgroundColor3 = UI.Colors.Surface2
+		actionTray.BorderSizePixel = 0
+		actionTray.Size = UDim2.new(1, 0, 0, 80)
+		actionTray.Position = UDim2.new(0, 0, 1, -80)
+		actionTray.Parent = window.GuiElems.Content
+
 		local FilenameTextBox = Lib.ViewportTextBox.new()
-		FilenameTextBox.Gui.Parent = window.GuiElems.Content
-		FilenameTextBox.Size = UDim2.new(1,0, 0,20)
-		FilenameTextBox.Position = UDim2.new(0,0, 1,-40)
-		
-		local textpadding = Instance.new("UIPadding")
-		textpadding.Parent = FilenameTextBox.Gui
-		textpadding.PaddingLeft = UDim.new(0, 5)
-		textpadding.PaddingRight = UDim.new(0, 5)
-		
-		local BackgroundButton = Lib.Frame.new()
-		BackgroundButton.Gui.Parent = window.GuiElems.Content
-		BackgroundButton.Size = UDim2.new(1,0, 0,20)
-		BackgroundButton.Position = UDim2.new(0,0, 1,-20)
-		
-		local LabelButton = Lib.Label.new()
-		LabelButton.Gui.Parent = window.GuiElems.Content
-		LabelButton.Size = UDim2.new(1,0, 0,20)
-		LabelButton.Position = UDim2.new(0,0, 1,-20)
-		LabelButton.Gui.Text = "Save"
-		LabelButton.Gui.TextXAlignment = Enum.TextXAlignment.Center
-		
+		FilenameTextBox.Gui.Parent = actionTray
+		FilenameTextBox.Size = UDim2.new(1, -20, 0, 28)
+		FilenameTextBox.Position = UDim2.new(0, 10, 0, 8)
+		FilenameTextBox.TextBox.FontFace = UI.M_MED
+		FilenameTextBox.TextBox.TextSize = 12
+
 		local Button = Instance.new("TextButton")
-		Button.Parent = BackgroundButton.Gui
-		Button.Size = UDim2.new(1,0, 1,0)
-		Button.Position = UDim2.new(0,0, 0,0)
-		Button.Transparency = 1
+		Button.Parent = actionTray
+		Button.AutoButtonColor = false
+		Button.BorderSizePixel = 0
+		Button.BackgroundColor3 = UI.Colors.Accent
+		Button.Size = UDim2.new(1, -20, 0, 30)
+		Button.Position = UDim2.new(0, 10, 0, 42)
+		Button.FontFace = UI.F_BOLD
+		Button.TextSize = 13
+		Button.TextColor3 = UI.Colors.White
+		Button.Text = "Save Place"
+		UI.Corner(Button, 8)
+		UI.BindSurface(Button, UI.Colors.Accent, UI.Colors.AccentHover, UI.Colors.AccentPress)
 		
 		FilenameTextBox.TextBox.Text = fileName
 		resolvePlaceNameAsync(function(resolvedName)

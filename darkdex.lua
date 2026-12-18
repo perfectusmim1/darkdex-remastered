@@ -38,6 +38,222 @@ cloneref = cloneref or (function()
 		return ref
 	end
 end)()
+-- Unified Tactile Design System ("Obsidian Foundry")
+local UI = (function()
+	local TweenService = game:GetService("TweenService")
+	local rgb = Color3.fromRGB
+
+	local FONT_PRIMARY = "rbxasset://fonts/families/Montserrat.json"
+	local FONT_FALLBACK = "rbxasset://fonts/families/GothamSSm.json"
+	local FONT_MONO = "rbxasset://fonts/families/RobotoMono.json"
+
+	local function makeFont(family, fallbackFamily, weight)
+		local ok, f = pcall(Font.new, family, weight, Enum.FontStyle.Normal)
+		if ok and f then return f end
+		local ok2, f2 = pcall(Font.new, fallbackFamily, weight, Enum.FontStyle.Normal)
+		if ok2 and f2 then return f2 end
+		return Font.fromEnum(Enum.Font.GothamBold)
+	end
+
+	local UI = {}
+
+	UI.F_MED   = makeFont(FONT_PRIMARY, FONT_FALLBACK, Enum.FontWeight.Medium)
+	UI.F_SEMI  = makeFont(FONT_PRIMARY, FONT_FALLBACK, Enum.FontWeight.SemiBold)
+	UI.F_BOLD  = makeFont(FONT_PRIMARY, FONT_FALLBACK, Enum.FontWeight.Bold)
+	UI.F_EXTRA = makeFont(FONT_PRIMARY, FONT_FALLBACK, Enum.FontWeight.ExtraBold)
+
+	UI.M_MED   = makeFont(FONT_MONO, FONT_FALLBACK, Enum.FontWeight.Medium)
+	UI.M_SEMI  = makeFont(FONT_MONO, FONT_FALLBACK, Enum.FontWeight.SemiBold)
+	UI.M_BOLD  = makeFont(FONT_MONO, FONT_FALLBACK, Enum.FontWeight.Bold)
+
+	UI.TopBarHeight = 32
+	UI.ToolBarHeight = 36
+	UI.ScrollBarWidth = 10
+
+	UI.Colors = {
+		ShellTop      = rgb(26, 26, 36),
+		ShellBot      = rgb(15, 15, 21),
+		BezelTop      = rgb(96, 92, 168),
+		BezelMid      = rgb(46, 46, 66),
+		BezelBot      = rgb(24, 24, 35),
+
+		Surface0      = rgb(12, 12, 17),
+		Surface1      = rgb(19, 19, 26),
+		Surface1Alt   = rgb(22, 22, 31),
+		Surface2      = rgb(27, 27, 37),
+		Surface3      = rgb(37, 37, 52),
+		SurfaceHover  = rgb(49, 49, 68),
+		SurfacePress  = rgb(29, 29, 41),
+
+		Divider       = rgb(42, 42, 58),
+
+		Accent        = rgb(112, 108, 250),
+		AccentHover   = rgb(134, 130, 255),
+		AccentPress   = rgb(88, 84, 220),
+		AccentSoft    = rgb(38, 36, 76),
+		AccentStroke  = rgb(132, 128, 255),
+
+		Gold          = rgb(242, 184, 75),
+		Success       = rgb(46, 196, 126),
+		SuccessHover  = rgb(66, 214, 144),
+		SuccessPress  = rgb(34, 166, 104),
+		Danger        = rgb(236, 82, 96),
+		DangerHover   = rgb(248, 104, 116),
+		DangerSoft    = rgb(72, 28, 38),
+
+		Text          = rgb(240, 241, 248),
+		TextBright    = rgb(255, 255, 255),
+		TextMuted     = rgb(156, 158, 180),
+		TextDim       = rgb(108, 110, 132),
+		White         = rgb(255, 255, 255),
+	}
+
+	UI.TI_FAST   = TweenInfo.new(0.12, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+	UI.TI_MED    = TweenInfo.new(0.18, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+	UI.TI_SMOOTH = TweenInfo.new(0.24, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+
+	function UI.Tween(obj, props, ti)
+		if not obj or not obj.Parent then return nil end
+		if type(ti) == "number" then
+			ti = TweenInfo.new(ti, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+		end
+		local tw = TweenService:Create(obj, ti or UI.TI_FAST, props)
+		tw:Play()
+		return tw
+	end
+
+	function UI.Corner(parent, radius)
+		local c = parent:FindFirstChildOfClass("UICorner") or Instance.new("UICorner")
+		c.CornerRadius = UDim.new(0, radius or 8)
+		c.Parent = parent
+		return c
+	end
+
+	function UI.Pad(parent, l, r, t, b)
+		local p = parent:FindFirstChildOfClass("UIPadding") or Instance.new("UIPadding")
+		p.PaddingLeft = UDim.new(0, l or 0)
+		p.PaddingRight = UDim.new(0, r or l or 0)
+		p.PaddingTop = UDim.new(0, t or l or 0)
+		p.PaddingBottom = UDim.new(0, b or t or l or 0)
+		p.Parent = parent
+		return p
+	end
+
+	-- Airtight flush outer bezel (Size 1,1 matching CornerRadius -> zero seam gap)
+	function UI.AttachBezel(host, radius, thickness, zIndex)
+		local target = host
+		local bezel, c
+		if not host.ClipsDescendants then
+			bezel = host:FindFirstChild("MachinedBezel")
+			if not bezel then
+				bezel = Instance.new("Frame")
+				bezel.Name = "MachinedBezel"
+				bezel.BackgroundTransparency = 1
+				bezel.Size = UDim2.fromScale(1, 1)
+				bezel.Position = UDim2.fromOffset(0, 0)
+				bezel.ZIndex = zIndex or 30
+				bezel.Parent = host
+			end
+			c = UI.Corner(bezel, radius or 12)
+			target = bezel
+		else
+			c = UI.Corner(host, radius or 12)
+		end
+
+		local st = target:FindFirstChildOfClass("UIStroke") or Instance.new("UIStroke")
+		st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		st.Thickness = thickness or 3
+		st.Color = Color3.new(1, 1, 1)
+		st.Transparency = 0.16
+		st.Parent = target
+
+		local grad = st:FindFirstChildOfClass("UIGradient") or Instance.new("UIGradient")
+		grad.Rotation = 135
+		grad.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, UI.Colors.BezelTop),
+			ColorSequenceKeypoint.new(0.45, UI.Colors.BezelMid),
+			ColorSequenceKeypoint.new(1, UI.Colors.BezelBot),
+		})
+		grad.Parent = st
+		return bezel or host, st, c
+	end
+
+	-- Soft 2px cushion stroke for tactile inputs/pills (never 1px metallic wireframe)
+	function UI.CushionStroke(parent, color, transparency, thickness)
+		local st = parent:FindFirstChildOfClass("UIStroke") or Instance.new("UIStroke")
+		st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		st.Thickness = thickness or 2
+		st.Color = color or UI.Colors.BezelMid
+		st.Transparency = transparency ~= nil and transparency or 0.58
+		st.Parent = parent
+		return st
+	end
+
+	function UI.ShellGradient(parent)
+		local grad = parent:FindFirstChildOfClass("UIGradient") or Instance.new("UIGradient")
+		grad.Rotation = 135
+		grad.Color = ColorSequence.new(UI.Colors.ShellTop, UI.Colors.ShellBot)
+		grad.Parent = parent
+		return grad
+	end
+
+	-- Zero-jitter pure color/transparency hover & press surface interaction
+	function UI.BindSurface(btn, restCol, hoverCol, pressCol, opts)
+		opts = opts or {}
+		local hovered = false
+		local pressed = false
+		local restTrans = opts.restTrans
+		local hoverTrans = opts.hoverTrans
+		local pressTrans = opts.pressTrans
+
+		if restCol then btn.BackgroundColor3 = restCol end
+		if restTrans ~= nil then btn.BackgroundTransparency = restTrans end
+
+		local function apply(col, trans, ti)
+			local props = {}
+			if col then props.BackgroundColor3 = col end
+			if trans ~= nil then props.BackgroundTransparency = trans end
+			if next(props) ~= nil then
+				UI.Tween(btn, props, ti or UI.TI_FAST)
+			end
+		end
+
+		btn.MouseEnter:Connect(function()
+			hovered = true
+			if not pressed then apply(hoverCol, hoverTrans, UI.TI_FAST) end
+		end)
+		btn.MouseLeave:Connect(function()
+			hovered = false
+			if not pressed then apply(restCol, restTrans, UI.TI_MED) end
+		end)
+		btn.MouseButton1Down:Connect(function()
+			pressed = true
+			apply(pressCol or hoverCol, pressTrans ~= nil and pressTrans or hoverTrans, UI.TI_FAST)
+		end)
+		btn.MouseButton1Up:Connect(function()
+			pressed = false
+			if hovered then
+				apply(hoverCol, hoverTrans, UI.TI_FAST)
+			else
+				apply(restCol, restTrans, UI.TI_MED)
+			end
+		end)
+	end
+
+	-- Recessed input well with smooth focus glow stroke
+	function UI.BindFocusWell(container, textBox)
+		local st = UI.CushionStroke(container, UI.Colors.AccentStroke, 0.88, 2)
+		textBox.Focused:Connect(function()
+			UI.Tween(st, { Color = UI.Colors.AccentStroke, Transparency = 0.22 }, UI.TI_FAST)
+		end)
+		textBox.FocusLost:Connect(function()
+			UI.Tween(st, { Color = UI.Colors.BezelMid, Transparency = 0.72 }, UI.TI_MED)
+		end)
+		return st
+	end
+
+	return UI
+end)()
 local EmbeddedModules = {
 ["Console"] = function()
 --[[
@@ -78,352 +294,221 @@ local function main()
 	local OutputLimit = 500 -- Same as Roblox Console.
 
 
-	-- Instances: 29 | Scripts: 1 | Modules: 1 | Tags: 0
 	local G2L = {};
 
-	-- StarterGui.ScreenGui
+	-- Window
 	window = Lib.Window.new()
 	window:SetTitle("Console")
-	window:Resize(500,400)
+	window:Resize(540,400)
 	Console.Window = window
 
-	-- StarterGui.ScreenGui.Console
 	ConsoleFrame = Instance.new("ImageButton", window.GuiElems.Content);
-	ConsoleFrame["BorderSizePixel"] = 0;
-	ConsoleFrame["AutoButtonColor"] = false;
-	ConsoleFrame["BackgroundTransparency"] = 1;
-	ConsoleFrame["BackgroundColor3"] = Color3.fromRGB(47, 47, 47);
-	ConsoleFrame["Selectable"] = false;
-	ConsoleFrame["Size"] = UDim2.new(1,0,1,0);
-	ConsoleFrame["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	ConsoleFrame["Name"] = [[Console]];
-	ConsoleFrame["Position"] = UDim2.new(0,0,0,0);
+	ConsoleFrame.BorderSizePixel = 0;
+	ConsoleFrame.AutoButtonColor = false;
+	ConsoleFrame.BackgroundTransparency = 1;
+	ConsoleFrame.Selectable = false;
+	ConsoleFrame.Size = UDim2.new(1,0,1,0);
+	ConsoleFrame.Name = "Console";
+	ConsoleFrame.Position = UDim2.new(0,0,0,0);
 
+	-- Command Line (bottom recessed well)
+	G2L["3"] = Instance.new("Frame", ConsoleFrame);
+	G2L["3"].BorderSizePixel = 0;
+	G2L["3"].BackgroundColor3 = UI.Colors.Surface0;
+	G2L["3"].AnchorPoint = Vector2.new(0.5, 1);
+	G2L["3"].ClipsDescendants = true;
+	G2L["3"].Size = UDim2.new(1, -16, 0, 30);
+	G2L["3"].Position = UDim2.new(0.5, 0, 1, -8);
+	G2L["3"].Name = "CommandLine";
+	UI.Corner(G2L["3"], 8);
 
-	-- StarterGui.ScreenGui.Console.CommandLine
-	G2L["3"] = Lib.Frame.new().Gui--Instance.new("Frame", ConsoleFrame);
-	G2L["3"].Parent = ConsoleFrame
-	G2L["3"]["BorderSizePixel"] = 0;
-	G2L["3"]["BackgroundColor3"] = Color3.fromRGB(37, 37, 37);
-	G2L["3"]["AnchorPoint"] = Vector2.new(0.5, 1);
-	G2L["3"]["ClipsDescendants"] = true;
-	G2L["3"]["Size"] = UDim2.new(1, -8, 0, 22);
-	G2L["3"]["Position"] = UDim2.new(0.5, 0, 1, -5);
-	G2L["3"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["3"]["Name"] = [[CommandLine]];
-
-
-	-- StarterGui.ScreenGui.Console.CommandLine.UIStroke
-	G2L["4"] = Instance.new("UIStroke", G2L["3"]);
-	G2L["4"]["Transparency"] = 0.65;
-	G2L["4"]["Thickness"] = 1.25;
-
-
-	-- StarterGui.ScreenGui.Console.CommandLine.ScrollingFrame
 	G2L["5"] = Instance.new("ScrollingFrame", G2L["3"]);
-	G2L["5"]["Active"] = true;
-	G2L["5"]["ScrollingDirection"] = Enum.ScrollingDirection.X;
-	G2L["5"]["BorderSizePixel"] = 0;
-	G2L["5"]["CanvasSize"] = UDim2.new(0, 0, 0, 0);
-	G2L["5"]["ElasticBehavior"] = Enum.ElasticBehavior.Never;
-	G2L["5"]["TopImage"] = [[rbxasset://textures/ui/Scroll/scroll-middle.png]];
-	G2L["5"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
-	G2L["5"]["HorizontalScrollBarInset"] = Enum.ScrollBarInset.Always;
-	G2L["5"]["BottomImage"] = [[rbxasset://textures/ui/Scroll/scroll-middle.png]];
-	G2L["5"]["AutomaticCanvasSize"] = Enum.AutomaticSize.X;
-	G2L["5"]["Size"] = UDim2.new(1, 0, 1, 0);
-	G2L["5"]["ScrollBarImageColor3"] = Color3.fromRGB(57, 57, 57);
-	G2L["5"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["5"]["ScrollBarThickness"] = 2;
-	G2L["5"]["BackgroundTransparency"] = 1;
+	G2L["5"].Active = true;
+	G2L["5"].ScrollingDirection = Enum.ScrollingDirection.X;
+	G2L["5"].BorderSizePixel = 0;
+	G2L["5"].CanvasSize = UDim2.new(0, 0, 0, 0);
+	G2L["5"].ElasticBehavior = Enum.ElasticBehavior.Never;
+	G2L["5"].TopImage = "";
+	G2L["5"].BottomImage = "";
+	G2L["5"].HorizontalScrollBarInset = Enum.ScrollBarInset.Always;
+	G2L["5"].AutomaticCanvasSize = Enum.AutomaticSize.X;
+	G2L["5"].Size = UDim2.new(1, 0, 1, 0);
+	G2L["5"].ScrollBarImageColor3 = UI.Colors.SurfaceHover;
+	G2L["5"].ScrollBarThickness = 2;
+	G2L["5"].BackgroundTransparency = 1;
 
-	-- StarterGui.ScreenGui.Console.CommandLine.ScrollingFrame.TextBox
 	G2L["6"] = Instance.new("TextBox", G2L["5"]);
-	G2L["6"]["CursorPosition"] = -1;
-	G2L["6"]["TextXAlignment"] = Enum.TextXAlignment.Left;
-	G2L["6"]["PlaceholderColor3"] = Color3.fromRGB(211, 211, 211);
-	G2L["6"]["BorderSizePixel"] = 0;
-	G2L["6"]["TextSize"] = 13;
-	G2L["6"]["TextColor3"] = Color3.fromRGB(211, 211, 211);
-	G2L["6"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
-	G2L["6"]["FontFace"] = Font.new([[rbxasset://fonts/families/Inconsolata.json]], Enum.FontWeight.Regular, Enum.FontStyle.Normal);
-	G2L["6"]["AutomaticSize"] = Enum.AutomaticSize.X;
-	G2L["6"]["ClearTextOnFocus"] = false;
-	G2L["6"]["PlaceholderText"] = [[Run a command]];
-	G2L["6"]["Size"] = UDim2.new(0, 246, 0, 22);
-	G2L["6"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["6"]["Text"] = [[]];
-	G2L["6"]["BackgroundTransparency"] = 1;
+	G2L["6"].CursorPosition = -1;
+	G2L["6"].TextXAlignment = Enum.TextXAlignment.Left;
+	G2L["6"].PlaceholderColor3 = UI.Colors.TextDim;
+	G2L["6"].BorderSizePixel = 0;
+	G2L["6"].TextSize = 13;
+	G2L["6"].TextColor3 = UI.Colors.Text;
+	G2L["6"].FontFace = UI.M_SEMI;
+	G2L["6"].AutomaticSize = Enum.AutomaticSize.X;
+	G2L["6"].ClearTextOnFocus = false;
+	G2L["6"].PlaceholderText = "Run Luau command...";
+	G2L["6"].Size = UDim2.new(1, 0, 1, 0);
+	G2L["6"].Text = "";
+	G2L["6"].BackgroundTransparency = 1;
+	UI.Pad(G2L["6"], 10, 10, 0, 0);
+	UI.BindFocusWell(G2L["3"], G2L["6"]);
 
-
-	-- StarterGui.ScreenGui.Console.CommandLine.ScrollingFrame.TextBox.UIPadding
-	G2L["7"] = Instance.new("UIPadding", G2L["6"]);
-	G2L["7"]["PaddingLeft"] = UDim.new(0, 7);
-
-
-	-- StarterGui.ScreenGui.Console.CommandLine.ScrollingFrame.Highlight
 	G2L["8"] = Instance.new("TextLabel", G2L["5"]);
-	G2L["8"]["Interactable"] = false;
-	G2L["8"]["ZIndex"] = 2;
-	G2L["8"]["BorderSizePixel"] = 0;
-	G2L["8"]["TextSize"] = 13;
-	G2L["8"]["TextXAlignment"] = Enum.TextXAlignment.Left;
-	G2L["8"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
-	G2L["8"]["FontFace"] = Font.new([[rbxasset://fonts/families/Inconsolata.json]], Enum.FontWeight.Regular, Enum.FontStyle.Normal);
-	G2L["8"]["TextColor3"] = Color3.fromRGB(255, 255, 255);
-	G2L["8"]["BackgroundTransparency"] = 1;
-	G2L["8"]["RichText"] = true;
-	G2L["8"]["Size"] = UDim2.new(0, 246, 0, 22);
-	G2L["8"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["8"]["Text"] = [[]];
-	G2L["8"]["Selectable"] = true;
-	G2L["8"]["AutomaticSize"] = Enum.AutomaticSize.X;
-	G2L["8"]["Name"] = [[Highlight]];
+	G2L["8"].Interactable = false;
+	G2L["8"].ZIndex = 2;
+	G2L["8"].BorderSizePixel = 0;
+	G2L["8"].TextSize = 13;
+	G2L["8"].TextXAlignment = Enum.TextXAlignment.Left;
+	G2L["8"].FontFace = UI.M_SEMI;
+	G2L["8"].TextColor3 = UI.Colors.Text;
+	G2L["8"].BackgroundTransparency = 1;
+	G2L["8"].RichText = true;
+	G2L["8"].Size = UDim2.new(1, 0, 1, 0);
+	G2L["8"].Text = "";
+	G2L["8"].Selectable = false;
+	G2L["8"].AutomaticSize = Enum.AutomaticSize.X;
+	G2L["8"].Name = "Highlight";
+	UI.Pad(G2L["8"], 10, 10, 0, 0);
 
-
-	-- StarterGui.ScreenGui.Console.CommandLine.ScrollingFrame.Highlight.UIPadding
-	G2L["9"] = Instance.new("UIPadding", G2L["8"]);
-	G2L["9"]["PaddingLeft"] = UDim.new(0, 7);
-
+	-- Output well
 	G2L["backgroundOutput"] = Instance.new("Frame", ConsoleFrame);
-	G2L["backgroundOutput"]["BorderSizePixel"] = 0;
-	G2L["backgroundOutput"]["BackgroundColor3"] = Color3.fromRGB(36, 36, 36);
-	G2L["backgroundOutput"]["Name"] = [[BackgroundOutput]];
-	G2L["backgroundOutput"]["AnchorPoint"] = Vector2.new(0, 0);
-	G2L["backgroundOutput"]["Size"] = UDim2.new(1, -8, 1, -55);
-	G2L["backgroundOutput"]["Position"] = UDim2.new(0, 4, 0, 23);
-	G2L["backgroundOutput"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["backgroundOutput"]["ZIndex"] = 1;
+	G2L["backgroundOutput"].BorderSizePixel = 0;
+	G2L["backgroundOutput"].BackgroundColor3 = UI.Colors.Surface0;
+	G2L["backgroundOutput"].Name = "BackgroundOutput";
+	G2L["backgroundOutput"].Size = UDim2.new(1, -16, 1, -86);
+	G2L["backgroundOutput"].Position = UDim2.new(0, 8, 0, 40);
+	G2L["backgroundOutput"].ZIndex = 1;
+	UI.Corner(G2L["backgroundOutput"], 10);
 
-	local scrollbar = Lib.ScrollBar.new()
-	scrollbar.Gui.Parent = ConsoleFrame
-	scrollbar.Gui.Size = UDim2.new(0, 16, 1, -55);
-	scrollbar.Gui.Position = UDim2.new(1, -20,0, 23);
-	scrollbar.Gui.Up.ZIndex = 3
-	scrollbar.Gui.Down.ZIndex = 3
-
-	-- StarterGui.ScreenGui.Console.Output
 	G2L["a"] = Instance.new("ScrollingFrame", ConsoleFrame);
-	G2L["a"]["Active"] = true;
-	G2L["a"]["BorderSizePixel"] = 0;
-	G2L["a"]["CanvasSize"] = UDim2.new(0, 0, 0, 0);
-	G2L["a"]["TopImage"] = '';
-	G2L["a"]["BackgroundColor3"] = Color3.fromRGB(36, 36, 36);
-	G2L["a"].BackgroundTransparency = 1
-	G2L["a"]["Name"] = [[Output]];
-	G2L["a"]["ScrollBarImageTransparency"] = 0;
-	G2L["a"]["BottomImage"] = '';
-	G2L["a"]["AnchorPoint"] = Vector2.new(0, 0);
-	G2L["a"]["AutomaticCanvasSize"] = Enum.AutomaticSize.Y;
-	G2L["a"]["Size"] = UDim2.new(1, -8, 1, -55);
-	G2L["a"]["Position"] = UDim2.new(0, 4, 0, 23);
-	G2L["a"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["a"].ScrollBarImageColor3 = Color3.fromRGB(70, 70, 70)
-	G2L["a"]["ScrollBarThickness"] = 16;
-	G2L["a"]["ZIndex"] = 1;
+	G2L["a"].Active = true;
+	G2L["a"].BorderSizePixel = 0;
+	G2L["a"].CanvasSize = UDim2.new(0, 0, 0, 0);
+	G2L["a"].TopImage = "";
+	G2L["a"].BottomImage = "";
+	G2L["a"].BackgroundTransparency = 1;
+	G2L["a"].Name = "Output";
+	G2L["a"].ScrollBarImageTransparency = 0.2;
+	G2L["a"].AutomaticCanvasSize = Enum.AutomaticSize.Y;
+	G2L["a"].Size = UDim2.new(1, -16, 1, -86);
+	G2L["a"].Position = UDim2.new(0, 8, 0, 40);
+	G2L["a"].ScrollBarImageColor3 = UI.Colors.SurfaceHover;
+	G2L["a"].ScrollBarThickness = 5;
+	G2L["a"].ZIndex = 2;
 
-	G2L["a"]:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(function()
-		if G2L["a"].AbsoluteCanvasSize ~= G2L["a"].AbsoluteWindowSize then
-			scrollbar.Gui.Visible = true
-		else
-			scrollbar.Gui.Visible = false
-		end
-	end)
-
-	-- StarterGui.ScreenGui.Console.Output.UIListLayout
 	G2L["b"] = Instance.new("UIListLayout", G2L["a"]);
-	G2L["b"]["SortOrder"] = Enum.SortOrder.LayoutOrder;
+	G2L["b"].SortOrder = Enum.SortOrder.LayoutOrder;
+	G2L["b"].Padding = UDim.new(0, 2);
 
-
-	-- StarterGui.ScreenGui.Console.Output.UIStroke
-	G2L["c"] = Instance.new("UIStroke", G2L["a"]);
-	G2L["c"]["Transparency"] = 0.7;
-	G2L["c"]["Thickness"] = 1.25;
-	G2L["c"]["Color"] = Color3.fromRGB(12, 12, 12);
-
-
-	-- StarterGui.ScreenGui.Console.Output.OutputTextSize
 	G2L["d"] = Instance.new("NumberValue", G2L["a"]);
-	G2L["d"]["Name"] = [[OutputTextSize]];
-	G2L["d"]["Value"] = 15;
+	G2L["d"].Name = "OutputTextSize";
+	G2L["d"].Value = 13;
 
-
-	-- StarterGui.ScreenGui.Console.Output.OutputLimit
 	G2L["e"] = Instance.new("NumberValue", G2L["a"]);
-	G2L["e"]["Name"] = [[OutputLimit]];
-	G2L["e"]["Value"] = OutputLimit;
+	G2L["e"].Name = "OutputLimit";
+	G2L["e"].Value = OutputLimit;
 
+	UI.Pad(G2L["a"], 8, 12, 8, 8);
 
-	-- StarterGui.ScreenGui.Console.Output.UIPadding
-	G2L["f"] = Instance.new("UIPadding", G2L["a"]);
-	G2L["f"]["PaddingTop"] = UDim.new(0, 2);
-
-
-	-- StarterGui.ScreenGui.Console.TextSizeBox
+	-- Top Toolbar controls
 	G2L["10"] = Instance.new("Frame", ConsoleFrame);
-	G2L["10"]["BorderSizePixel"] = 0;
-	G2L["10"]["BackgroundColor3"] = Color3.fromRGB(37, 37, 37);
-	G2L["10"]["ClipsDescendants"] = true;
-	G2L["10"]["Size"] = UDim2.new(0, 37, 0, 15);
-	G2L["10"]["Position"] = UDim2.new(0, 4, 0, 4);
-	G2L["10"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["10"]["Name"] = [[TextSizeBox]];
+	G2L["10"].BorderSizePixel = 0;
+	G2L["10"].BackgroundColor3 = UI.Colors.Surface0;
+	G2L["10"].ClipsDescendants = true;
+	G2L["10"].Size = UDim2.new(0, 48, 0, 24);
+	G2L["10"].Position = UDim2.new(0, 8, 0, 8);
+	G2L["10"].Name = "TextSizeBox";
+	UI.Corner(G2L["10"], 7);
 
-
-	-- StarterGui.ScreenGui.Console.TextSizeBox.TextBox
 	G2L["11"] = Instance.new("TextBox", G2L["10"]);
-	G2L["11"]["PlaceholderColor3"] = Color3.fromRGB(108, 108, 108);
-	G2L["11"]["BorderSizePixel"] = 0;
-	G2L["11"]["TextWrapped"] = true;
-	G2L["11"]["TextSize"] = 15;
-	G2L["11"]["TextColor3"] = Color3.fromRGB(211, 211, 211);
-	G2L["11"]["TextScaled"] = true;
-	G2L["11"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
-	G2L["11"]["FontFace"] = Font.new([[rbxasset://fonts/families/Inconsolata.json]], Enum.FontWeight.Regular, Enum.FontStyle.Normal);
-	G2L["11"]["PlaceholderText"] = [[Size]];
-	G2L["11"]["Size"] = UDim2.new(1, 0, 1, 0);
-	G2L["11"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["11"]["Text"] = [[]];
-	G2L["11"]["BackgroundTransparency"] = 1;
+	G2L["11"].PlaceholderColor3 = UI.Colors.TextDim;
+	G2L["11"].BorderSizePixel = 0;
+	G2L["11"].TextSize = 12;
+	G2L["11"].TextColor3 = UI.Colors.Text;
+	G2L["11"].FontFace = UI.M_SEMI;
+	G2L["11"].PlaceholderText = "Size";
+	G2L["11"].Size = UDim2.new(1, 0, 1, 0);
+	G2L["11"].Text = "";
+	G2L["11"].BackgroundTransparency = 1;
+	UI.BindFocusWell(G2L["10"], G2L["11"]);
 
-
-	-- StarterGui.ScreenGui.Console.TextSizeBox.TextBox.UIPadding
-	G2L["12"] = Instance.new("UIPadding", G2L["11"]);
-	G2L["12"]["PaddingTop"] = UDim.new(0, 2);
-	G2L["12"]["PaddingRight"] = UDim.new(0, 5);
-	G2L["12"]["PaddingLeft"] = UDim.new(0, 5);
-	G2L["12"]["PaddingBottom"] = UDim.new(0, 2);
-
-
-	-- StarterGui.ScreenGui.Console.TextSizeBox.UIStroke
-	G2L["13"] = Instance.new("UIStroke", G2L["10"]);
-	G2L["13"]["Transparency"] = 0.65;
-	G2L["13"]["Thickness"] = 1.25;
-
-
-	-- StarterGui.ScreenGui.Console.Clear
 	G2L["14"] = Instance.new("ImageButton", ConsoleFrame);
-	G2L["14"]["BorderSizePixel"] = 0;
-	G2L["14"]["BackgroundColor3"] = Color3.fromRGB(57, 57, 57);
-	G2L["14"]["Size"] = UDim2.new(0, 37, 0, 15);
-	G2L["14"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["14"]["Name"] = [[Clear]];
-	G2L["14"]["Position"] = UDim2.new(1, -42, 0, 4);
+	G2L["14"].AutoButtonColor = false;
+	G2L["14"].BorderSizePixel = 0;
+	G2L["14"].BackgroundColor3 = UI.Colors.Surface3;
+	G2L["14"].Size = UDim2.new(0, 62, 0, 24);
+	G2L["14"].Name = "Clear";
+	G2L["14"].Position = UDim2.new(1, -70, 0, 8);
+	UI.Corner(G2L["14"], 7);
+	UI.BindSurface(G2L["14"], UI.Colors.Surface3, UI.Colors.DangerSoft, UI.Colors.Danger);
 
-
-	-- StarterGui.ScreenGui.Console.Clear.TextLabel
 	G2L["15"] = Instance.new("TextLabel", G2L["14"]);
-	G2L["15"]["TextWrapped"] = true;
-	G2L["15"]["Interactable"] = false;
-	G2L["15"]["BorderSizePixel"] = 0;
-	G2L["15"]["TextSize"] = 20;
-	G2L["15"]["TextScaled"] = true;
-	G2L["15"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
-	G2L["15"]["FontFace"] = Font.new([[rbxasset://fonts/families/SourceSansPro.json]], Enum.FontWeight.Regular, Enum.FontStyle.Normal);
-	G2L["15"]["TextColor3"] = Color3.fromRGB(255, 255, 255);
-	G2L["15"]["BackgroundTransparency"] = 1;
-	G2L["15"]["Size"] = UDim2.new(1, 0, 1, 0);
-	G2L["15"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["15"]["Text"] = [[Clear]];
+	G2L["15"].Interactable = false;
+	G2L["15"].BorderSizePixel = 0;
+	G2L["15"].TextSize = 12;
+	G2L["15"].FontFace = UI.F_BOLD;
+	G2L["15"].TextColor3 = UI.Colors.Text;
+	G2L["15"].BackgroundTransparency = 1;
+	G2L["15"].Size = UDim2.new(1, 0, 1, 0);
+	G2L["15"].Text = "Clear";
 
-
-	-- StarterGui.ScreenGui.Console.Clear.UIPadding
-	G2L["16"] = Instance.new("UIPadding", G2L["14"]);
-	G2L["16"]["PaddingTop"] = UDim.new(0, 1);
-	G2L["16"]["PaddingBottom"] = UDim.new(0, 1);
-
-
-	-- StarterGui.ScreenGui.Console.OutputTemplate
 	G2L["17"] = Instance.new("TextBox", ConsoleFrame);
-	G2L["17"]["Visible"] = false;
-	G2L["17"]["Active"] = false;
-	G2L["17"]["Name"] = [[OutputTemplate]];
-	G2L["17"]["TextXAlignment"] = Enum.TextXAlignment.Left;
-	G2L["17"]["BorderSizePixel"] = 0;
-	G2L["17"]["TextEditable"] = false;
-	G2L["17"]["TextWrapped"] = true;
-	G2L["17"]["TextSize"] = 15;
-	G2L["17"]["TextColor3"] = Color3.fromRGB(171, 171, 171);
-	G2L["17"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
-	G2L["17"]["RichText"] = true;
-	G2L["17"]["FontFace"] = Font.new([[rbxasset://fonts/families/SourceSansPro.json]], Enum.FontWeight.Regular, Enum.FontStyle.Normal);
-	G2L["17"]["AutomaticSize"] = Enum.AutomaticSize.Y;
-	G2L["17"]["Selectable"] = false;
-	G2L["17"]["ClearTextOnFocus"] = false;
-	G2L["17"]["Size"] = UDim2.new(1, 0, 0, 1);
-	G2L["17"]["Position"] = UDim2.new(0, 20, 0, 0);
-	G2L["17"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["17"]["Text"] = [[(timestamp) <font color="rgb(255, 255, 255)">Output</font>]];
-	G2L["17"]["BackgroundTransparency"] = 1;
+	G2L["17"].Visible = false;
+	G2L["17"].Active = false;
+	G2L["17"].Name = "OutputTemplate";
+	G2L["17"].TextXAlignment = Enum.TextXAlignment.Left;
+	G2L["17"].BorderSizePixel = 0;
+	G2L["17"].TextEditable = false;
+	G2L["17"].TextWrapped = true;
+	G2L["17"].TextSize = 13;
+	G2L["17"].TextColor3 = UI.Colors.TextMuted;
+	G2L["17"].RichText = true;
+	G2L["17"].FontFace = UI.M_MED;
+	G2L["17"].AutomaticSize = Enum.AutomaticSize.Y;
+	G2L["17"].Selectable = false;
+	G2L["17"].ClearTextOnFocus = false;
+	G2L["17"].Size = UDim2.new(1, 0, 0, 1);
+	G2L["17"].Text = "";
+	G2L["17"].BackgroundTransparency = 1;
 
-
-	-- StarterGui.ScreenGui.Console.OutputTemplate.UIPadding
-	G2L["18"] = Instance.new("UIPadding", G2L["17"]);
-	G2L["18"]["PaddingRight"] = UDim.new(0, 6);
-	G2L["18"]["PaddingLeft"] = UDim.new(0, 6);
-
-
-	-- StarterGui.ScreenGui.Console.CtrlScroll
 	G2L["19"] = Instance.new("ImageButton", ConsoleFrame);
-	G2L["19"]["BorderSizePixel"] = 0;
-	G2L["19"]["BackgroundColor3"] = Color3.fromRGB(57, 57, 57);
-	G2L["19"]["Size"] = UDim2.new(0, 60, 0, 15);
-	G2L["19"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["19"]["Name"] = [[CtrlScroll]];
-	G2L["19"]["Position"] = UDim2.new(0, 46, 0, 4);
+	G2L["19"].AutoButtonColor = false;
+	G2L["19"].BorderSizePixel = 0;
+	G2L["19"].BackgroundColor3 = UI.Colors.Surface3;
+	G2L["19"].Size = UDim2.new(0, 82, 0, 24);
+	G2L["19"].Name = "CtrlScroll";
+	G2L["19"].Position = UDim2.new(0, 62, 0, 8);
+	UI.Corner(G2L["19"], 7);
 
-
-	-- StarterGui.ScreenGui.Console.CtrlScroll.TextLabel
 	G2L["1a"] = Instance.new("TextLabel", G2L["19"]);
-	G2L["1a"]["TextWrapped"] = true;
-	G2L["1a"]["Interactable"] = false;
-	G2L["1a"]["BorderSizePixel"] = 0;
-	G2L["1a"]["TextSize"] = 20;
-	G2L["1a"]["TextScaled"] = true;
-	G2L["1a"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
-	G2L["1a"]["FontFace"] = Font.new([[rbxasset://fonts/families/SourceSansPro.json]], Enum.FontWeight.Regular, Enum.FontStyle.Normal);
-	G2L["1a"]["TextColor3"] = Color3.fromRGB(255, 255, 255);
-	G2L["1a"]["BackgroundTransparency"] = 1;
-	G2L["1a"]["Size"] = UDim2.new(1, 0, 1, 0);
-	G2L["1a"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["1a"]["Text"] = [[Ctrl Scroll]];
+	G2L["1a"].Interactable = false;
+	G2L["1a"].BorderSizePixel = 0;
+	G2L["1a"].TextSize = 11;
+	G2L["1a"].FontFace = UI.F_BOLD;
+	G2L["1a"].TextColor3 = UI.Colors.Text;
+	G2L["1a"].BackgroundTransparency = 1;
+	G2L["1a"].Size = UDim2.new(1, 0, 1, 0);
+	G2L["1a"].Text = "Ctrl Scroll";
 
-
-	-- StarterGui.ScreenGui.Console.CtrlScroll.UIPadding
-	G2L["1b"] = Instance.new("UIPadding", G2L["19"]);
-	G2L["1b"]["PaddingTop"] = UDim.new(0, 1);
-	G2L["1b"]["PaddingBottom"] = UDim.new(0, 1);
-
-	-- StarterGui.ScreenGui.Console.AutoScroll
 	G2L["20"] = Instance.new("ImageButton", ConsoleFrame);
-	G2L["20"]["BorderSizePixel"] = 0;
-	G2L["20"]["BackgroundColor3"] = Color3.fromRGB(57, 57, 57);
-	G2L["20"]["Size"] = UDim2.new(0, 60, 0, 15);
-	G2L["20"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["20"]["Name"] = [[AutoScroll]];
-	G2L["20"]["Position"] = UDim2.new(0, 110, 0, 4);
+	G2L["20"].AutoButtonColor = false;
+	G2L["20"].BorderSizePixel = 0;
+	G2L["20"].BackgroundColor3 = UI.Colors.Surface3;
+	G2L["20"].Size = UDim2.new(0, 84, 0, 24);
+	G2L["20"].Name = "AutoScroll";
+	G2L["20"].Position = UDim2.new(0, 150, 0, 8);
+	UI.Corner(G2L["20"], 7);
 
-
-	-- StarterGui.ScreenGui.Console.AutoScroll.TextLabel
 	G2L["1e"] = Instance.new("TextLabel", G2L["20"]);
-	G2L["1e"]["TextWrapped"] = true;
-	G2L["1e"]["Interactable"] = false;
-	G2L["1e"]["BorderSizePixel"] = 0;
-	G2L["1e"]["TextSize"] = 20;
-	G2L["1e"]["TextScaled"] = true;
-	G2L["1e"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
-	G2L["1e"]["FontFace"] = Font.new([[rbxasset://fonts/families/SourceSansPro.json]], Enum.FontWeight.Regular, Enum.FontStyle.Normal);
-	G2L["1e"]["TextColor3"] = Color3.fromRGB(255, 255, 255);
-	G2L["1e"]["BackgroundTransparency"] = 1;
-	G2L["1e"]["Size"] = UDim2.new(1, 0, 1, 0);
-	G2L["1e"]["BorderColor3"] = Color3.fromRGB(0, 0, 0);
-	G2L["1e"]["Text"] = [[Auto Scroll]];
-
-
-	-- StarterGui.ScreenGui.Console.AutoScroll.UIPadding
-	G2L["1f"] = Instance.new("UIPadding", G2L["20"]);
-	G2L["1f"]["PaddingTop"] = UDim.new(0, 1);
-	G2L["1f"]["PaddingBottom"] = UDim.new(0, 1);
+	G2L["1e"].Interactable = false;
+	G2L["1e"].BorderSizePixel = 0;
+	G2L["1e"].TextSize = 11;
+	G2L["1e"].FontFace = UI.F_BOLD;
+	G2L["1e"].TextColor3 = UI.Colors.Text;
+	G2L["1e"].BackgroundTransparency = 1;
+	G2L["1e"].Size = UDim2.new(1, 0, 1, 0);
+	G2L["1e"].Text = "Auto Scroll";
 
 
 	local SyntaxHighlightingModule = (function()
@@ -628,18 +713,10 @@ local function main()
 
 		-- MOUSE STUFFS
 
-		if CtrlScroll == true then
-			Console.CtrlScroll.BackgroundColor3 = Color3.fromRGB(11, 90, 175)
-		elseif CtrlScroll == false then
-			Console.CtrlScroll.BackgroundColor3 = Color3.fromRGB(56, 56, 56)
-		end
+		Console.CtrlScroll.BackgroundColor3 = CtrlScroll and UI.Colors.Accent or UI.Colors.Surface3
 		Console.CtrlScroll.MouseButton1Click:Connect(function()
 			CtrlScroll = not CtrlScroll
-			if CtrlScroll == true then
-				Console.CtrlScroll.BackgroundColor3 = Color3.fromRGB(11, 90, 175)
-			elseif CtrlScroll == false then
-				Console.CtrlScroll.BackgroundColor3 = Color3.fromRGB(56, 56, 56)
-			end
+			UI.Tween(Console.CtrlScroll, { BackgroundColor3 = CtrlScroll and UI.Colors.Accent or UI.Colors.Surface3 }, UI.TI_FAST)
 		end)
 
 		local IsHoldingCTRL = false
@@ -658,18 +735,12 @@ local function main()
 			end
 		end)
 
-		if AutoScroll == true then
-			Console.AutoScroll.BackgroundColor3 = Color3.fromRGB(11, 90, 175)
-		elseif AutoScroll == false then
-			Console.AutoScroll.BackgroundColor3 = Color3.fromRGB(56, 56, 56)
-		end
+		Console.AutoScroll.BackgroundColor3 = AutoScroll and UI.Colors.Accent or UI.Colors.Surface3
 		Console.AutoScroll.MouseButton1Click:Connect(function()
 			AutoScroll = not AutoScroll
-			if AutoScroll == true then
-				Console.AutoScroll.BackgroundColor3 = Color3.fromRGB(11, 90, 175)
+			UI.Tween(Console.AutoScroll, { BackgroundColor3 = AutoScroll and UI.Colors.Accent or UI.Colors.Surface3 }, UI.TI_FAST)
+			if AutoScroll then
 				Console.Output.CanvasPosition = Vector2.new(0, 9e9)
-			elseif AutoScroll == false then
-				Console.AutoScroll.BackgroundColor3 = Color3.fromRGB(56, 56, 56)
 			end
 		end)
 
@@ -1111,14 +1182,23 @@ local function main()
 		end
 	end
 
+	local ROW_H = 24
+	local TB_H = UI.ToolBarHeight
+	local SB_W = UI.ScrollBarWidth
+
 	Explorer.ViewWidth = 0
 	Explorer.Index = 0
-	Explorer.EntryIndent = 20
-	Explorer.FreeWidth = 32
+	Explorer.EntryIndent = 18
+	Explorer.FreeWidth = 24
 	Explorer.GuiElems = {}
 
 	Explorer.InitRenameBox = function()
-		renameBox = create({{1,"TextBox",{BackgroundColor3=Color3.new(0.17647059261799,0.17647059261799,0.17647059261799),BorderColor3=Color3.new(0.062745101749897,0.51764708757401,1),BorderMode=2,ClearTextOnFocus=false,Font=3,Name="RenameBox",PlaceholderColor3=Color3.new(0.69803923368454,0.69803923368454,0.69803923368454),Position=UDim2.new(0,26,0,2),Size=UDim2.new(0,200,0,16),Text="",TextColor3=Color3.new(1,1,1),TextSize=14,TextXAlignment=0,Visible=false,ZIndex=2}}})
+		renameBox = create({
+			{1,"TextBox",{BackgroundColor3=UI.Colors.Surface0,BorderSizePixel=0,ClearTextOnFocus=false,FontFace=UI.F_SEMI,Name="RenameBox",PlaceholderColor3=UI.Colors.TextDim,Position=UDim2.new(0,26,0,2),Size=UDim2.new(0,200,0,20),Text="",TextColor3=UI.Colors.Text,TextSize=12,TextXAlignment=0,Visible=false,ZIndex=4}},
+			{2,"UICorner",{CornerRadius=UDim.new(0,6),Parent={1}}},
+		})
+		UI.CushionStroke(renameBox, UI.Colors.AccentStroke, 0.15, 2)
+		UI.Pad(renameBox, 6, 6, 0, 0)
 
 		renameBox.Parent = Explorer.Window.GuiElems.Content.List
 
@@ -1149,9 +1229,8 @@ local function main()
 	end
 
 	Explorer.UpdateView = function()
-		local uiScale = 1.175
-		local maxNodes = math.ceil(treeFrame.AbsoluteSize.Y / (20 * uiScale))
-		local maxX = treeFrame.AbsoluteSize.X / uiScale
+		local maxNodes = math.ceil(treeFrame.AbsoluteSize.Y / ROW_H)
+		local maxX = treeFrame.AbsoluteSize.X
 		local totalWidth = Explorer.ViewWidth + Explorer.FreeWidth
 
 		scrollV.VisibleSpace = maxNodes
@@ -1163,22 +1242,22 @@ local function main()
 		scrollH.Gui.Visible = totalWidth > maxX
 
 		local oldSize = treeFrame.Size
-		treeFrame.Size = UDim2.new(1,(scrollV.Gui.Visible and -16 or 0),1,(scrollH.Gui.Visible and -39 or -23))
+		treeFrame.Size = UDim2.new(1,(scrollV.Gui.Visible and -SB_W or 0),1,(scrollH.Gui.Visible and -(TB_H + SB_W) or -TB_H))
 		if oldSize ~= treeFrame.Size then
 			Explorer.UpdateView()
 		else
 			scrollV:Update()
 			scrollH:Update()
 
-			renameBox.Size = UDim2.new(0,maxX-100,0,16)
+			renameBox.Size = UDim2.new(0,math.max(80, maxX-80),0,ROW_H - 4)
 
 			if scrollV.Gui.Visible and scrollH.Gui.Visible then
-				scrollV.Gui.Size = UDim2.new(0,16,1,-39)
-				scrollH.Gui.Size = UDim2.new(1,-16,0,16)
+				scrollV.Gui.Size = UDim2.new(0,SB_W,1,-(TB_H + SB_W))
+				scrollH.Gui.Size = UDim2.new(1,-SB_W,0,SB_W)
 				Explorer.Window.GuiElems.Content.ScrollCorner.Visible = true
 			else
-				scrollV.Gui.Size = UDim2.new(0,16,1,-23)
-				scrollH.Gui.Size = UDim2.new(1,0,0,16)
+				scrollV.Gui.Size = UDim2.new(0,SB_W,1,-TB_H)
+				scrollH.Gui.Size = UDim2.new(1,0,0,SB_W)
 				Explorer.Window.GuiElems.Content.ScrollCorner.Visible = false
 			end
 
@@ -1378,12 +1457,12 @@ local function main()
 		end)
 	end
 
-	local hoverInTweenInfo = TweenInfo.new(0.15,Enum.EasingStyle.Quart,Enum.EasingDirection.Out)
-	local hoverOutTweenInfo = TweenInfo.new(0.18,Enum.EasingStyle.Quart,Enum.EasingDirection.Out)
+	local hoverInTweenInfo = UI.TI_FAST
+	local hoverOutTweenInfo = UI.TI_MED
 
 	Explorer.NewListEntry = function(index)
 		local newEntry = entryTemplate:Clone()
-		newEntry.Position = UDim2.new(0,0,0,20*(index-1))
+		newEntry.Position = UDim2.new(0,0,0,ROW_H*(index-1))
 
 		local isRenaming = false
 
@@ -1392,7 +1471,7 @@ local function main()
 			if not node or selection.Map[node] or (input.UserInputType ~= Enum.UserInputType.MouseMovement and input.UserInputType ~= Enum.UserInputType.Touch) then return end
 
 			newEntry.Indent.BorderSizePixel = 0
-			service.TweenService:Create(newEntry.Indent,hoverInTweenInfo,{BackgroundColor3 = Settings.Theme.Button, BackgroundTransparency = 0}):Play()
+			service.TweenService:Create(newEntry.Indent,hoverInTweenInfo,{BackgroundColor3 = UI.Colors.Surface2, BackgroundTransparency = 0}):Play()
 		end)
 
 		newEntry.InputEnded:Connect(function(input)
@@ -1489,8 +1568,7 @@ local function main()
 	end
 
 	Explorer.Refresh = function()
-		local uiScale = 1.175
-		local maxNodes = math.max(math.ceil((treeFrame.AbsoluteSize.Y) / (20 * uiScale)), 0)	
+		local maxNodes = math.max(math.ceil(treeFrame.AbsoluteSize.Y / ROW_H), 0)
 		local renameNodeVisible = false
 		local isa = game.IsA
 
@@ -1498,10 +1576,10 @@ local function main()
 		local textTruncate = useNameWidth and Enum.TextTruncate.None or Enum.TextTruncate.AtEnd
 		local entryIndentPx = Explorer.EntryIndent
 		local scrollHIdx = scrollH.Index
-		local viewWidth = Explorer.ViewWidth
+		local viewWidth = math.max(Explorer.ViewWidth, treeFrame.AbsoluteSize.X)
 		local sMap = selection.Map
-		local themeListSelection = Settings.Theme.ListSelection
-		local themeButton = Settings.Theme.Button
+		local themeListSelection = UI.Colors.Accent
+		local themeButton = UI.Colors.Surface2
 		local miscIcons = Explorer.MiscIcons
 		local checkMouseInGui = Lib.CheckMouseInGui
 
@@ -1519,11 +1597,11 @@ local function main()
 				local indent = entry.Indent
 
 				entry.Visible = true
-				entry.Position = UDim2.new(0,-scrollHIdx,0,entry.Position.Y.Offset)
-				entry.Size = UDim2.new(0,viewWidth,0,20)
+				entry.Position = UDim2.new(0,-scrollHIdx,0,ROW_H*(i-1))
+				entry.Size = UDim2.new(0,viewWidth,0,ROW_H)
 				indent.EntryName.Text = obj.Name
 				indent.Position = UDim2.new(0,depth,0,1)
-				indent.Size = UDim2.new(1,-depth-2,1,-2)
+				indent.Size = UDim2.new(1,-depth-6,1,-2)
 				indent.EntryName.TextTruncate = textTruncate
 
 				miscIcons:DisplayExplorerIcons(indent.Icon, nodeClass)
@@ -1532,9 +1610,12 @@ local function main()
 					indent.BackgroundColor3 = themeListSelection
 					indent.BorderSizePixel = 0
 					indent.BackgroundTransparency = 0
+					indent.EntryName.TextColor3 = UI.Colors.White
 				else
+					indent.EntryName.TextColor3 = UI.Colors.Text
 					if checkMouseInGui(entry) then
 						indent.BackgroundColor3 = themeButton
+						indent.BackgroundTransparency = 0
 					else
 						indent.BackgroundTransparency = 1
 					end
@@ -3063,13 +3144,13 @@ return search]==]
 
 	Explorer.InitEntryTemplate = function()
 		entryTemplate = create({
-			{1,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0,0,0),BackgroundTransparency=1,BorderColor3=Color3.new(0,0,0),Font=3,Name="Entry",Position=UDim2.new(0,1,0,1),Size=UDim2.new(0,250,0,20),Text="",TextSize=14,}},
-			{2,"Frame",{BackgroundColor3=Color3.new(0.04313725605607,0.35294118523598,0.68627452850342),BackgroundTransparency=1,BorderColor3=Color3.new(0.33725491166115,0.49019610881805,0.73725491762161),BorderSizePixel=0,Name="Indent",Parent={1},Position=UDim2.new(0,20,0,1),Size=UDim2.new(1,-22,1,-2),}},
-			{7,"UICorner",{CornerRadius=UDim.new(0,5),Parent={2},}},
-			{3,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=3,Name="EntryName",Parent={2},Position=UDim2.new(0,26,0,0),Size=UDim2.new(1,-26,1,0),Text="Workspace",TextColor3=Color3.new(0.86274516582489,0.86274516582489,0.86274516582489),TextSize=14,TextXAlignment=0,}},
-			{4,"TextButton",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,ClipsDescendants=true,Font=3,Name="Expand",Parent={2},Position=UDim2.new(0,-20,0,0),Size=UDim2.new(0,20,0,18),Text="",TextSize=14,}},
-			{5,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://5642383285",ImageRectOffset=Vector2.new(144,16),ImageRectSize=Vector2.new(16,16),Name="Icon",Parent={4},Position=UDim2.new(0,2,0,1),ScaleType=4,Size=UDim2.new(0,16,0,16),}},
-			{6,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,ImageRectOffset=Vector2.new(304,0),ImageRectSize=Vector2.new(16,16),Name="Icon",Parent={2},Position=UDim2.new(0,4,0,1),ScaleType=4,Size=UDim2.new(0,16,0,16),}},
+			{1,"TextButton",{AutoButtonColor=false,BackgroundTransparency=1,BorderSizePixel=0,FontFace=UI.F_SEMI,Name="Entry",Position=UDim2.new(0,0,0,0),Size=UDim2.new(0,250,0,ROW_H),Text="",TextSize=12,}},
+			{2,"Frame",{BackgroundColor3=UI.Colors.Accent,BackgroundTransparency=1,BorderSizePixel=0,Name="Indent",Parent={1},Position=UDim2.new(0,18,0,1),Size=UDim2.new(1,-24,1,-2),}},
+			{7,"UICorner",{CornerRadius=UDim.new(0,6),Parent={2},}},
+			{3,"TextLabel",{BackgroundTransparency=1,FontFace=UI.F_SEMI,Name="EntryName",Parent={2},Position=UDim2.new(0,26,0,0),Size=UDim2.new(1,-30,1,0),Text="Workspace",TextColor3=UI.Colors.Text,TextSize=12,TextTruncate=Enum.TextTruncate.AtEnd,TextXAlignment=0,}},
+			{4,"TextButton",{AnchorPoint=Vector2.new(0,0.5),BackgroundTransparency=1,ClipsDescendants=true,Font=3,Name="Expand",Parent={2},Position=UDim2.new(0,-19,0.5,0),Size=UDim2.new(0,18,0,18),Text="",TextSize=14,}},
+			{5,"ImageLabel",{AnchorPoint=Vector2.new(0.5,0.5),BackgroundTransparency=1,Image="rbxassetid://5642383285",ImageRectOffset=Vector2.new(144,16),ImageRectSize=Vector2.new(16,16),Name="Icon",Parent={4},Position=UDim2.new(0.5,0,0.5,0),ScaleType=4,Size=UDim2.new(0,14,0,14),}},
+			{6,"ImageLabel",{AnchorPoint=Vector2.new(0,0.5),BackgroundTransparency=1,ImageRectOffset=Vector2.new(304,0),ImageRectSize=Vector2.new(16,16),Name="Icon",Parent={2},Position=UDim2.new(0,5,0.5,0),ScaleType=4,Size=UDim2.new(0,16,0,16),}},
 		})
 
 		local sys = Lib.ClickSystem.new()
@@ -3339,18 +3420,18 @@ return search]==]
 
 		local explorerItems = create({
 			{1,"Folder",{Name="ExplorerItems",}},
-			{2,"Frame",{BackgroundColor3=Color3.fromRGB(26,26,32),BorderSizePixel=0,Name="ToolBar",Parent={1},Size=UDim2.new(1,0,0,26),}},
-			{3,"Frame",{BackgroundColor3=Color3.fromRGB(38,38,48),BorderColor3=Color3.fromRGB(20,20,26),BorderSizePixel=0,Name="SearchFrame",Parent={2},Position=UDim2.new(0,6,0,4),Size=UDim2.new(1,-12,0,18),}},
-			{4,"TextBox",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,ClearTextOnFocus=false,Font=Enum.Font.Gotham,Name="SearchBox",Parent={3},PlaceholderColor3=Color3.fromRGB(130,130,140),PlaceholderText="Search workspace",Position=UDim2.new(0,8,0,0),Size=UDim2.new(1,-28,0,18),Text="",TextColor3=Color3.fromRGB(236,236,240),TextSize=12,TextXAlignment=0,}},
-			{5,"UICorner",{CornerRadius=UDim.new(0,6),Parent={3},}},
-			{6,"UIStroke",{Thickness=1,Parent={3},Color=Color3.fromRGB(54,54,66),Transparency=0.5}},
-			{7,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.12549020349979,0.12549020349979,0.12549020349979),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="Reset",Parent={3},Position=UDim2.new(1,-17,0,1),Size=UDim2.new(0,16,0,16),Text="",TextColor3=Color3.new(1,1,1),TextSize=14,}},
-			{8,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://5034718129",ImageColor3=Color3.new(0.39215686917305,0.39215686917305,0.39215686917305),Parent={7},Size=UDim2.new(0,16,0,16),}},
-			{9,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.12549020349979,0.12549020349979,0.12549020349979),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="Refresh",Parent={2},Position=UDim2.new(1,-20,0,1),Size=UDim2.new(0,18,0,18),Text="",TextColor3=Color3.new(1,1,1),TextSize=14,Visible=false,}},
-			{10,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://5642310344",Parent={9},Position=UDim2.new(0,3,0,3),Size=UDim2.new(0,12,0,12),}},
-			{11,"Frame",{BackgroundColor3=Color3.new(0.15686275064945,0.15686275064945,0.15686275064945),BorderSizePixel=0,Name="ScrollCorner",Parent={1},Position=UDim2.new(1,-16,1,-16),Size=UDim2.new(0,16,0,16),Visible=false,}},
-			{12,"Frame",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,ClipsDescendants=true,Name="List",Parent={1},Position=UDim2.new(0,0,0,27),Size=UDim2.new(1,0,1,-27),}}
+			{2,"Frame",{BackgroundColor3=UI.Colors.Surface1,BorderSizePixel=0,Name="ToolBar",Parent={1},Size=UDim2.new(1,0,0,TB_H),}},
+			{3,"Frame",{BackgroundColor3=UI.Colors.Surface0,BorderSizePixel=0,Name="SearchFrame",Parent={2},Position=UDim2.new(0,8,0,6),Size=UDim2.new(1,-16,0,24),}},
+			{4,"TextBox",{BackgroundTransparency=1,ClearTextOnFocus=false,FontFace=UI.F_MED,Name="SearchBox",Parent={3},PlaceholderColor3=UI.Colors.TextDim,PlaceholderText="Search workspace...",Position=UDim2.new(0,10,0,0),Size=UDim2.new(1,-34,1,0),Text="",TextColor3=UI.Colors.Text,TextSize=12,TextXAlignment=0,}},
+			{5,"UICorner",{CornerRadius=UDim.new(0,8),Parent={3},}},
+			{7,"TextButton",{AutoButtonColor=false,AnchorPoint=Vector2.new(1,0.5),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="Reset",Parent={3},Position=UDim2.new(1,-5,0.5,0),Size=UDim2.new(0,18,0,18),Text="",TextColor3=UI.Colors.TextMuted,TextSize=14,}},
+			{8,"ImageLabel",{AnchorPoint=Vector2.new(0.5,0.5),BackgroundTransparency=1,Image="rbxassetid://5034718129",ImageColor3=UI.Colors.TextDim,Parent={7},Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(0,14,0,14),}},
+			{9,"TextButton",{AutoButtonColor=false,BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="Refresh",Parent={2},Position=UDim2.new(1,-20,0,1),Size=UDim2.new(0,18,0,18),Text="",TextColor3=UI.Colors.Text,TextSize=14,Visible=false,}},
+			{10,"ImageLabel",{BackgroundTransparency=1,Image="rbxassetid://5642310344",Parent={9},Position=UDim2.new(0,3,0,3),Size=UDim2.new(0,12,0,12),}},
+			{11,"Frame",{BackgroundColor3=UI.Colors.Surface0,BorderSizePixel=0,Name="ScrollCorner",Parent={1},Position=UDim2.new(1,-SB_W,1,-SB_W),Size=UDim2.new(0,SB_W,0,SB_W),Visible=false,}},
+			{12,"Frame",{BackgroundTransparency=1,ClipsDescendants=true,Name="List",Parent={1},Position=UDim2.new(0,0,0,TB_H),Size=UDim2.new(1,0,1,-TB_H),}}
 		})
+		UI.BindFocusWell(explorerItems.ToolBar.SearchFrame, explorerItems.ToolBar.SearchFrame.SearchBox)
 
 		toolBar = explorerItems.ToolBar
 		treeFrame = explorerItems.List
@@ -3360,7 +3441,7 @@ return search]==]
 
 		scrollV = Lib.ScrollBar.new()		
 		scrollV.WheelIncrement = 3
-		scrollV.Gui.Position = UDim2.new(1,-16,0,23)
+		scrollV.Gui.Position = UDim2.new(1,-SB_W,0,TB_H)
 		scrollV:SetScrollFrame(treeFrame)
 		scrollV.Scrolled:Connect(function()
 			Explorer.Index = scrollV.Index
@@ -3370,7 +3451,7 @@ return search]==]
 		scrollH = Lib.ScrollBar.new(true)
 		scrollH.Increment = 5
 		scrollH.WheelIncrement = Explorer.EntryIndent
-		scrollH.Gui.Position = UDim2.new(0,0,1,-16)
+		scrollH.Gui.Position = UDim2.new(0,0,1,-SB_W)
 		scrollH.Scrolled:Connect(function()
 			Explorer.Refresh()
 		end)
@@ -3378,11 +3459,6 @@ return search]==]
 		local window = Lib.Window.new()
 		Explorer.Window = window
 		window:SetTitle("Explorer")
-		window.GuiElems.Line.Position = UDim2.new(0,0,0,22)
-
-		local explorerScale = Instance.new("UIScale")
-		explorerScale.Scale = 1.175
-		explorerScale.Parent = window.GuiElems.Content
 
 		Explorer.InitEntryTemplate()
 		toolBar.Parent = window.GuiElems.Content
@@ -3776,17 +3852,17 @@ local function main()
 			if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
 				if not holding then
 					if mode == 1 then
-						button.BackgroundTransparency = 0.4
+						UI.Tween(button, { BackgroundTransparency = 0.25 }, UI.TI_FAST)
 					elseif mode == 2 then
-						button.BackgroundColor3 = control.HoverColor
+						UI.Tween(button, { BackgroundColor3 = control.HoverColor }, UI.TI_FAST)
 					end
 				end
 			elseif input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 				holding = true
 				if mode == 1 then
-					button.BackgroundTransparency = 0
+					UI.Tween(button, { BackgroundTransparency = 0 }, UI.TI_FAST)
 				elseif mode == 2 then
-					button.BackgroundColor3 = control.PressColor
+					UI.Tween(button, { BackgroundColor3 = control.PressColor }, UI.TI_FAST)
 					if control.OutlineColor then button.BorderColor3 = control.PressColor end
 				end
 			end
@@ -3798,17 +3874,17 @@ local function main()
 			if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
 				if not holding then
 					if mode == 1 then
-						button.BackgroundTransparency = 1
+						UI.Tween(button, { BackgroundTransparency = 1 }, UI.TI_MED)
 					elseif mode == 2 then
-						button.BackgroundColor3 = control.StartColor
+						UI.Tween(button, { BackgroundColor3 = control.StartColor }, UI.TI_MED)
 					end
 				end
 			elseif input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 				holding = false
 				if mode == 1 then
-					button.BackgroundTransparency = Lib.CheckMouseInGui(button) and 0.4 or 1
+					UI.Tween(button, { BackgroundTransparency = Lib.CheckMouseInGui(button) and 0.25 or 1 }, UI.TI_FAST)
 				elseif mode == 2 then
-					button.BackgroundColor3 = Lib.CheckMouseInGui(button) and control.HoverColor or control.StartColor
+					UI.Tween(button, { BackgroundColor3 = Lib.CheckMouseInGui(button) and control.HoverColor or control.StartColor }, UI.TI_FAST)
 					if control.OutlineColor then button.BorderColor3 = control.OutlineColor end
 				end
 			end
@@ -3939,21 +4015,21 @@ local function main()
 			win.Alignable = false
 			win.Resizable = false
 			win:SetTitle("Save As")
-			win:SetSize(300,95)
+			win:SetSize(340,136)
 
 			local saveButton = Lib.Button.new()
 			local nameLabel = Lib.Label.new()
-			nameLabel.Text = "Name"
-			nameLabel.Position = UDim2.new(0,30,0,10)
-			nameLabel.Size = UDim2.new(0,40,0,20)
+			nameLabel.Text = "File Name"
+			nameLabel.Position = UDim2.new(0,12,0,12)
+			nameLabel.Size = UDim2.new(1,-24,0,16)
+			nameLabel.TextSize = 11
+			nameLabel.TextColor3 = UI.Colors.TextMuted
 			win:Add(nameLabel)
 
 			local nameBox = Lib.ViewportTextBox.new()
-			nameBox.Position = UDim2.new(0,75,0,10)
-			nameBox.Size = UDim2.new(0,220,0,20)
+			nameBox.Position = UDim2.new(0,12,0,32)
+			nameBox.Size = UDim2.new(1,-24,0,28)
 			win:Add(nameBox,"NameBox")
-
-			--nameBox.TextBox.Text = filename or ""
 
 			nameBox.TextBox:GetPropertyChangedSignal("Text"):Connect(function()
 				saveButton:SetDisabled(#nameBox:GetText() == 0)
@@ -3961,17 +4037,18 @@ local function main()
 
 			local errorLabel = Lib.Label.new()
 			errorLabel.Text = ""
-			errorLabel.Position = UDim2.new(0,5,1,-45)
-			errorLabel.Size = UDim2.new(1,-10,0,20)
-			errorLabel.TextColor3 = Settings.Theme.Important
+			errorLabel.Position = UDim2.new(0,12,0,62)
+			errorLabel.Size = UDim2.new(1,-24,0,16)
+			errorLabel.TextSize = 11
+			errorLabel.TextColor3 = UI.Colors.Danger
 			win.ErrorLabel = errorLabel
 			win:Add(errorLabel,"Error")
 
 			local cancelButton = Lib.Button.new()
 			cancelButton.AnchorPoint = Vector2.new(1,1)
 			cancelButton.Text = "Cancel"
-			cancelButton.Position = UDim2.new(1,-5,1,-5)
-			cancelButton.Size = UDim2.new(0.5,-10,0,20)
+			cancelButton.Position = UDim2.new(1,-12,1,-10)
+			cancelButton.Size = UDim2.new(0.5,-16,0,28)
 			cancelButton.OnClick:Connect(function()
 				win:Close()
 			end)
@@ -3979,8 +4056,12 @@ local function main()
 
 			saveButton.Text = "Save"
 			saveButton.AnchorPoint = Vector2.new(0,1)
-			saveButton.Position = UDim2.new(0,5,1,-5)
-			saveButton.Size = UDim2.new(0.5,-5,0,20)
+			saveButton.Position = UDim2.new(0,12,1,-10)
+			saveButton.Size = UDim2.new(0.5,-16,0,28)
+			saveButton.Gui.BackgroundColor3 = UI.Colors.Accent
+			saveButton.Anim.StartColor = UI.Colors.Accent
+			saveButton.Anim.HoverColor = UI.Colors.AccentHover
+			saveButton.Anim.PressColor = UI.Colors.AccentPress
 			saveButton.OnClick:Connect(function()
 				currentclickhandler()
 			end)
@@ -5536,70 +5617,42 @@ local function main()
 			end
 
 			if self.Horizontal then
-				scrollThumb.Size = UDim2.new(visible/total,0,1,0)
-				if scrollThumb.AbsoluteSize.X < 16 then
-					scrollThumb.Size = UDim2.new(0,16,1,0)
+				scrollThumb.Size = UDim2.new(visible/total,0,0,6)
+				if scrollThumb.AbsoluteSize.X < 24 then
+					scrollThumb.Size = UDim2.new(0,24,0,6)
 				end
-				local fs = scrollThumbFrame.AbsoluteSize.X
+				local fs = math.max(1, scrollThumbFrame.AbsoluteSize.X)
 				local bs = scrollThumb.AbsoluteSize.X
-				scrollThumb.Position = UDim2.new(self:GetScrollPercent()*(fs-bs)/fs,0,0,0)
+				scrollThumb.Position = UDim2.new(self:GetScrollPercent()*(fs-bs)/fs,0,0.5,-3)
 			else
-				scrollThumb.Size = UDim2.new(1,0,visible/total,0)
-				if scrollThumb.AbsoluteSize.Y < 16 then
-					scrollThumb.Size = UDim2.new(1,0,0,16)
+				scrollThumb.Size = UDim2.new(0,6,visible/total,0)
+				if scrollThumb.AbsoluteSize.Y < 24 then
+					scrollThumb.Size = UDim2.new(0,6,0,24)
 				end
-				local fs = scrollThumbFrame.AbsoluteSize.Y
+				local fs = math.max(1, scrollThumbFrame.AbsoluteSize.Y)
 				local bs = scrollThumb.AbsoluteSize.Y
-				scrollThumb.Position = UDim2.new(0,0,self:GetScrollPercent()*(fs-bs)/fs,0)
+				scrollThumb.Position = UDim2.new(0.5,-3,self:GetScrollPercent()*(fs-bs)/fs,0)
 			end
 		end
 
 		local function createFrame(self)
-			local newFrame = createSimple("Frame",{Style=0,Active=true,AnchorPoint=Vector2.new(0,0),BackgroundColor3=Color3.new(0.35294118523598,0.35294118523598,0.35294118523598),BackgroundTransparency=0,BorderColor3=Color3.new(0.10588236153126,0.16470588743687,0.20784315466881),BorderSizePixel=0,ClipsDescendants=false,Draggable=false,Position=UDim2.new(1,-16,0,0),Rotation=0,Selectable=false,Size=UDim2.new(0,16,1,0),SizeConstraint=0,Visible=true,ZIndex=1,Name="ScrollBar",})
+			local sbW = UI.ScrollBarWidth
+			local newFrame = createSimple("Frame",{Style=0,Active=true,AnchorPoint=Vector2.new(0,0),BackgroundColor3=UI.Colors.Surface0,BackgroundTransparency=0.4,BorderSizePixel=0,ClipsDescendants=false,Draggable=false,Position=UDim2.new(1,-sbW,0,0),Rotation=0,Selectable=false,Size=UDim2.new(0,sbW,1,0),SizeConstraint=0,Visible=true,ZIndex=1,Name="ScrollBar",})
 			local button1, button2
 
+			-- Keep invisible Up/Down/Left/Right stubs for backwards compatibility with callers referencing scrollbar.Gui.Up
 			if self.Horizontal then
-				newFrame.Size = UDim2.new(1,0,0,16)
-				button1 = createSimple("ImageButton",{
-					Parent = newFrame,
-					Name = "Left",
-					Size = UDim2.new(0,16,0,16),
-					BackgroundTransparency = 1,
-					BorderSizePixel = 0,
-					AutoButtonColor = false
-				})
-				createArrow(16,4,"left").Parent = button1
-				button2 = createSimple("ImageButton",{
-					Parent = newFrame,
-					Name = "Right",
-					Position = UDim2.new(1,-16,0,0),
-					Size = UDim2.new(0,16,0,16),
-					BackgroundTransparency = 1,
-					BorderSizePixel = 0,
-					AutoButtonColor = false
-				})
-				createArrow(16,4,"right").Parent = button2
+				newFrame.Size = UDim2.new(1,0,0,sbW)
+				button1 = createSimple("ImageButton",{Parent = newFrame, Name = "Left", Size = UDim2.new(0,0,0,0), BackgroundTransparency = 1, BorderSizePixel = 0, Visible = false})
+				createSimple("Frame",{Name="Arrow",BackgroundTransparency=1,Parent=button1})
+				button2 = createSimple("ImageButton",{Parent = newFrame, Name = "Right", Size = UDim2.new(0,0,0,0), BackgroundTransparency = 1, BorderSizePixel = 0, Visible = false})
+				createSimple("Frame",{Name="Arrow",BackgroundTransparency=1,Parent=button2})
 			else
-				newFrame.Size = UDim2.new(0,16,1,0)
-				button1 = createSimple("ImageButton",{
-					Parent = newFrame,
-					Name = "Up",
-					Size = UDim2.new(0,16,0,16),
-					BackgroundTransparency = 1,
-					BorderSizePixel = 0,
-					AutoButtonColor = false
-				})
-				createArrow(16,4,"up").Parent = button1
-				button2 = createSimple("ImageButton",{
-					Parent = newFrame,
-					Name = "Down",
-					Position = UDim2.new(0,0,1,-16),
-					Size = UDim2.new(0,16,0,16),
-					BackgroundTransparency = 1,
-					BorderSizePixel = 0,
-					AutoButtonColor = false
-				})
-				createArrow(16,4,"down").Parent = button2
+				newFrame.Size = UDim2.new(0,sbW,1,0)
+				button1 = createSimple("ImageButton",{Parent = newFrame, Name = "Up", Size = UDim2.new(0,0,0,0), BackgroundTransparency = 1, BorderSizePixel = 0, Visible = false})
+				createSimple("Frame",{Name="Arrow",BackgroundTransparency=1,Parent=button1})
+				button2 = createSimple("ImageButton",{Parent = newFrame, Name = "Down", Size = UDim2.new(0,0,0,0), BackgroundTransparency = 1, BorderSizePixel = 0, Visible = false})
+				createSimple("Frame",{Name="Arrow",BackgroundTransparency=1,Parent=button2})
 			end
 
 			local scrollThumbFrame = createSimple("ImageButton", {
@@ -5607,18 +5660,20 @@ local function main()
 				Parent = newFrame
 			})
 			if self.Horizontal then
-				scrollThumbFrame.Position = UDim2.new(0,16,0,0)
-				scrollThumbFrame.Size = UDim2.new(1,-32,1,0)
+				scrollThumbFrame.Position = UDim2.new(0,4,0,0)
+				scrollThumbFrame.Size = UDim2.new(1,-8,1,0)
 			else
-				scrollThumbFrame.Position = UDim2.new(0,0,0,16)
-				scrollThumbFrame.Size = UDim2.new(1,0,1,-32)
+				scrollThumbFrame.Position = UDim2.new(0,0,0,4)
+				scrollThumbFrame.Size = UDim2.new(1,0,1,-8)
 			end
 
 			local scrollThumb = createSimple("Frame", {
-				BackgroundColor3 = Color3.new(120/255, 120/255, 120/255),
+				BackgroundColor3 = UI.Colors.Surface3,
+				BackgroundTransparency = 0.1,
 				BorderSizePixel = 0,
 				Parent = scrollThumbFrame
 			})
+			UI.Corner(scrollThumb, 99)
 
 			local markerFrame = createSimple("Frame", {
 				BackgroundTransparency = 1,
@@ -5677,12 +5732,23 @@ local function main()
 				end
 			end)
 
+			scrollThumb.MouseEnter:Connect(function()
+				if not thumbPress then
+					UI.Tween(scrollThumb, { BackgroundColor3 = self.ThumbSelectColor or UI.Colors.Accent, BackgroundTransparency = 0 }, UI.TI_FAST)
+				end
+			end)
+			scrollThumb.MouseLeave:Connect(function()
+				if not thumbPress then
+					UI.Tween(scrollThumb, { BackgroundColor3 = self.ThumbColor or UI.Colors.Surface3, BackgroundTransparency = 0.1 }, UI.TI_MED)
+				end
+			end)
+
 			scrollThumb.InputBegan:Connect(function(input)
 				if (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
 					local dir = self.Horizontal and "X" or "Y"
 					local lastThumbPos = nil
 					thumbPress = true
-					scrollThumb.BackgroundTransparency = 0
+					UI.Tween(scrollThumb, { BackgroundColor3 = UI.Colors.Accent, BackgroundTransparency = 0 }, UI.TI_FAST)
 					local mouseOffset = mouse[dir] - scrollThumb.AbsolutePosition[dir]
 					local releaseEvent
 					local mouseEvent
@@ -5691,14 +5757,14 @@ local function main()
 						if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 							releaseEvent:Disconnect()
 							if mouseEvent then mouseEvent:Disconnect() end
-							scrollThumb.BackgroundTransparency = 0.2
 							thumbPress = false
+							UI.Tween(scrollThumb, { BackgroundColor3 = self.ThumbColor or UI.Colors.Surface3, BackgroundTransparency = 0.1 }, UI.TI_MED)
 						end
 					end)
 
 					mouseEvent = user.InputChanged:Connect(function(input)
 						if (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) and thumbPress then
-							local thumbFrameSize = scrollThumbFrame.AbsoluteSize[dir] - scrollThumb.AbsoluteSize[dir]
+							local thumbFrameSize = math.max(1, scrollThumbFrame.AbsoluteSize[dir] - scrollThumb.AbsoluteSize[dir])
 							local pos = mouse[dir] - scrollThumbFrame.AbsolutePosition[dir] - mouseOffset
 							if pos > thumbFrameSize then pos = thumbFrameSize
 							elseif pos < 0 then pos = 0 end
@@ -5708,12 +5774,6 @@ local function main()
 							end
 						end
 					end)
-				end
-			end)
-
-			scrollThumb.InputEnded:Connect(function(input)
-				if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-					scrollThumb.BackgroundTransparency = 0
 				end
 			end)
 
@@ -5912,11 +5972,11 @@ local function main()
 			},mt)
 			obj.Gui = createFrame(obj)
 			obj:Texture({
-				ThumbColor = Color3.fromRGB(60,60,60),
-				ThumbSelectColor = Color3.fromRGB(75,75,75),
-				ArrowColor = Color3.new(1,1,1),
-				FrameColor = Color3.fromRGB(40,40,40),
-				ButtonColor = Color3.fromRGB(75,75,75)
+				ThumbColor = UI.Colors.SurfaceHover,
+				ThumbSelectColor = UI.Colors.Accent,
+				ArrowColor = UI.Colors.TextMuted,
+				FrameColor = UI.Colors.Surface0,
+				ButtonColor = UI.Colors.Surface2
 			})
 			return obj
 		end
@@ -5935,14 +5995,15 @@ local function main()
 
 		local displayOrderStart
 		local sideDisplayOrder
-		local sideTweenInfo = TweenInfo.new(0.32,Enum.EasingStyle.Quart,Enum.EasingDirection.Out)
+		local TOP_H = UI.TopBarHeight
+		local sideTweenInfo = UI.TI_SMOOTH
 		local tweens = {}
 		local isA = game.IsA
 
 		local theme = {
-			MainColor1 = Color3.fromRGB(30,30,36),
-			MainColor2 = Color3.fromRGB(22,22,28),
-			Button = Color3.fromRGB(42,42,52)
+			MainColor1 = UI.Colors.Surface2,
+			MainColor2 = UI.Colors.Accent,
+			Button = UI.Colors.Surface0
 		}
 
 		local function stopTweens()
@@ -6003,7 +6064,7 @@ local function main()
 								guiMain.Position = guiMain.Position + UDim2.new(0, (signX < 0 and deltaX or 0), 0, (signY < 0 and deltaY or 0))
 								self.SizeX = self.SizeX + (isH and deltaX * signX or 0)
 								self.SizeY = self.SizeY + (isV and deltaY * signY or 0)
-								guiMain.Size = UDim2.new(0, self.SizeX, 0, self.Minimized and 20 or self.SizeY)
+								guiMain.Size = UDim2.new(0, self.SizeX, 0, self.Minimized and TOP_H or self.SizeY)
 							end
 						end)
 					end
@@ -6072,52 +6133,76 @@ local function main()
 
 		local createGui = function(self)
 			local gui = create({
-				{1,"ScreenGui",{Name="Window",}},
-				{2,"Frame",{Active=true,BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Name="Main",Parent={1},Position=UDim2.new(0.40000000596046,0,0.40000000596046,0),Size=UDim2.new(0,300,0,300),}},
-				{100,"Frame",{BackgroundColor3=Color3.fromRGB(22,22,28),BorderSizePixel=0,ClipsDescendants=true,Name="Wrapper",Parent={2},Size=UDim2.new(1,0,1,0),}},
-				{9,"UICorner",{CornerRadius=UDim.new(0,8),Parent={100},}},
-				{3,"Frame",{BackgroundColor3=Color3.fromRGB(22,22,28),BorderSizePixel=0,Name="Content",Parent={100},Position=UDim2.new(0,0,0,20),Size=UDim2.new(1,0,1,-20),ClipsDescendants=true}},
-				{4,"Frame",{BackgroundColor3=Color3.fromRGB(46,46,56),BorderSizePixel=0,Name="Line",Parent={3},Size=UDim2.new(1,0,0,1),}},
-				{5,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.fromRGB(30,30,36),BorderSizePixel=0,Name="TopBar",Parent={100},Size=UDim2.new(1,0,0,20),Text = ""}},
-				{6,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=Enum.Font.GothamMedium,Name="Title",Parent={5},Position=UDim2.new(0,8,0,0),Size=UDim2.new(1,-16,0,20),Text="Window",TextColor3=Color3.fromRGB(236,236,240),TextSize=12,TextXAlignment=0}},
-				{7,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.fromRGB(120,60,66),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="Close",Parent={5},Position=UDim2.new(1,-18,0,2),Size=UDim2.new(0,16,0,16),Text="",TextColor3=Color3.new(1,1,1),TextSize=14,}},
-				{8,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://5054663650",Parent={7},Position=UDim2.new(0,3,0,3),Size=UDim2.new(0,10,0,10),}},
-				{101,"UICorner",{CornerRadius=UDim.new(1,0),Parent={7},}},
-				{10,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.fromRGB(70,70,80),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="Minimize",Parent={5},Position=UDim2.new(1,-36,0,2),Size=UDim2.new(0,16,0,16),Text="",TextColor3=Color3.new(1,1,1),TextSize=14,}},
-				{11,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://5034768003",Parent={10},Position=UDim2.new(0,3,0,3),Size=UDim2.new(0,10,0,10),}},
-				{12,"UICorner",{CornerRadius=UDim.new(1,0),Parent={10},}},
-				{13,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Image="rbxassetid://1427967925",Name="Outlines",Parent={2},Position=UDim2.new(0,-5,0,-5),ScaleType=1,Size=UDim2.new(1,10,1,10),SliceCenter=Rect.new(6,6,25,25),TileSize=UDim2.new(0,20,0,20),ImageTransparency=1,}},
-				{14,"Frame",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Name="ResizeControls",Parent={2},Position=UDim2.new(0,-5,0,-5),Size=UDim2.new(1,10,1,10),}},
-				{15,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.27450981736183,0.27450981736183,0.27450981736183),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="North",Parent={14},Position=UDim2.new(0,5,0,0),Size=UDim2.new(1,-10,0,5),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
-				{16,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.27450981736183,0.27450981736183,0.27450981736183),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="South",Parent={14},Position=UDim2.new(0,5,1,-5),Size=UDim2.new(1,-10,0,5),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
-				{17,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.27450981736183,0.27450981736183,0.27450981736183),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="NorthEast",Parent={14},Position=UDim2.new(1,-5,0,0),Size=UDim2.new(0,5,0,5),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
-				{18,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.27450981736183,0.27450981736183,0.27450981736183),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="East",Parent={14},Position=UDim2.new(1,-5,0,5),Size=UDim2.new(0,5,1,-10),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
-				{19,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.27450981736183,0.27450981736183,0.27450981736183),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="West",Parent={14},Position=UDim2.new(0,0,0,5),Size=UDim2.new(0,5,1,-10),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
-				{20,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.27450981736183,0.27450981736183,0.27450981736183),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="SouthEast",Parent={14},Position=UDim2.new(1,-5,1,-5),Size=UDim2.new(0,5,0,5),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
-				{21,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.27450981736183,0.27450981736183,0.27450981736183),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="NorthWest",Parent={14},Size=UDim2.new(0,5,0,5),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
-				{22,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.27450981736183,0.27450981736183,0.27450981736183),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="SouthWest",Parent={14},Position=UDim2.new(0,0,1,-5),Size=UDim2.new(0,5,0,5),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
+				{1,"ScreenGui",{Name="Window",ZIndexBehavior=Enum.ZIndexBehavior.Sibling,}},
+				{2,"Frame",{Active=true,BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Name="Main",Parent={1},Position=UDim2.new(0.4,0,0.4,0),Size=UDim2.new(0,320,0,320),}},
+				{100,"Frame",{BackgroundColor3=UI.Colors.Surface1,BorderSizePixel=0,ClipsDescendants=true,Name="Wrapper",Parent={2},Size=UDim2.new(1,0,1,0),ZIndex=2,}},
+				{9,"UICorner",{CornerRadius=UDim.new(0,12),Name="WrapperCorner",Parent={100},}},
+				{3,"Frame",{BackgroundColor3=UI.Colors.Surface1,BorderSizePixel=0,Name="Content",Parent={100},Position=UDim2.new(0,0,0,TOP_H),Size=UDim2.new(1,0,1,-TOP_H),ClipsDescendants=true,ZIndex=2,}},
+				{4,"Frame",{BackgroundColor3=UI.Colors.Divider,BackgroundTransparency=0.5,BorderSizePixel=0,Name="Line",Parent={3},Size=UDim2.new(1,0,0,1),ZIndex=10,}},
+				{5,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Surface2,BorderSizePixel=0,Name="TopBar",Parent={100},Size=UDim2.new(1,0,0,TOP_H),Text="",ZIndex=5,}},
+				{103,"Frame",{AnchorPoint=Vector2.new(0,0.5),BackgroundColor3=UI.Colors.Accent,BorderSizePixel=0,Name="AccentDot",Parent={5},Position=UDim2.new(0,12,0.5,0),Size=UDim2.new(0,7,0,7),ZIndex=6,}},
+				{104,"UICorner",{CornerRadius=UDim.new(1,0),Parent={103},}},
+				{6,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,FontFace=UI.F_EXTRA,Name="Title",Parent={5},Position=UDim2.new(0,26,0,0),Size=UDim2.new(1,-86,1,0),Text="Window",TextColor3=UI.Colors.Text,TextSize=13,TextTruncate=Enum.TextTruncate.AtEnd,TextXAlignment=0,ZIndex=6,}},
+				{7,"TextButton",{AutoButtonColor=false,AnchorPoint=Vector2.new(1,0.5),BackgroundColor3=UI.Colors.DangerSoft,BackgroundTransparency=1,BorderSizePixel=0,FontFace=UI.F_BOLD,Name="Close",Parent={5},Position=UDim2.new(1,-6,0.5,0),Size=UDim2.new(0,22,0,22),Text="",TextColor3=UI.Colors.Text,TextSize=13,ZIndex=6,}},
+				{8,"ImageLabel",{AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://5054663650",ImageColor3=UI.Colors.TextMuted,Parent={7},Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(0,10,0,10),ZIndex=7,}},
+				{101,"UICorner",{CornerRadius=UDim.new(0,6),Parent={7},}},
+				{10,"TextButton",{AutoButtonColor=false,AnchorPoint=Vector2.new(1,0.5),BackgroundColor3=UI.Colors.Surface3,BackgroundTransparency=1,BorderSizePixel=0,FontFace=UI.F_BOLD,Name="Minimize",Parent={5},Position=UDim2.new(1,-32,0.5,0),Size=UDim2.new(0,22,0,22),Text="",TextColor3=UI.Colors.Text,TextSize=13,ZIndex=6,}},
+				{11,"ImageLabel",{AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://5034768003",ImageColor3=UI.Colors.TextMuted,Parent={10},Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(0,11,0,11),ZIndex=7,}},
+				{12,"UICorner",{CornerRadius=UDim.new(0,6),Parent={10},}},
+				{13,"ImageLabel",{BackgroundTransparency=1,BorderSizePixel=0,Image="",Name="Outlines",Parent={2},Size=UDim2.new(1,0,1,0),ImageTransparency=1,Visible=false,ZIndex=1,}},
+				{14,"Frame",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Name="ResizeControls",Parent={2},Position=UDim2.new(0,-5,0,-5),Size=UDim2.new(1,10,1,10),ZIndex=35,}},
+				{15,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Accent,BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="North",Parent={14},Position=UDim2.new(0,8,0,0),Size=UDim2.new(1,-16,0,5),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
+				{16,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Accent,BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="South",Parent={14},Position=UDim2.new(0,8,1,-5),Size=UDim2.new(1,-16,0,5),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
+				{17,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Accent,BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="NorthEast",Parent={14},Position=UDim2.new(1,-8,0,0),Size=UDim2.new(0,8,0,8),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
+				{18,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Accent,BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="East",Parent={14},Position=UDim2.new(1,-5,0,8),Size=UDim2.new(0,5,1,-16),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
+				{19,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Accent,BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="West",Parent={14},Position=UDim2.new(0,0,0,8),Size=UDim2.new(0,5,1,-16),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
+				{20,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Accent,BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="SouthEast",Parent={14},Position=UDim2.new(1,-8,1,-8),Size=UDim2.new(0,8,0,8),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
+				{21,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Accent,BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="NorthWest",Parent={14},Size=UDim2.new(0,8,0,8),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
+				{22,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Accent,BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="SouthWest",Parent={14},Position=UDim2.new(0,0,1,-8),Size=UDim2.new(0,8,0,8),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
 			})
 
 			local guiMain = gui.Main
-			local guiTopBar = guiMain.Wrapper.TopBar
+			local guiWrapper = guiMain.Wrapper
+			local guiTopBar = guiWrapper.TopBar
 			local guiResizeControls = guiMain.ResizeControls
 
+			-- Subtle topbar tonal gradient + airtight 3px machined bezel on floating shell
+			local tbGrad = Instance.new("UIGradient")
+			tbGrad.Rotation = 90
+			tbGrad.Color = ColorSequence.new(UI.Colors.ShellTop, UI.Colors.Surface2)
+			tbGrad.Parent = guiTopBar
+
+			local bezelFrame, bezelStroke, bezelCorner = UI.AttachBezel(guiMain, 12, 3, 25)
+
 			self.GuiElems.Main = guiMain
-			self.GuiElems.Wrapper = guiMain.Wrapper
-			self.GuiElems.TopBar = guiMain.Wrapper.TopBar
-			self.GuiElems.Content = guiMain.Wrapper.Content
-			self.GuiElems.Line = guiMain.Wrapper.Content.Line
+			self.GuiElems.Wrapper = guiWrapper
+			self.GuiElems.WrapperCorner = guiWrapper.WrapperCorner
+			self.GuiElems.Bezel = bezelFrame
+			self.GuiElems.BezelStroke = bezelStroke
+			self.GuiElems.BezelCorner = bezelCorner
+			self.GuiElems.TopBar = guiTopBar
+			self.GuiElems.Content = guiWrapper.Content
+			self.GuiElems.Line = guiWrapper.Content.Line
 			self.GuiElems.Outlines = guiMain.Outlines
 			self.GuiElems.Title = guiTopBar.Title
 			self.GuiElems.Close = guiTopBar.Close
 			self.GuiElems.Minimize = guiTopBar.Minimize
 			self.GuiElems.ResizeControls = guiResizeControls
-			self.ContentPane = guiMain.Wrapper.Content
-			
-			-- dont mind this, im testing what if the frame background is blurry 
-			--blur.new(guiMain.Content, "Rectangle")
+			self.ContentPane = guiWrapper.Content
 
-			--blur.updateAll()
+			-- Subtle icon brighten on Close / Minimize hover
+			guiTopBar.Close.MouseEnter:Connect(function()
+				UI.Tween(guiTopBar.Close.ImageLabel, { ImageColor3 = UI.Colors.DangerHover }, UI.TI_FAST)
+			end)
+			guiTopBar.Close.MouseLeave:Connect(function()
+				UI.Tween(guiTopBar.Close.ImageLabel, { ImageColor3 = UI.Colors.TextMuted }, UI.TI_FAST)
+			end)
+			guiTopBar.Minimize.MouseEnter:Connect(function()
+				UI.Tween(guiTopBar.Minimize.ImageLabel, { ImageColor3 = UI.Colors.Text }, UI.TI_FAST)
+			end)
+			guiTopBar.Minimize.MouseLeave:Connect(function()
+				UI.Tween(guiTopBar.Minimize.ImageLabel, { ImageColor3 = UI.Colors.TextMuted }, UI.TI_FAST)
+			end)
 			
 			local ButtonDown = false
 			guiTopBar.MouseButton1Down:Connect(function() ButtonDown = true end)
@@ -6125,7 +6210,8 @@ local function main()
 
 			if Settings.Window.TitleOnMiddle then
 				self.GuiElems.Title.TextXAlignment = 2
-				self.GuiElems.Title.Size = UDim2.new(1,-20,0,20)
+				self.GuiElems.Title.Position = UDim2.new(0,30,0,0)
+				self.GuiElems.Title.Size = UDim2.new(1,-60,1,0)
 			end
 
 			self.GuiElems.Content.BackgroundTransparency = 0
@@ -6297,13 +6383,13 @@ local function main()
 				end
 				insertTween(leftSide.Frame,sideTweenInfo,{Position = leftPos})
 				insertTween(rightSide.Frame,sideTweenInfo,{Position = rightPos})
-				insertTween(sidesGui.LeftToggle,sideTweenInfo,{Position = UDim2.new(0,#leftSide.Windows == 0 and -16 or 0,0,-36)})
-				insertTween(sidesGui.RightToggle,sideTweenInfo,{Position = UDim2.new(1,#rightSide.Windows == 0 and 0 or -16,0,-36)})
+				insertTween(sidesGui.LeftToggle,sideTweenInfo,{Position = UDim2.new(0,#leftSide.Windows == 0 and -24 or 4,0,-40)})
+				insertTween(sidesGui.RightToggle,sideTweenInfo,{Position = UDim2.new(1,#rightSide.Windows == 0 and 4 or -24,0,-40)})
 			else
 				leftSide.Frame.Position = leftPos
 				rightSide.Frame.Position = rightPos
-				sidesGui.LeftToggle.Position = UDim2.new(0,#leftSide.Windows == 0 and -16 or 0,0,-36)
-				sidesGui.RightToggle.Position = UDim2.new(1,#rightSide.Windows == 0 and 0 or -16,0,-36)
+				sidesGui.LeftToggle.Position = UDim2.new(0,#leftSide.Windows == 0 and -24 or 4,0,-40)
+				sidesGui.RightToggle.Position = UDim2.new(1,#rightSide.Windows == 0 and 4 or -24,0,-40)
 			end
 		end
 
@@ -6541,13 +6627,13 @@ local function main()
 			if mode == 1 or mode == 2 then
 				self:StopTweens()
 				if mode == 1 then
-					self.GuiElems.Main:TweenSize(UDim2.new(0,self.SizeX,0,newVal and 20 or self.SizeY),Enum.EasingDirection.Out,Enum.EasingStyle.Quart,0.25,true)
+					self.GuiElems.Main:TweenSize(UDim2.new(0,self.SizeX,0,newVal and TOP_H or self.SizeY),Enum.EasingDirection.Out,Enum.EasingStyle.Quint,0.22,true)
 				else
 					local maxY = sidesGui.AbsoluteSize.Y
-					local newPos = UDim2.new(0,self.PosX,0,newVal and math.min(maxY-20,self.PosY + self.SizeY - 20) or math.max(0,self.PosY - self.SizeY + 20))
+					local newPos = UDim2.new(0,self.PosX,0,newVal and math.min(maxY-TOP_H,self.PosY + self.SizeY - TOP_H) or math.max(0,self.PosY - self.SizeY + TOP_H))
 
-					self.GuiElems.Main:TweenPosition(newPos,Enum.EasingDirection.Out,Enum.EasingStyle.Quart,0.25,true)
-					self.GuiElems.Main:TweenSize(UDim2.new(0,self.SizeX,0,newVal and 20 or self.SizeY),Enum.EasingDirection.Out,Enum.EasingStyle.Quart,0.25,true)
+					self.GuiElems.Main:TweenPosition(newPos,Enum.EasingDirection.Out,Enum.EasingStyle.Quint,0.22,true)
+					self.GuiElems.Main:TweenSize(UDim2.new(0,self.SizeX,0,newVal and TOP_H or self.SizeY),Enum.EasingDirection.Out,Enum.EasingStyle.Quint,0.22,true)
 				end
 				self.GuiElems.Minimize.ImageLabel.Image = newVal and "rbxassetid://5060023708" or "rbxassetid://5034768003"
 			end
@@ -6587,7 +6673,13 @@ local function main()
 			self.Aligned = val
 			self:SetResizableInternal(not val)
 			self.GuiElems.Main.Active = not val
-			self.GuiElems.Main.Outlines.Visible = not val
+			self.GuiElems.Outlines.Visible = false
+			if self.GuiElems.Bezel then
+				self.GuiElems.Bezel.Visible = not val
+			end
+			if self.GuiElems.WrapperCorner then
+				self.GuiElems.WrapperCorner.CornerRadius = UDim.new(0, val and 0 or 12)
+			end
 			if not val then
 				for i,v in pairs(leftSide.Windows) do if v == self then table.remove(leftSide.Windows,i) break end end
 				for i,v in pairs(rightSide.Windows) do if v == self then table.remove(rightSide.Windows,i) break end end
@@ -6658,21 +6750,20 @@ local function main()
 
 			if not self.Aligned then
 				self:StopTweens()
-				local ti = TweenInfo.new(0.2,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
+				local ti = UI.TI_MED
 
 				local closeTime = tick()
 				self.LastClose = closeTime
 
-				self:DoTween(self.GuiElems.Main,ti,{Size = UDim2.new(0,self.SizeX,0,20)})
+				self:DoTween(self.GuiElems.Main,ti,{Size = UDim2.new(0,self.SizeX,0,TOP_H)})
 				self:DoTween(self.GuiElems.Title,ti,{TextTransparency = 1})
 				self:DoTween(self.GuiElems.Minimize.ImageLabel,ti,{ImageTransparency = 1})
 				self:DoTween(self.GuiElems.Close.ImageLabel,ti,{ImageTransparency = 1})
-				Lib.FastWait(0.2)
-				if closeTime ~= self.LastClose then return end
-
 				self:DoTween(self.GuiElems.TopBar,ti,{BackgroundTransparency = 1})
-				self:DoTween(self.GuiElems.Outlines,ti,{ImageTransparency = 1})
-				Lib.FastWait(0.2)
+				if self.GuiElems.BezelStroke then
+					self:DoTween(self.GuiElems.BezelStroke,ti,{Transparency = 1})
+				end
+				Lib.FastWait(0.18)
 				if closeTime ~= self.LastClose then return end
 			end
 
@@ -6697,26 +6788,24 @@ local function main()
 
 			if not self.Aligned then
 				self:StopTweens()
-				local ti = TweenInfo.new(0.2,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
+				local ti = UI.TI_MED
 
 				local closeTime = tick()
 				self.LastClose = closeTime
 
-				self:DoTween(self.GuiElems.Main,ti,{Size = UDim2.new(0,self.SizeX,0,20)})
+				self:DoTween(self.GuiElems.Main,ti,{Size = UDim2.new(0,self.SizeX,0,TOP_H)})
 				self:DoTween(self.GuiElems.Title,ti,{TextTransparency = 1})
 				self:DoTween(self.GuiElems.Minimize.ImageLabel,ti,{ImageTransparency = 1})
 				self:DoTween(self.GuiElems.Close.ImageLabel,ti,{ImageTransparency = 1})
-				Lib.FastWait(0.2)
-				if closeTime ~= self.LastClose then return end
-
 				self:DoTween(self.GuiElems.TopBar,ti,{BackgroundTransparency = 1})
-				self:DoTween(self.GuiElems.Outlines,ti,{ImageTransparency = 1})
-				Lib.FastWait(0.2)
+				if self.GuiElems.BezelStroke then
+					self:DoTween(self.GuiElems.BezelStroke,ti,{Transparency = 1})
+				end
+				Lib.FastWait(0.18)
 				if closeTime ~= self.LastClose then return end
 			end
 
 			self.Aligned = false
-			--self.Gui.Parent = nil
 			updateWindows(true)
 			self.Gui:Destroy()
 		end
@@ -6739,7 +6828,7 @@ local function main()
 			local posX,posY = self.PosX,self.PosY
 			local maxX,maxY = sidesGui.AbsoluteSize.X,sidesGui.AbsoluteSize.Y
 			posX = math.min(posX,maxX-self.SizeX)
-			posY = math.min(posY,maxY-20)
+			posY = math.min(posY,maxY-TOP_H)
 			self.GuiElems.Main.Position = UDim2.new(0,posX,0,posY)
 		end
 
@@ -6788,10 +6877,15 @@ local function main()
 			window.GuiElems.Minimize.ImageLabel.ImageTransparency = 0
 			window.GuiElems.Close.ImageLabel.ImageTransparency = 0
 			window.GuiElems.TopBar.BackgroundTransparency = 0
-			window.GuiElems.Outlines.ImageTransparency = 0
+			window.GuiElems.Outlines.Visible = false
+			if window.GuiElems.Bezel then
+				window.GuiElems.Bezel.Visible = not align
+				if window.GuiElems.BezelStroke then
+					window.GuiElems.BezelStroke.Transparency = 0.16
+				end
+			end
 			window.GuiElems.Minimize.ImageLabel.Image = "rbxassetid://5034768003"
 			window.GuiElems.Main.Active = true
-			window.GuiElems.Main.Outlines.Visible = true
 			window:SetMinimized(false,3)
 			window:SetResizableInternal(true)
 			window.MinimizeAnim.Enable()
@@ -6806,13 +6900,14 @@ local function main()
 				else
 					if table.find(visibleWindows,window) then return end
 
-					-- TODO: make better
-					window.GuiElems.Main.Size = UDim2.new(0,window.SizeX,0,20)
-					local ti = TweenInfo.new(0.28,Enum.EasingStyle.Quart,Enum.EasingDirection.Out)
-					window:StopTweens()
-					window:DoTween(window.GuiElems.Main,ti,{Size = UDim2.new(0,window.SizeX,0,window.SizeY)})
-
+					if window.GuiElems.WrapperCorner then
+						window.GuiElems.WrapperCorner.CornerRadius = UDim.new(0, 12)
+					end
 					window.SizeY = size or window.SizeY
+					window.GuiElems.Main.Size = UDim2.new(0,window.SizeX,0,TOP_H)
+					window:StopTweens()
+					window:DoTween(window.GuiElems.Main,UI.TI_SMOOTH,{Size = UDim2.new(0,window.SizeX,0,window.SizeY)})
+
 					table.insert(visibleWindows,1,window)
 					updateWindows()
 				end
@@ -6853,12 +6948,14 @@ local function main()
 			sideDisplayOrder = Main.DisplayOrders.SideWindow
 
 			sidesGui = Instance.new("ScreenGui")
+			sidesGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 			local leftFrame = create({
-				{1,"Frame",{Active=true,Name="LeftSide",BackgroundColor3=Color3.fromRGB(22,22,28),BackgroundTransparency=1,BorderSizePixel=0,}},
-				{2,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.fromRGB(52,52,62),BorderSizePixel=0,Font=3,Name="Resizer",Parent={1},Size=UDim2.new(0,5,1,0),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,BackgroundTransparency=1,}},
-				{3,"Frame",{BackgroundColor3=Color3.fromRGB(38,38,46),BorderSizePixel=0,Name="Line",Parent={2},Position=UDim2.new(0,0,0,0),Size=UDim2.new(0,1,1,0),BackgroundTransparency=1,}},
-				{4,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.fromRGB(52,52,62),BorderSizePixel=0,Font=3,Name="WindowResizer",Parent={1},Position=UDim2.new(1,-300,0,0),Size=UDim2.new(1,0,0,4),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,BackgroundTransparency=0,}},
-				{5,"Frame",{BackgroundColor3=Color3.fromRGB(38,38,46),BorderSizePixel=0,Name="Line",Parent={4},Size=UDim2.new(1,0,0,1),BackgroundTransparency=0,}},
+				{1,"Frame",{Active=true,Name="LeftSide",BackgroundColor3=UI.Colors.Surface0,BackgroundTransparency=1,BorderSizePixel=0,}},
+				{2,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Surface0,BorderSizePixel=0,Font=3,Name="Resizer",Parent={1},Size=UDim2.new(0,5,1,0),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,BackgroundTransparency=0.85,}},
+				{3,"Frame",{BackgroundColor3=UI.Colors.BezelMid,BorderSizePixel=0,Name="Line",Parent={2},Position=UDim2.new(0,0,0,0),Size=UDim2.new(0,2,1,0),BackgroundTransparency=0.25,}},
+				{4,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Surface0,BorderSizePixel=0,Font=3,Name="WindowResizer",Parent={1},Position=UDim2.new(1,-300,0,0),Size=UDim2.new(1,0,0,4),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,BackgroundTransparency=0,}},
+				{5,"Frame",{AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=UI.Colors.BezelMid,BorderSizePixel=0,Name="Line",Parent={4},Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(0,36,0,2),BackgroundTransparency=0.25,}},
+				{6,"UICorner",{CornerRadius=UDim.new(1,0),Parent={5},}},
 			})
 			leftSide.Frame = leftFrame
 			leftFrame.Position = UDim2.new(0,-leftSide.Width-10,0,0)
@@ -6867,11 +6964,12 @@ local function main()
 			leftFrame.Parent = sidesGui
 
 			local rightFrame = create({
-				{1,"Frame",{Active=true,Name="RightSide",BackgroundColor3=Color3.fromRGB(22,22,28),BackgroundTransparency=1,BorderSizePixel=0,}},
-				{2,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.fromRGB(52,52,62),BorderSizePixel=0,Font=3,Name="Resizer",Parent={1},Size=UDim2.new(0,5,1,0),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,BackgroundTransparency=1,}},
-				{3,"Frame",{BackgroundColor3=Color3.fromRGB(38,38,46),BorderSizePixel=0,Name="Line",Parent={2},Position=UDim2.new(0,4,0,0),Size=UDim2.new(0,1,1,0),BackgroundTransparency=1,}},
-				{4,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.fromRGB(52,52,62),BorderSizePixel=0,Font=3,Name="WindowResizer",Parent={1},Position=UDim2.new(1,-300,0,0),Size=UDim2.new(1,0,0,4),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,BackgroundTransparency=0,}},
-				{5,"Frame",{BackgroundColor3=Color3.fromRGB(38,38,46),BorderSizePixel=0,Name="Line",Parent={4},Size=UDim2.new(1,0,0,1),BackgroundTransparency=0,}},
+				{1,"Frame",{Active=true,Name="RightSide",BackgroundColor3=UI.Colors.Surface0,BackgroundTransparency=1,BorderSizePixel=0,}},
+				{2,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Surface0,BorderSizePixel=0,Font=3,Name="Resizer",Parent={1},Size=UDim2.new(0,5,1,0),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,BackgroundTransparency=0.85,}},
+				{3,"Frame",{BackgroundColor3=UI.Colors.BezelMid,BorderSizePixel=0,Name="Line",Parent={2},Position=UDim2.new(0,3,0,0),Size=UDim2.new(0,2,1,0),BackgroundTransparency=0.25,}},
+				{4,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Surface0,BorderSizePixel=0,Font=3,Name="WindowResizer",Parent={1},Position=UDim2.new(1,-300,0,0),Size=UDim2.new(1,0,0,4),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,BackgroundTransparency=0,}},
+				{5,"Frame",{AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=UI.Colors.BezelMid,BorderSizePixel=0,Name="Line",Parent={4},Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(0,36,0,2),BackgroundTransparency=0.25,}},
+				{6,"UICorner",{CornerRadius=UDim.new(1,0),Parent={5},}},
 			})
 			rightSide.Frame = rightFrame
 			rightFrame.Position = UDim2.new(1,10,0,0)
@@ -6879,30 +6977,29 @@ local function main()
 			rightFrame.WindowResizer.Parent = nil
 			rightFrame.Parent = sidesGui
 
-			-- transparency override intentionally disabled; side panels stay opaque
-
 			sideResizerHook(leftFrame.Resizer,"H",leftSide)
 			sideResizerHook(rightFrame.Resizer,"H",rightSide)
 
 			alignIndicator = Instance.new("ScreenGui")
 			alignIndicator.DisplayOrder = Main.DisplayOrders.Core
 			local indicator = Instance.new("Frame",alignIndicator)
-			indicator.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+			indicator.BackgroundColor3 = UI.Colors.Accent
 			indicator.BorderSizePixel = 0
-			indicator.BackgroundTransparency = 0.8
+			indicator.BackgroundTransparency = 0.72
 			indicator.Name = "Indicator"
 			local corner = Instance.new("UICorner",indicator)
-			corner.CornerRadius = UDim.new(0,10)
+			corner.CornerRadius = UDim.new(0,12)
 
 			local leftToggle = create({
-				{1,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.fromRGB(30,30,36),BorderColor3=Color3.fromRGB(20,20,26),BorderMode=2,Font=Enum.Font.GothamBold,Name="LeftToggle",Position=UDim2.new(0,0,0,-36),Size=UDim2.new(0,16,0,36),Text="<",TextColor3=Color3.fromRGB(236,236,240),TextSize=13,}},
-				{2,"UICorner",{CornerRadius=UDim.new(0,6),Parent={1},}},
+				{1,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Surface2,BorderSizePixel=0,FontFace=UI.F_EXTRA,Name="LeftToggle",Position=UDim2.new(0,4,0,-40),Size=UDim2.new(0,22,0,34),Text="<",TextColor3=UI.Colors.Text,TextSize=13,}},
+				{2,"UICorner",{CornerRadius=UDim.new(0,8),Parent={1},}},
 			})
+			UI.CushionStroke(leftToggle, UI.Colors.BezelTop, 0.45, 2)
 			local rightToggle = leftToggle:Clone()
 			rightToggle.Name = "RightToggle"
-			rightToggle.Position = UDim2.new(1,-16,0,-36)
-			Lib.ButtonAnim(leftToggle,{Mode = 2,PressColor = Color3.fromRGB(42,42,52)})
-			Lib.ButtonAnim(rightToggle,{Mode = 2,PressColor = Color3.fromRGB(42,42,52)})
+			rightToggle.Position = UDim2.new(1,-26,0,-40)
+			UI.BindSurface(leftToggle, UI.Colors.Surface2, UI.Colors.SurfaceHover, UI.Colors.SurfacePress)
+			UI.BindSurface(rightToggle, UI.Colors.Surface2, UI.Colors.SurfaceHover, UI.Colors.SurfacePress)
 
 			leftToggle.MouseButton1Click:Connect(function()
 				static.ToggleSide("left")
@@ -6969,27 +7066,30 @@ local function main()
 
 		local function createGui(self)
 			local contextGui = create({
-				{1,"ScreenGui",{DisplayOrder=1000000,Name="Context",ZIndexBehavior=1,}},
-				{2,"Frame",{Active=true,BackgroundColor3=Color3.new(0.14117647707462,0.14117647707462,0.14117647707462),BorderColor3=Color3.new(0.14117647707462,0.14117647707462,0.14117647707462),Name="Main",Parent={1},Position=UDim2.new(0.5,-100,0.5,-150),Size=UDim2.new(0,200,0,100),}},
-				{3,"UICorner",{CornerRadius=UDim.new(0,4),Parent={2},}},
-				{4,"Frame",{BackgroundColor3=Color3.new(0.17647059261799,0.17647059261799,0.17647059261799),Name="Container",Parent={2},Position=UDim2.new(0,1,0,1),Size=UDim2.new(1,-2,1,-2),}},
-				{5,"UICorner",{CornerRadius=UDim.new(0,4),Parent={4},}},
-				{6,"ScrollingFrame",{Active=true,BackgroundColor3=Color3.new(0.20392157137394,0.20392157137394,0.20392157137394),BackgroundTransparency=1,BorderSizePixel=0,CanvasSize=UDim2.new(0,0,0,0),Name="List",Parent={4},Position=UDim2.new(0,2,0,2),ScrollBarImageColor3=Color3.new(0,0,0),ScrollBarThickness=4,Size=UDim2.new(1,-4,1,-4),VerticalScrollBarInset=1,}},
-				{7,"UIListLayout",{Parent={6},SortOrder=2,}},
-				{8,"Frame",{BackgroundColor3=Color3.new(0.20392157137394,0.20392157137394,0.20392157137394),BorderSizePixel=0,Name="SearchFrame",Parent={4},Size=UDim2.new(1,0,0,24),Visible=false,}},
-				{9,"Frame",{BackgroundColor3=Color3.new(0.14901961386204,0.14901961386204,0.14901961386204),BorderColor3=Color3.new(0.1176470592618,0.1176470592618,0.1176470592618),BorderSizePixel=0,Name="SearchContainer",Parent={8},Position=UDim2.new(0,3,0,3),Size=UDim2.new(1,-6,0,18),}},
-				{10,"TextBox",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=3,Name="SearchBox",Parent={9},PlaceholderColor3=Color3.new(0.39215689897537,0.39215689897537,0.39215689897537),PlaceholderText="Search",Position=UDim2.new(0,4,0,0),Size=UDim2.new(1,-8,0,18),Text="",TextColor3=Color3.new(1,1,1),TextSize=14,TextXAlignment=0,}},
-				{11,"UICorner",{CornerRadius=UDim.new(0,2),Parent={9},}},
-				{12,"Frame",{BackgroundColor3=Color3.new(0.14117647707462,0.14117647707462,0.14117647707462),BorderSizePixel=0,Name="Line",Parent={8},Position=UDim2.new(0,0,1,0),Size=UDim2.new(1,0,0,1),}},
-				{13,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.20392157137394,0.20392157137394,0.20392157137394),BackgroundTransparency=1,BorderColor3=Color3.new(0.33725491166115,0.49019610881805,0.73725491762161),BorderSizePixel=0,Font=3,Name="Entry",Parent={1},Size=UDim2.new(1,0,0,22),Text="",TextSize=14,Visible=false,}},
-				{14,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="EntryName",Parent={13},Position=UDim2.new(0,24,0,0),Size=UDim2.new(1,-24,1,0),Text="Duplicate",TextColor3=Color3.new(0.86274516582489,0.86274516582489,0.86274516582489),TextSize=14,TextXAlignment=0,}},
-				{15,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=3,Name="Shortcut",Parent={13},Position=UDim2.new(0,24,0,0),Size=UDim2.new(1,-30,1,0),Text="Ctrl+D",TextColor3=Color3.new(0.86274516582489,0.86274516582489,0.86274516582489),TextSize=14,TextXAlignment=1,}},
-				{16,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,ImageRectOffset=Vector2.new(304,0),ImageRectSize=Vector2.new(16,16),Name="Icon",Parent={13},Position=UDim2.new(0,2,0,3),ScaleType=4,Size=UDim2.new(0,16,0,16),}},
-				{17,"UICorner",{CornerRadius=UDim.new(0,4),Parent={13},}},
-				{18,"Frame",{BackgroundColor3=Color3.new(0.21568629145622,0.21568629145622,0.21568629145622),BackgroundTransparency=1,BorderSizePixel=0,Name="Divider",Parent={1},Position=UDim2.new(0,0,0,20),Size=UDim2.new(1,0,0,7),Visible=false,}},
-				{19,"Frame",{BackgroundColor3=Color3.new(0.20392157137394,0.20392157137394,0.20392157137394),BorderSizePixel=0,Name="Line",Parent={18},Position=UDim2.new(0,0,0.5,0),Size=UDim2.new(1,0,0,1),}},
-				{20,"TextLabel",{AnchorPoint=Vector2.new(0,0.5),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="DividerName",Parent={18},Position=UDim2.new(0,2,0.5,0),Size=UDim2.new(1,-4,1,0),Text="Objects",TextColor3=Color3.new(1,1,1),TextSize=14,TextTransparency=0.60000002384186,TextXAlignment=0,Visible=false,}}
+				{1,"ScreenGui",{DisplayOrder=1000000,Name="Context",ZIndexBehavior=Enum.ZIndexBehavior.Sibling,}},
+				{2,"Frame",{Active=true,BackgroundColor3=UI.Colors.Surface2,BorderSizePixel=0,Name="Main",Parent={1},Position=UDim2.new(0.5,-105,0.5,-150),Size=UDim2.new(0,210,0,100),ZIndex=2,}},
+				{3,"UICorner",{CornerRadius=UDim.new(0,10),Parent={2},}},
+				{4,"Frame",{BackgroundColor3=UI.Colors.Surface2,BackgroundTransparency=1,BorderSizePixel=0,ClipsDescendants=true,Name="Container",Parent={2},Position=UDim2.new(0,0,0,0),Size=UDim2.new(1,0,1,0),ZIndex=3,}},
+				{5,"UICorner",{CornerRadius=UDim.new(0,10),Parent={4},}},
+				{6,"ScrollingFrame",{Active=true,BackgroundTransparency=1,BorderSizePixel=0,CanvasSize=UDim2.new(0,0,0,0),Name="List",Parent={4},Position=UDim2.new(0,4,0,4),ScrollBarImageColor3=UI.Colors.SurfaceHover,ScrollBarThickness=4,Size=UDim2.new(1,-8,1,-8),VerticalScrollBarInset=1,ZIndex=4,}},
+				{7,"UIListLayout",{Padding=UDim.new(0,2),Parent={6},SortOrder=2,}},
+				{8,"Frame",{BackgroundTransparency=1,BorderSizePixel=0,Name="SearchFrame",Parent={4},Size=UDim2.new(1,0,0,34),Visible=false,ZIndex=5,}},
+				{9,"Frame",{BackgroundColor3=UI.Colors.Surface0,BorderSizePixel=0,Name="SearchContainer",Parent={8},Position=UDim2.new(0,6,0,5),Size=UDim2.new(1,-12,0,24),ZIndex=6,}},
+				{10,"TextBox",{BackgroundTransparency=1,FontFace=UI.F_MED,Name="SearchBox",Parent={9},PlaceholderColor3=UI.Colors.TextDim,PlaceholderText="Search...",Position=UDim2.new(0,8,0,0),Size=UDim2.new(1,-16,1,0),Text="",TextColor3=UI.Colors.Text,TextSize=12,TextXAlignment=0,ZIndex=7,}},
+				{11,"UICorner",{CornerRadius=UDim.new(0,7),Parent={9},}},
+				{12,"Frame",{BackgroundColor3=UI.Colors.Divider,BackgroundTransparency=0.5,BorderSizePixel=0,Name="Line",Parent={8},Position=UDim2.new(0,6,1,-1),Size=UDim2.new(1,-12,0,1),ZIndex=6,}},
+				{13,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.AccentSoft,BackgroundTransparency=1,BorderSizePixel=0,FontFace=UI.F_SEMI,Name="Entry",Parent={1},Size=UDim2.new(1,0,0,26),Text="",TextSize=13,Visible=false,ZIndex=5,}},
+				{14,"TextLabel",{BackgroundTransparency=1,BorderSizePixel=0,FontFace=UI.F_SEMI,Name="EntryName",Parent={13},Position=UDim2.new(0,28,0,0),Size=UDim2.new(1,-34,1,0),Text="Duplicate",TextColor3=UI.Colors.Text,TextSize=12,TextTruncate=Enum.TextTruncate.AtEnd,TextXAlignment=0,ZIndex=6,}},
+				{15,"TextLabel",{BackgroundTransparency=1,FontFace=UI.M_MED,Name="Shortcut",Parent={13},Position=UDim2.new(0,28,0,0),Size=UDim2.new(1,-36,1,0),Text="Ctrl+D",TextColor3=UI.Colors.TextDim,TextSize=11,TextXAlignment=1,ZIndex=6,}},
+				{16,"ImageLabel",{AnchorPoint=Vector2.new(0,0.5),BackgroundTransparency=1,ImageRectOffset=Vector2.new(304,0),ImageRectSize=Vector2.new(16,16),Name="Icon",Parent={13},Position=UDim2.new(0,6,0.5,0),ScaleType=4,Size=UDim2.new(0,16,0,16),ZIndex=6,}},
+				{17,"UICorner",{CornerRadius=UDim.new(0,6),Parent={13},}},
+				{18,"Frame",{BackgroundTransparency=1,BorderSizePixel=0,Name="Divider",Parent={1},Position=UDim2.new(0,0,0,20),Size=UDim2.new(1,0,0,9),Visible=false,ZIndex=5,}},
+				{19,"Frame",{BackgroundColor3=UI.Colors.Divider,BackgroundTransparency=0.5,BorderSizePixel=0,Name="Line",Parent={18},Position=UDim2.new(0,6,0.5,0),Size=UDim2.new(1,-12,0,1),ZIndex=6,}},
+				{20,"TextLabel",{AnchorPoint=Vector2.new(0,0.5),BackgroundTransparency=1,BorderSizePixel=0,FontFace=UI.F_BOLD,Name="DividerName",Parent={18},Position=UDim2.new(0,6,0.5,0),Size=UDim2.new(1,-12,1,0),Text="Objects",TextColor3=UI.Colors.TextDim,TextSize=11,TextXAlignment=0,Visible=false,ZIndex=6,}}
 			})
+
+			UI.AttachBezel(contextGui.Main, 10, 2.5, 25)
+			UI.BindFocusWell(contextGui.Main.Container.SearchFrame.SearchContainer, contextGui.Main.Container.SearchFrame.SearchContainer.SearchBox)
 
 			self.GuiElems.Main = contextGui.Main
 			self.GuiElems.List = contextGui.Main.Container.List
@@ -7149,8 +7249,8 @@ local function main()
 					end
 
 					if self.Iconless then
-						newEntry.EntryName.Position = UDim2.new(0,2,0,0)
-						newEntry.EntryName.Size = UDim2.new(1,-4,0,20)
+						newEntry.EntryName.Position = UDim2.new(0,8,0,0)
+						newEntry.EntryName.Size = UDim2.new(1,-16,1,0)
 						newEntry.Icon.Visible = false
 					else			
 						local iconIndex
@@ -7194,13 +7294,13 @@ local function main()
 
 					newEntry.InputBegan:Connect(function(input)
 						if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-							newEntry.BackgroundTransparency = 0
+							UI.Tween(newEntry, { BackgroundTransparency = 0 }, UI.TI_FAST)
 						end
 					end)
 
 					newEntry.InputEnded:Connect(function(input)
 						if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-							newEntry.BackgroundTransparency = 1
+							UI.Tween(newEntry, { BackgroundTransparency = 1 }, UI.TI_FAST)
 						end
 					end)
 
@@ -7215,8 +7315,8 @@ local function main()
 		funcs.Show = function(self,x,y)
 			local elems = self.GuiElems
 			elems.SearchFrame.Visible = self.SearchEnabled
-			elems.List.Position = UDim2.new(0,2,0,2 + (self.SearchEnabled and 24 or 0))
-			elems.List.Size = UDim2.new(1,-4,1,-4 - (self.SearchEnabled and 24 or 0))
+			elems.List.Position = UDim2.new(0,4,0,4 + (self.SearchEnabled and 34 or 0))
+			elems.List.Size = UDim2.new(1,-8,1,-8 - (self.SearchEnabled and 34 or 0))
 			if self.SearchEnabled and self.ClearSearchOnShow then elems.SearchBar.Text = "" end
 			self.GuiElems.List.CanvasPosition = Vector2.new(0,0)
 
@@ -7239,9 +7339,10 @@ local function main()
 			Lib.ShowGui(self.Gui)
 
 			-- Size adjustment
-			local toSize = elems.List.UIListLayout.AbsoluteContentSize.Y + 6 -- Padding
+			local extraSearch = self.SearchEnabled and 34 or 0
+			local toSize = elems.List.UIListLayout.AbsoluteContentSize.Y + 10 + extraSearch
 			if self.MaxHeight and toSize > self.MaxHeight then
-				elems.List.CanvasSize = UDim2.new(0,0,0,toSize-6)
+				elems.List.CanvasSize = UDim2.new(0,0,0,elems.List.UIListLayout.AbsoluteContentSize.Y + 4)
 				toSize = self.MaxHeight
 			else
 				elems.List.CanvasSize = UDim2.new(0,0,0,0)
@@ -7288,13 +7389,13 @@ local function main()
 
 		funcs.ApplyTheme = function(self,data)
 			local theme = self.Theme
-			theme.ContentColor = data.ContentColor or Settings.Theme.Menu
-			theme.OutlineColor = data.OutlineColor or Settings.Theme.Menu
-			theme.DividerColor = data.DividerColor or Settings.Theme.Outline2
-			theme.TextColor = data.TextColor or Settings.Theme.Text
-			theme.HighlightColor = data.HighlightColor or Settings.Theme.Main1
+			theme.ContentColor = data.ContentColor or UI.Colors.Surface2
+			theme.OutlineColor = data.OutlineColor or UI.Colors.Surface2
+			theme.DividerColor = data.DividerColor or UI.Colors.Divider
+			theme.TextColor = data.TextColor or UI.Colors.Text
+			theme.HighlightColor = data.HighlightColor or UI.Colors.AccentSoft
 
-			self.GuiElems.Main.BackgroundColor3 = theme.OutlineColor
+			self.GuiElems.Main.BackgroundColor3 = theme.ContentColor
 			self.GuiElems.Main.Container.BackgroundColor3 = theme.ContentColor
 		end
 
@@ -7653,7 +7754,7 @@ local function main()
 
 		local function makeFrame(obj)
 			local frame = create({
-				{1,"Frame",{BackgroundColor3=Color3.new(0.15686275064945,0.15686275064945,0.15686275064945),BorderSizePixel = 0,Position=UDim2.new(0.5,-300,0.5,-200),Size=UDim2.new(0,600,0,400),}},
+				{1,"Frame",{BackgroundColor3=UI.Colors.Surface0,BorderSizePixel=0,Position=UDim2.new(0.5,-300,0.5,-200),Size=UDim2.new(0,600,0,400),}},
 			})
 
 			-- transparency override intentionally disabled; frame stays opaque
@@ -7696,7 +7797,7 @@ local function main()
 			elems.LineNumbersLabel = lineNumbersLabel
 			elems.Cursor = cursor
 			elems.EditBox = editBox
-			elems.ScrollCorner = create({{1,"Frame",{BackgroundColor3=Color3.new(0.15686275064945,0.15686275064945,0.15686275064945),BorderSizePixel=0,Name="ScrollCorner",Position=UDim2.new(1,-16,1,-16),Size=UDim2.new(0,16,0,16),Visible=false,}}})
+			elems.ScrollCorner = create({{1,"Frame",{BackgroundColor3=UI.Colors.Surface0,BorderSizePixel=0,Name="ScrollCorner",Position=UDim2.new(1,-10,1,-10),Size=UDim2.new(0,10,0,10),Visible=false,}}})
 
 			elems.ScrollCorner.Parent = frame
 			linesFrame.InputBegan:Connect(function(input)
@@ -8510,7 +8611,7 @@ local function main()
 			scrollH.Gui.Visible = totalWidth > hSize
 
 			local oldOffsets = self.FrameOffsets
-			self.FrameOffsets = Vector2.new(scrollV.Gui.Visible and -16 or 0, scrollH.Gui.Visible and -16 or 0)
+			self.FrameOffsets = Vector2.new(scrollV.Gui.Visible and -10 or 0, scrollH.Gui.Visible and -10 or 0)
 			if oldOffsets ~= self.FrameOffsets then
 				self:UpdateView()
 			else
@@ -8518,12 +8619,12 @@ local function main()
 				scrollH:ScrollTo(self.ViewX,true)
 
 				if scrollV.Gui.Visible and scrollH.Gui.Visible then
-					scrollV.Gui.Size = UDim2.new(0,16,1,-16)
-					scrollH.Gui.Size = UDim2.new(1,-16,0,16)
+					scrollV.Gui.Size = UDim2.new(0,10,1,-10)
+					scrollH.Gui.Size = UDim2.new(1,-10,0,10)
 					self.GuiElems.ScrollCorner.Visible = true
 				else
-					scrollV.Gui.Size = UDim2.new(0,16,1,0)
-					scrollH.Gui.Size = UDim2.new(1,0,0,16)
+					scrollV.Gui.Size = UDim2.new(0,10,1,0)
+					scrollH.Gui.Size = UDim2.new(1,0,0,10)
 					self.GuiElems.ScrollCorner.Visible = false
 				end
 
@@ -8611,7 +8712,7 @@ local function main()
 
 			local scrollV = Lib.ScrollBar.new()
 			local scrollH = Lib.ScrollBar.new(true)
-			scrollH.Gui.Position = UDim2.new(0,0,1,-16)
+			scrollH.Gui.Position = UDim2.new(0,0,1,-10)
 			local obj = setmetatable({
 				FontSize = 16,
 				ViewX = 0,
@@ -8670,248 +8771,104 @@ local function main()
 
 	Lib.Checkbox = (function()
 		local funcs = {}
-		local c3 = Color3.fromRGB
-		local v2 = Vector2.new
-		local ud2s = UDim2.fromScale
-		local ud2o = UDim2.fromOffset
-		local ud = UDim.new
-		local max = math.max
-		local new = Instance.new
-		local TweenSize = new("Frame").TweenSize
-		local ti = TweenInfo.new
-		local delay = delay
 
-		local function ripple(object, color)
-			local circle = new('Frame')
-			circle.BackgroundColor3 = color
-			circle.BackgroundTransparency = 0.75
-			circle.BorderSizePixel = 0
-			circle.AnchorPoint = v2(0.5, 0.5)
-			circle.Size = ud2o()
-			circle.Position = ud2s(0.5, 0.5)
-			circle.Parent = object
-			local rounding = new('UICorner')
-			rounding.CornerRadius = ud(1)
-			rounding.Parent = circle
-
-			local abssz = object.AbsoluteSize
-			local size = max(abssz.X, abssz.Y) * 5/3
-
-			TweenSize(circle, ud2o(size, size), "Out", "Quart", 0.4)
-			service.TweenService:Create(circle, ti(0.4, Enum.EasingStyle.Quart, Enum.EasingDirection.In), {BackgroundTransparency = 1}):Play()
-
-			service.Debris:AddItem(circle, 0.4)
-		end
-
-		local function initGui(self,frame)
+		local function initGui(self, frame)
 			local checkbox = frame or create({
-				{1,"ImageButton",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Name="Checkbox",Position=UDim2.new(0,3,0,3),Size=UDim2.new(0,16,0,16),}},
-				{2,"Frame",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Name="ripples",Parent={1},Size=UDim2.new(1,0,1,0),}},
-				{3,"Frame",{BackgroundColor3=Color3.fromRGB(46,46,58),BorderSizePixel=0,Name="outline",Parent={1},Size=UDim2.new(0,16,0,16),}},
-				{4,"Frame",{BackgroundColor3=Color3.fromRGB(24,24,30),BorderSizePixel=0,Name="filler",Parent={3},Position=UDim2.new(0,1,0,1),Size=UDim2.new(0,14,0,14),}},
-				{5,"Frame",{BackgroundColor3=Color3.new(0.90196084976196,0.90196084976196,0.90196084976196),BorderSizePixel=0,Name="top",Parent={4},Size=UDim2.new(0,16,0,0),}},
-				{6,"Frame",{AnchorPoint=Vector2.new(0,1),BackgroundColor3=Color3.new(0.90196084976196,0.90196084976196,0.90196084976196),BorderSizePixel=0,Name="bottom",Parent={4},Position=UDim2.new(0,0,0,14),Size=UDim2.new(0,16,0,0),}},
-				{7,"Frame",{BackgroundColor3=Color3.new(0.90196084976196,0.90196084976196,0.90196084976196),BorderSizePixel=0,Name="left",Parent={4},Size=UDim2.new(0,0,0,16),}},
-				{8,"Frame",{AnchorPoint=Vector2.new(1,0),BackgroundColor3=Color3.new(0.90196084976196,0.90196084976196,0.90196084976196),BorderSizePixel=0,Name="right",Parent={4},Position=UDim2.new(0,14,0,0),Size=UDim2.new(0,0,0,16),}},
-				{9,"Frame",{AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,ClipsDescendants=true,Name="checkmark",Parent={4},Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(0,0,0,20),}},
-				{10,"ImageLabel",{AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Image="rbxassetid://6234266378",Parent={9},Position=UDim2.new(0.5,0,0.5,0),ScaleType=3,Size=UDim2.new(0,15,0,11),}},
-				{11,"ImageLabel",{AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://6401617475",ImageColor3=Color3.new(0.20784313976765,0.69803923368454,0.98431372642517),Name="checkmark2",Parent={4},Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(0,12,0,12),Visible=false,}},
-				{12,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://6425281788",ImageTransparency=0.20000000298023,Name="middle",Parent={4},ScaleType=2,Size=UDim2.new(1,0,1,0),TileSize=UDim2.new(0,2,0,2),Visible=false,}},
-				{13,"UICorner",{CornerRadius=UDim.new(0,5),Parent={3},}},
-				{14,"UICorner",{CornerRadius=UDim.new(0,4),Parent={4},}},
+				{1,"ImageButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Surface0,BackgroundTransparency=0,BorderSizePixel=0,Name="Checkbox",Position=UDim2.new(0,4,0.5,-9),Size=UDim2.new(0,18,0,18),}},
+				{2,"UICorner",{CornerRadius=UDim.new(0,6),Parent={1},}},
+				{3,"ImageLabel",{AnchorPoint=Vector2.new(0.5,0.5),BackgroundTransparency=1,Image="rbxassetid://6401617475",ImageColor3=UI.Colors.White,ImageTransparency=1,Name="checkmark2",Parent={1},Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(0,11,0,11),Visible=true,ZIndex=2,}},
+				{4,"Frame",{AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=UI.Colors.TextMuted,BorderSizePixel=0,Name="middle",Parent={1},Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(0,8,0,2),Visible=false,ZIndex=2,}},
+				{5,"UICorner",{CornerRadius=UDim.new(1,0),Parent={4},}},
 			})
-			local outline = checkbox.outline
-			local filler = outline.filler
-			local checkmark = filler.checkmark
-			local ripples_container = checkbox.ripples
 
-			-- walls
-			local top, bottom, left, right = filler.top, filler.bottom, filler.left, filler.right
+			local stroke = UI.CushionStroke(checkbox, UI.Colors.BezelMid, 0.35, 2)
 
 			self.Gui = checkbox
 			self.GuiElems = {
-				Top = top,
-				Bottom = bottom,
-				Left = left,
-				Right = right,
-				Outline = outline,
-				Filler = filler,
-				Checkmark = checkmark,
-				Checkmark2 = filler.checkmark2,
-				Middle = filler.middle
+				Outline = checkbox,
+				Filler = checkbox,
+				Stroke = stroke,
+				Checkmark2 = checkbox:FindFirstChild("checkmark2"),
+				Middle = checkbox:FindFirstChild("middle"),
 			}
-	
-			-- New:
-			--[[checkbox.Activated:Connect(function()
-				if Lib.CheckMouseInGui(checkbox) then
-					if self.Style == 0 then
-						ripple(ripples_container, self.Disabled and self.Colors.Disabled or self.Colors.Primary)
-					end
 
-					if not self.Disabled then
-						self:SetState(not self.Toggled,true)
-					else
-						self:Paint()
-					end
-
-					self.OnInput:Fire()
+			checkbox.MouseEnter:Connect(function()
+				if self.Disabled then return end
+				if self.Toggled then
+					UI.Tween(checkbox, { BackgroundColor3 = UI.Colors.AccentHover }, UI.TI_FAST)
+				else
+					UI.Tween(stroke, { Color = UI.Colors.AccentStroke, Transparency = 0.25 }, UI.TI_FAST)
 				end
-			end)]]
-			
-			-- Best input compatibility:
+			end)
+
+			checkbox.MouseLeave:Connect(function()
+				if self.Disabled then return end
+				self:Paint(true)
+			end)
+
 			checkbox.MouseButton1Up:Connect(function()
 				if Lib.CheckMouseInGui(checkbox) then
-					if self.Style == 0 then
-						ripple(ripples_container, self.Disabled and self.Colors.Disabled or self.Colors.Primary)
-					end
-
 					if not self.Disabled then
-						self:SetState(not self.Toggled,true)
+						self:SetState(not self.Toggled, true)
 					else
-						self:Paint()
+						self:Paint(false)
 					end
-
 					self.OnInput:Fire()
 				end
 			end)
 
-			-- Old:
-			--[[checkbox.InputBegan:Connect(function(i)
-				if i.UserInputType == Enum.UserInputType.MouseButton1 then
-					local release
-					release = service.UserInputService.InputEnded:Connect(function(input)
-						if input.UserInputType == Enum.UserInputType.MouseButton1 then
-							release:Disconnect()
+			self:Paint(false)
+		end
 
-							if Lib.CheckMouseInGui(checkbox) then
-								if self.Style == 0 then
-									ripple(ripples_container, self.Disabled and self.Colors.Disabled or self.Colors.Primary)
-								end
+		funcs.Paint = function(self, anim)
+			local elems = self.GuiElems
+			local box = self.Gui
+			local stroke = elems.Stroke
+			local check = elems.Checkmark2
+			local mid = elems.Middle
 
-								if not self.Disabled then
-									self:SetState(not self.Toggled,true)
-								else
-									self:Paint()
-								end
-								
-								self.OnInput:Fire()
-							end
-						end
-					end)
+			local targetBg, targetStrokeCol, targetStrokeTrans, checkTrans, showMid
+			if self.Disabled then
+				targetBg = self.Toggled and UI.Colors.Surface3 or UI.Colors.Surface0
+				targetStrokeCol = UI.Colors.Divider
+				targetStrokeTrans = 0.55
+				checkTrans = self.Toggled and 0.45 or 1
+				showMid = (self.Toggled == nil)
+			elseif self.Toggled then
+				targetBg = self.Colors.Primary
+				targetStrokeCol = self.Colors.Primary
+				targetStrokeTrans = 0.15
+				checkTrans = 0
+				showMid = false
+			else
+				targetBg = self.Colors.Background
+				targetStrokeCol = self.Colors.Secondary
+				targetStrokeTrans = 0.35
+				checkTrans = 1
+				showMid = (self.Toggled == nil)
+			end
+
+			if mid then mid.Visible = showMid end
+			if anim then
+				UI.Tween(box, { BackgroundColor3 = targetBg }, UI.TI_FAST)
+				if stroke then UI.Tween(stroke, { Color = targetStrokeCol, Transparency = targetStrokeTrans }, UI.TI_FAST) end
+				if check then
+					check.Visible = true
+					UI.Tween(check, { ImageTransparency = checkTrans }, UI.TI_FAST)
 				end
-			end)]]
-
-			self:Paint()
-		end
-
-		funcs.Collapse = function(self,anim)
-			local guiElems = self.GuiElems
-			if anim then
-				TweenSize(guiElems.Top, ud2o(14, 14), "In", "Quart", 2/15, true)
-				TweenSize(guiElems.Bottom, ud2o(14, 14), "In", "Quart", 2/15, true)
-				TweenSize(guiElems.Left, ud2o(14, 14), "In", "Quart", 2/15, true)
-				TweenSize(guiElems.Right, ud2o(14, 14), "In", "Quart", 2/15, true)
 			else
-				guiElems.Top.Size = ud2o(14, 14)
-				guiElems.Bottom.Size = ud2o(14, 14)
-				guiElems.Left.Size = ud2o(14, 14)
-				guiElems.Right.Size = ud2o(14, 14)
-			end
-		end
-
-		funcs.Expand = function(self,anim)
-			local guiElems = self.GuiElems
-			if anim then
-				TweenSize(guiElems.Top, ud2o(14, 0), "InOut", "Quart", 2/15, true)
-				TweenSize(guiElems.Bottom, ud2o(14, 0), "InOut", "Quart", 2/15, true)
-				TweenSize(guiElems.Left, ud2o(0, 14), "InOut", "Quart", 2/15, true)
-				TweenSize(guiElems.Right, ud2o(0, 14), "InOut", "Quart", 2/15, true)
-			else
-				guiElems.Top.Size = ud2o(14, 0)
-				guiElems.Bottom.Size = ud2o(14, 0)
-				guiElems.Left.Size = ud2o(0, 14)
-				guiElems.Right.Size = ud2o(0, 14)
-			end
-		end
-
-		funcs.Paint = function(self)
-			local guiElems = self.GuiElems
-
-			if self.Style == 0 then
-				local color_base = self.Disabled and self.Colors.Disabled
-				guiElems.Outline.BackgroundColor3 = color_base or (self.Toggled and self.Colors.Primary) or self.Colors.Secondary
-				local walls_color = color_base or self.Colors.Primary
-				guiElems.Top.BackgroundColor3 = walls_color
-				guiElems.Bottom.BackgroundColor3 = walls_color
-				guiElems.Left.BackgroundColor3 = walls_color
-				guiElems.Right.BackgroundColor3 = walls_color
-			else
-				if self.Disabled then
-					guiElems.Outline.BackgroundColor3 = self.Colors.Disabled
-					guiElems.Filler.BackgroundColor3 = self.Colors.DisabledBackground
-					guiElems.Checkmark2.ImageColor3 = self.Colors.DisabledCheck or self.Colors.Primary
-				elseif self.Toggled then
-					guiElems.Outline.BackgroundColor3 = self.Colors.Primary
-					guiElems.Filler.BackgroundColor3 = self.Colors.Primary
-					guiElems.Checkmark2.ImageColor3 = Color3.new(1,1,1)
-				else
-					guiElems.Outline.BackgroundColor3 = self.Colors.Secondary
-					guiElems.Filler.BackgroundColor3 = self.Colors.Background
-					guiElems.Checkmark2.ImageColor3 = self.Colors.Primary
+				box.BackgroundColor3 = targetBg
+				if stroke then stroke.Color = targetStrokeCol stroke.Transparency = targetStrokeTrans end
+				if check then
+					check.Visible = (checkTrans < 1)
+					check.ImageTransparency = checkTrans
 				end
 			end
 		end
 
-		funcs.SetState = function(self,val,anim)
+		funcs.SetState = function(self, val, anim)
 			self.Toggled = val
-
-			if self.OutlineColorTween then self.OutlineColorTween:Cancel() end
-			local setStateTime = tick()
-			self.LastSetStateTime = setStateTime
-
-			if self.Toggled then
-				if self.Style == 0 then
-					if anim then
-						self.OutlineColorTween = service.TweenService:Create(self.GuiElems.Outline, ti(2/15, Enum.EasingStyle.Circular, Enum.EasingDirection.Out), {BackgroundColor3 = self.Colors.Primary})
-						self.OutlineColorTween:Play()
-						delay(0.08, function()
-							if setStateTime ~= self.LastSetStateTime then return end
-							self:Paint()
-							TweenSize(self.GuiElems.Checkmark, ud2o(14, 20), "Out", "Bounce", 2/15, true)
-						end)
-					else
-						self.GuiElems.Outline.BackgroundColor3 = self.Colors.Primary
-						self:Paint()
-						self.GuiElems.Checkmark.Size = ud2o(14, 20)
-					end
-					self:Collapse(anim)
-				else
-					self:Paint()
-					self.GuiElems.Checkmark2.Visible = true
-					self.GuiElems.Middle.Visible = false
-				end
-			else
-				if self.Style == 0 then
-					if anim then
-						self.OutlineColorTween = service.TweenService:Create(self.GuiElems.Outline, ti(2/15, Enum.EasingStyle.Circular, Enum.EasingDirection.In), {BackgroundColor3 = self.Colors.Secondary})
-						self.OutlineColorTween:Play()
-						delay(0.08, function()
-							if setStateTime ~= self.LastSetStateTime then return end
-							self:Paint()
-							TweenSize(self.GuiElems.Checkmark, ud2o(0, 20), "Out", "Quad", 1/15, true)
-						end)
-					else
-						self.GuiElems.Outline.BackgroundColor3 = self.Colors.Secondary
-						self:Paint()
-						self.GuiElems.Checkmark.Size = ud2o(0, 20)
-					end
-					self:Expand(anim)
-				else
-					self:Paint()
-					self.GuiElems.Checkmark2.Visible = false
-					self.GuiElems.Middle.Visible = self.Toggled == nil
-				end
-			end
+			self:Paint(anim)
 		end
 
 		local mt = {__index = funcs}
@@ -8923,14 +8880,14 @@ local function main()
 				OnInput = Lib.Signal.new(),
 				Style = style or 0,
 				Colors = {
-					Background = c3(24,24,30),
-					Primary = c3(49,176,230),
-					Secondary = c3(68,68,80),
-					Disabled = c3(64,64,64),
-					DisabledBackground = c3(52,52,52),
-					DisabledCheck = c3(80,80,80)
+					Background = UI.Colors.Surface0,
+					Primary = UI.Colors.Accent,
+					Secondary = UI.Colors.BezelMid,
+					Disabled = UI.Colors.Surface3,
+					DisabledBackground = UI.Colors.Surface0,
+					DisabledCheck = UI.Colors.TextDim
 				}
-			},mt)
+			}, mt)
 			initGui(obj)
 			return obj
 		end
@@ -8939,19 +8896,21 @@ local function main()
 			local obj = setmetatable({
 				Toggled = false,
 				Disabled = false,
+				OnInput = Lib.Signal.new(),
+				Style = 0,
 				Colors = {
-					Background = c3(24,24,30),
-					Primary = c3(49,176,230),
-					Secondary = c3(68,68,80),
-					Disabled = c3(64,64,64),
-					DisabledBackground = c3(52,52,52)
+					Background = UI.Colors.Surface0,
+					Primary = UI.Colors.Accent,
+					Secondary = UI.Colors.BezelMid,
+					Disabled = UI.Colors.Surface3,
+					DisabledBackground = UI.Colors.Surface0,
 				}
-			},mt)
-			initGui(obj,frame)
+			}, mt)
+			initGui(obj, frame)
 			return obj
 		end
 
-		return {new = new, fromFrame}
+		return {new = new, fromFrame = fromFrame}
 	end)()
 
 	Lib.BrickColorPicker = (function()
@@ -9013,11 +8972,15 @@ local function main()
 		local function createGui(self)
 			local gui = create({
 				{1,"ScreenGui",{Name="BrickColor",}},
-				{2,"Frame",{Active=true,BackgroundColor3=Color3.new(0.17647059261799,0.17647059261799,0.17647059261799),BorderColor3=Color3.new(0.1294117718935,0.1294117718935,0.1294117718935),Parent={1},Position=UDim2.new(0.40000000596046,0,0.40000000596046,0),Size=UDim2.new(0,337,0,380),}},
-				{3,"TextButton",{BackgroundColor3=Color3.new(0.2352941185236,0.2352941185236,0.2352941185236),BorderColor3=Color3.new(0.21568627655506,0.21568627655506,0.21568627655506),BorderSizePixel=0,Font=3,Name="MoreColors",Parent={2},Position=UDim2.new(0,5,1,-30),Size=UDim2.new(1,-10,0,25),Text="More Colors",TextColor3=Color3.new(1,1,1),TextSize=14,}},
+				{2,"Frame",{Active=true,BackgroundColor3=UI.Colors.Surface1,BorderSizePixel=0,Parent={1},Position=UDim2.new(0.4,0,0.4,0),Size=UDim2.new(0,337,0,384),}},
+				{3,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Surface3,BorderSizePixel=0,FontFace=UI.F_BOLD,Name="MoreColors",Parent={2},Position=UDim2.new(0,8,1,-34),Size=UDim2.new(1,-16,0,26),Text="More Colors",TextColor3=UI.Colors.Text,TextSize=12,}},
 				{4,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Image="rbxassetid://1281023007",ImageColor3=Color3.new(0.33333334326744,0.33333334326744,0.49803924560547),Name="Hex",Parent={2},Size=UDim2.new(0,35,0,35),Visible=false,}},
 			})
 			local colorFrame = gui.Frame
+			UI.Corner(colorFrame, 10)
+			UI.AttachBezel(colorFrame, 10, 2.5, 25)
+			UI.Corner(colorFrame.MoreColors, 7)
+			UI.BindSurface(colorFrame.MoreColors, UI.Colors.Surface3, UI.Colors.SurfaceHover, UI.Colors.SurfacePress)
 			local hex = colorFrame.Hex
 
 			for row = 1,13 do
@@ -9241,10 +9204,22 @@ local function main()
 			window.Resizable = false
 			window.Alignable = false
 			window:SetTitle("Color Picker")
-			window:Resize(450,330)
+			window:Resize(456, 356)
 			for i,v in pairs(guiContents:GetChildren()) do
 				v.Parent = window.GuiElems.Content
 			end
+			UI.Corner(window.GuiElems.Content.Ok, 7)
+			window.GuiElems.Content.Ok.BorderSizePixel = 0
+			window.GuiElems.Content.Ok.BackgroundColor3 = UI.Colors.Accent
+			window.GuiElems.Content.Ok.FontFace = UI.F_BOLD
+			window.GuiElems.Content.Ok.TextColor3 = UI.Colors.TextBright
+			window.GuiElems.Content.Ok.TextSize = 12
+			UI.Corner(window.GuiElems.Content.Cancel, 7)
+			window.GuiElems.Content.Cancel.BorderSizePixel = 0
+			window.GuiElems.Content.Cancel.BackgroundColor3 = UI.Colors.Surface3
+			window.GuiElems.Content.Cancel.FontFace = UI.F_BOLD
+			window.GuiElems.Content.Cancel.TextColor3 = UI.Colors.Text
+			window.GuiElems.Content.Cancel.TextSize = 12
 			newMt.Window = window
 			newMt.Gui = window.Gui
 			local pickerGui = window.Gui.Main
@@ -9592,7 +9567,7 @@ local function main()
 			})
 			local window = Lib.Window.new()
 			window.Resizable = false
-			window:Resize(680,265)
+			window:Resize(680, 286)
 			window:SetTitle("NumberSequence Editor")
 			newMt.Window = window
 			newMt.Gui = window.Gui
@@ -10095,7 +10070,7 @@ local function main()
 			})
 			local window = Lib.Window.new()
 			window.Resizable = false
-			window:Resize(650,150)
+			window:Resize(650, 168)
 			window:SetTitle("ColorSequence Editor")
 			newMt.Window = window
 			newMt.Gui = window.Gui
@@ -10409,8 +10384,10 @@ local function main()
 			local leftEnd = -self.TextBox.Position.X.Offset
 			local rightEnd = leftEnd + self.View.AbsoluteSize.X
 
-			local totalTextSize = textService:GetTextSize(text,self.TextBox.TextSize,self.TextBox.Font,Vector2.new(999999999,100)).X
-			local cursorTextSize = textService:GetTextSize(cursorText,self.TextBox.TextSize,self.TextBox.Font,Vector2.new(999999999,100)).X
+			local font = self.TextBox.Font
+			if font == Enum.Font.Unknown then font = Enum.Font.GothamMedium end
+			local totalTextSize = textService:GetTextSize(text,self.TextBox.TextSize,font,Vector2.new(999999999,100)).X
+			local cursorTextSize = textService:GetTextSize(cursorText,self.TextBox.TextSize,font,Vector2.new(999999999,100)).X
 
 			if cursorTextSize > rightEnd then
 				pos = math.max(-1,cursorTextSize - self.View.AbsoluteSize.X + 2)
@@ -10477,15 +10454,20 @@ local function main()
 		local function new()
 			local textBox = Instance.new("TextBox")
 			textBox.Active = true
-			textBox.Size = UDim2.new(0,100,0,20)
-			textBox.BackgroundColor3 = Settings.Theme.TextBox
-			textBox.BorderColor3 = Settings.Theme.Outline3
+			textBox.Size = UDim2.new(0,120,0,28)
+			textBox.BackgroundColor3 = UI.Colors.Surface0
+			textBox.BorderSizePixel = 0
 			textBox.ClearTextOnFocus = false
-			textBox.TextColor3 = Settings.Theme.Text
-			textBox.Font = Enum.Font.SourceSans
-			textBox.TextSize = 14
+			textBox.TextColor3 = UI.Colors.Text
+			textBox.PlaceholderColor3 = UI.Colors.TextDim
+			textBox.FontFace = UI.F_MED
+			textBox.TextSize = 13
 			textBox.Text = ""
-			return convert(textBox)
+			local obj = convert(textBox)
+			UI.Corner(obj.View, 8)
+			UI.Pad(obj.View, 8, 8, 0, 0)
+			UI.BindFocusWell(obj.View, textBox)
+			return obj
 		end
 
 		return {new = new, convert = convert}
@@ -10500,11 +10482,11 @@ local function main()
 			local label = Instance.new("TextLabel")
 			label.BackgroundTransparency = 1
 			label.TextXAlignment = Enum.TextXAlignment.Left
-			label.TextColor3 = Settings.Theme.Text
-			label.TextTransparency = 0.1
+			label.TextColor3 = UI.Colors.Text
+			label.TextTransparency = 0
 			label.Size = UDim2.new(0,100,0,20)
-			label.Font = Enum.Font.SourceSans
-			label.TextSize = 14
+			label.FontFace = UI.F_SEMI
+			label.TextSize = 13
 
 			local obj = setmetatable({
 				Gui = label
@@ -10522,9 +10504,10 @@ local function main()
 
 		local function new()
 			local fr = Instance.new("Frame")
-			fr.BackgroundColor3 = Settings.Theme.Main1
-			fr.BorderColor3 = Settings.Theme.Outline1
+			fr.BackgroundColor3 = UI.Colors.Surface2
+			fr.BorderSizePixel = 0
 			fr.Size = UDim2.new(0,50,0,50)
+			UI.Corner(fr, 8)
 
 			local obj = setmetatable({
 				Gui = fr
@@ -10571,17 +10554,18 @@ local function main()
 		local function new()
 			local b = Instance.new("TextButton")
 			b.AutoButtonColor = false
-			b.TextColor3 = Settings.Theme.Text
-			b.TextTransparency = 0.1
-			b.Size = UDim2.new(0,100,0,20)
-			b.Font = Enum.Font.SourceSans
-			b.TextSize = 14
-			b.BackgroundColor3 = Settings.Theme.Button
-			b.BorderColor3 = Settings.Theme.Outline2
+			b.TextColor3 = UI.Colors.Text
+			b.TextTransparency = 0
+			b.Size = UDim2.new(0,100,0,26)
+			b.FontFace = UI.F_BOLD
+			b.TextSize = 13
+			b.BackgroundColor3 = UI.Colors.Surface3
+			b.BorderSizePixel = 0
+			UI.Corner(b, 8)
 
 			local obj = initObj(props,mt)
 			obj.Gui = b
-			obj.Anim = Lib.ButtonAnim(b,{Mode = 2, StartColor = Settings.Theme.Button, HoverColor = Settings.Theme.ButtonHover, PressColor = Settings.Theme.ButtonPress, OutlineColor = Settings.Theme.Outline2})
+			obj.Anim = Lib.ButtonAnim(b,{Mode = 2, StartColor = UI.Colors.Surface3, HoverColor = UI.Colors.SurfaceHover, PressColor = UI.Colors.SurfacePress})
 
 			b.MouseButton1Click:Connect(function() obj:Trigger("Click",1) end)
 			b.MouseButton1Down:Connect(function() obj:Trigger("Down",1) end)
@@ -10669,26 +10653,26 @@ local function main()
 			local f = Instance.new("TextButton")
 			f.AutoButtonColor = false
 			f.Text = ""
-			f.Size = UDim2.new(0,100,0,20)
-			f.BackgroundColor3 = Settings.Theme.TextBox
-			f.BorderColor3 = Settings.Theme.Outline3
+			f.Size = UDim2.new(0,120,0,28)
+			f.BackgroundColor3 = UI.Colors.Surface0
+			f.BorderSizePixel = 0
+			UI.Corner(f, 8)
+			UI.CushionStroke(f, UI.Colors.BezelMid, 0.65, 2)
 
 			local label = Lib.Label.new()
-			label.Position = UDim2.new(0,2,0,0)
-			label.Size = UDim2.new(1,-22,1,0)
+			label.Position = UDim2.new(0,8,0,0)
+			label.Size = UDim2.new(1,-26,1,0)
 			label.TextTruncate = Enum.TextTruncate.AtEnd
 			label.Parent = f
 			local arrow = create({
-				{1,"Frame",{BackgroundTransparency=1,Name="EnumArrow",Position=UDim2.new(1,-16,0,2),Size=UDim2.new(0,16,0,16),}},
-				{2,"Frame",{BackgroundColor3=Color3.new(0.86274510622025,0.86274510622025,0.86274510622025),BorderSizePixel=0,Parent={1},Position=UDim2.new(0,8,0,9),Size=UDim2.new(0,1,0,1),}},
-				{3,"Frame",{BackgroundColor3=Color3.new(0.86274510622025,0.86274510622025,0.86274510622025),BorderSizePixel=0,Parent={1},Position=UDim2.new(0,7,0,8),Size=UDim2.new(0,3,0,1),}},
-				{4,"Frame",{BackgroundColor3=Color3.new(0.86274510622025,0.86274510622025,0.86274510622025),BorderSizePixel=0,Parent={1},Position=UDim2.new(0,6,0,7),Size=UDim2.new(0,5,0,1),}},
+				{1,"Frame",{AnchorPoint=Vector2.new(1,0.5),BackgroundTransparency=1,Name="EnumArrow",Position=UDim2.new(1,-6,0.5,0),Size=UDim2.new(0,14,0,14),}},
+				{2,"TextLabel",{BackgroundTransparency=1,FontFace=UI.F_BOLD,Position=UDim2.new(0,0,0,0),Size=UDim2.new(1,0,1,0),Text="v",TextColor3=UI.Colors.TextMuted,TextSize=11,Parent={1},}},
 			})
 			arrow.Parent = f
 
 			local obj = initObj(props,mt)
 			obj.Gui = f
-			obj.Anim = Lib.ButtonAnim(f,{Mode = 2, StartColor = Settings.Theme.TextBox, LerpTo = Settings.Theme.Button, LerpDelta = 0.15})
+			obj.Anim = Lib.ButtonAnim(f,{Mode = 2, StartColor = UI.Colors.Surface0, HoverColor = UI.Colors.Surface2, PressColor = UI.Colors.SurfacePress})
 			obj.Context = Lib.ContextMenu.new()
 			obj.Context.Iconless = true
 			obj.Context.MaxHeight = 200
@@ -10982,37 +10966,49 @@ local function main()
 	ModelViewer.Init = function()
 		window = Lib.Window.new()
 		window:SetTitle("3D Preview")
-		window:Resize(350,200)
-		ModelViewer.Window =  window
+		window:Resize(380,260)
+		ModelViewer.Window = window
 		
+		local well = Instance.new("Frame", window.GuiElems.Content)
+		well.BackgroundColor3 = UI.Colors.Surface0
+		well.BorderSizePixel = 0
+		well.ClipsDescendants = true
+		well.Position = UDim2.new(0, 8, 0, 8)
+		well.Size = UDim2.new(1, -16, 1, -38)
+		UI.Corner(well, 10)
+
 		viewportFrame = Instance.new("ViewportFrame")
-		viewportFrame.Parent = window.GuiElems.Content
+		viewportFrame.Parent = well
 		viewportFrame.BackgroundTransparency = 1
-		viewportFrame.Size = UDim2.new(1,0,1,0)
+		viewportFrame.Size = UDim2.new(1, 0, 1, 0)
 		
 		pathLabel = Lib.Label.new()
 		pathLabel.Gui.Parent = window.GuiElems.Content
-		pathLabel.Gui.AnchorPoint = Vector2.new(0,1)
-		pathLabel.Gui.Text = ""
-		pathLabel.Gui.TextSize = 12
-		pathLabel.Gui.TextTransparency = 0.8
-		pathLabel.Gui.Position = UDim2.new(0,1,1,0)
-		pathLabel.Gui.Size = UDim2.new(1,-1,0,15)
+		pathLabel.Gui.AnchorPoint = Vector2.new(0, 1)
+		pathLabel.Gui.FontFace = UI.M_MED
+		pathLabel.Gui.Text = "Right-click a Model/Part in Explorer → 3D Preview"
+		pathLabel.Gui.TextSize = 11
+		pathLabel.Gui.TextColor3 = UI.Colors.TextMuted
+		pathLabel.Gui.TextTransparency = 0
+		pathLabel.Gui.TextTruncate = Enum.TextTruncate.AtEnd
+		pathLabel.Gui.Position = UDim2.new(0, 10, 1, -6)
+		pathLabel.Gui.Size = UDim2.new(1, -20, 0, 18)
 		pathLabel.Gui.BackgroundTransparency = 1
 		
-		settingsButton = Instance.new("ImageButton",window.GuiElems.Content)
-		settingsButton.AnchorPoint = Vector2.new(1,0)
-		settingsButton.BackgroundTransparency = 1
-		settingsButton.Size = UDim2.new(0,15,0,15)
-		settingsButton.Position = UDim2.new(1,-3,0,3)
+		settingsButton = Instance.new("ImageButton", well)
+		settingsButton.AutoButtonColor = false
+		settingsButton.AnchorPoint = Vector2.new(1, 0)
+		settingsButton.BackgroundColor3 = UI.Colors.Surface2
+		settingsButton.BackgroundTransparency = 0.2
+		settingsButton.BorderSizePixel = 0
+		settingsButton.Size = UDim2.new(0, 24, 0, 24)
+		settingsButton.Position = UDim2.new(1, -8, 0, 8)
 		settingsButton.Image = "rbxassetid://6578871732"
-		settingsButton.ImageTransparency = 0.5
-		-- mobile input check
-		if UserInputService:GetLastInputType() == Enum.UserInputType.Touch then
-			settingsButton.Visible = true
-		else
-			settingsButton.Visible = false
-		end
+		settingsButton.ImageColor3 = UI.Colors.TextMuted
+		settingsButton.ScaleType = Enum.ScaleType.Fit
+		UI.Corner(settingsButton, 7)
+		UI.Pad(settingsButton, 4, 4, 4, 4)
+		UI.BindSurface(settingsButton, UI.Colors.Surface2, UI.Colors.SurfaceHover, UI.Colors.SurfacePress)
 
 		local rotationX, rotationY = -15, 0
 		local distance = 10
@@ -11317,12 +11313,16 @@ local function main()
 		end
 	end
 
+	local ROW_H = 26
+	local TB_H = UI.ToolBarHeight
+	local SB_W = UI.ScrollBarWidth
+
 	Properties.GuiElems = {}
 	Properties.Index = 0
 	Properties.ViewWidth = 0
 	Properties.MinInputWidth = 100
 	Properties.EntryIndent = 16
-	Properties.EntryOffset = 4
+	Properties.EntryOffset = 8
 	Properties.NameWidthCache = {}
 	Properties.SubPropCache = {}
 	Properties.ClassLists = {}
@@ -11776,21 +11776,21 @@ local function main()
 	end
 
 	Properties.UpdateView = function()
-		local uiScale = 1.175
-		local maxEntries = math.floor(propsFrame.AbsoluteSize.Y / (23 * uiScale))
-		local maxX = propsFrame.AbsoluteSize.X / uiScale
-		local totalWidth = Properties.ViewWidth + Properties.MinInputWidth
+		local maxEntries = math.floor(propsFrame.AbsoluteSize.Y / ROW_H)
+		local maxX = propsFrame.AbsoluteSize.X
+		local scaleType = Settings.Properties.ScaleType
+		local totalWidth = scaleType == 1 and maxX or (Properties.ViewWidth + Properties.MinInputWidth)
 
 		scrollV.VisibleSpace = maxEntries
-		scrollV.TotalSpace = #viewList + 2
+		scrollV.TotalSpace = #viewList + 1
 		scrollH.VisibleSpace = maxX
 		scrollH.TotalSpace = totalWidth
 
-		scrollV.Gui.Visible = #viewList + 2 > maxEntries
-		scrollH.Gui.Visible = totalWidth > maxX
+		scrollV.Gui.Visible = #viewList + 1 > maxEntries
+		scrollH.Gui.Visible = (scaleType == 0) and (totalWidth > maxX)
 
 		local oldSize = propsFrame.Size
-		propsFrame.Size = UDim2.new(1,(scrollV.Gui.Visible and -16 or 0),1,(scrollH.Gui.Visible and -39 or -23))
+		propsFrame.Size = UDim2.new(1,(scrollV.Gui.Visible and -SB_W or 0),1,(scrollH.Gui.Visible and -(TB_H + SB_W) or -TB_H))
 		if oldSize ~= propsFrame.Size then
 			Properties.UpdateView()
 		else
@@ -11798,12 +11798,12 @@ local function main()
 			scrollH:Update()
 
 			if scrollV.Gui.Visible and scrollH.Gui.Visible then
-				scrollV.Gui.Size = UDim2.new(0,16,1,-39)
-				scrollH.Gui.Size = UDim2.new(1,-16,0,16)
+				scrollV.Gui.Size = UDim2.new(0,SB_W,1,-(TB_H + SB_W))
+				scrollH.Gui.Size = UDim2.new(1,-SB_W,0,SB_W)
 				Properties.Window.GuiElems.Content.ScrollCorner.Visible = true
 			else
-				scrollV.Gui.Size = UDim2.new(0,16,1,-23)
-				scrollH.Gui.Size = UDim2.new(1,0,0,16)
+				scrollV.Gui.Size = UDim2.new(0,SB_W,1,-TB_H)
+				scrollH.Gui.Size = UDim2.new(1,0,0,SB_W)
 				Properties.Window.GuiElems.Content.ScrollCorner.Visible = false
 			end
 
@@ -11976,7 +11976,7 @@ local function main()
 		local nameFrame = newEntry.NameFrame
 		local valueFrame = newEntry.ValueFrame
 		local newCheckbox = Lib.Checkbox.new(1)
-		newCheckbox.Gui.Position = UDim2.new(0,3,0,3)
+		newCheckbox.Gui.Position = UDim2.new(0,6,0.5,-9)
 		newCheckbox.Gui.Parent = valueFrame
 		newCheckbox.OnInput:Connect(function()
 			local prop = viewList[index + Properties.Index]
@@ -11991,10 +11991,10 @@ local function main()
 		checkboxes[index] = newCheckbox
 
 		local iconFrame = Main.MiscIcons:GetLabel()
-		iconFrame.Position = UDim2.new(0,2,0,3)
+		iconFrame.Position = UDim2.new(0,2,0.5,-8)
 		iconFrame.Parent = newEntry.ValueFrame.RightButton
 
-		newEntry.Position = UDim2.new(0,0,0,23*(index-1))
+		newEntry.Position = UDim2.new(0,0,0,ROW_H*(index-1))
 
 		nameFrame.Expand.InputBegan:Connect(function(input)
 			local prop = viewList[index + Properties.Index]
@@ -12252,18 +12252,18 @@ local function main()
 			win.Alignable = false
 			win.Resizable = false
 			win:SetTitle("Add Attribute")
-			win:SetSize(200,130)
+			win:SetSize(280, 178)
 
 			local saveButton = Lib.Button.new()
 			local nameLabel = Lib.Label.new()
 			nameLabel.Text = "Name"
-			nameLabel.Position = UDim2.new(0,30,0,10)
-			nameLabel.Size = UDim2.new(0,40,0,20)
+			nameLabel.Position = UDim2.new(0,14,0,14)
+			nameLabel.Size = UDim2.new(0,56,0,26)
 			win:Add(nameLabel)
 
 			local nameBox = Lib.ViewportTextBox.new()
-			nameBox.Position = UDim2.new(0,75,0,10)
-			nameBox.Size = UDim2.new(0,120,0,20)
+			nameBox.Position = UDim2.new(0,74,0,14)
+			nameBox.Size = UDim2.new(1,-88,0,26)
 			win:Add(nameBox,"NameBox")
 			nameBox.TextBox:GetPropertyChangedSignal("Text"):Connect(function()
 				saveButton:SetDisabled(#nameBox:GetText() == 0)
@@ -12271,37 +12271,39 @@ local function main()
 
 			local typeLabel = Lib.Label.new()
 			typeLabel.Text = "Type"
-			typeLabel.Position = UDim2.new(0,30,0,40)
-			typeLabel.Size = UDim2.new(0,40,0,20)
+			typeLabel.Position = UDim2.new(0,14,0,48)
+			typeLabel.Size = UDim2.new(0,56,0,26)
 			win:Add(typeLabel)
 
 			local typeChooser = Lib.DropDown.new()
 			typeChooser.CanBeEmpty = false
-			typeChooser.Position = UDim2.new(0,75,0,40)
-			typeChooser.Size = UDim2.new(0,120,0,20)
+			typeChooser.Position = UDim2.new(0,74,0,48)
+			typeChooser.Size = UDim2.new(1,-88,0,26)
 			typeChooser:SetOptions(Properties.AllowedAttributeTypes)
 			win:Add(typeChooser,"TypeChooser")
 
 			local errorLabel = Lib.Label.new()
 			errorLabel.Text = ""
-			errorLabel.Position = UDim2.new(0,5,1,-45)
-			errorLabel.Size = UDim2.new(1,-10,0,20)
-			errorLabel.TextColor3 = Settings.Theme.Important
+			errorLabel.Position = UDim2.new(0,14,1,-62)
+			errorLabel.Size = UDim2.new(1,-28,0,18)
+			errorLabel.TextColor3 = UI.Colors.Danger
 			win.ErrorLabel = errorLabel
 			win:Add(errorLabel,"Error")
 
 			local cancelButton = Lib.Button.new()
 			cancelButton.Text = "Cancel"
-			cancelButton.Position = UDim2.new(1,-97,1,-25)
-			cancelButton.Size = UDim2.new(0,92,0,20)
+			cancelButton.Position = UDim2.new(1,-128,1,-38)
+			cancelButton.Size = UDim2.new(0,114,0,28)
 			cancelButton.OnClick:Connect(function()
 				win:Close()
 			end)
 			win:Add(cancelButton)
 
 			saveButton.Text = "Save"
-			saveButton.Position = UDim2.new(0,5,1,-25)
-			saveButton.Size = UDim2.new(0,92,0,20)
+			saveButton.Position = UDim2.new(0,14,1,-38)
+			saveButton.Size = UDim2.new(0,114,0,28)
+			saveButton.Gui.BackgroundColor3 = UI.Colors.Accent
+			saveButton.Gui.TextColor3 = UI.Colors.TextBright
 			saveButton.OnClick:Connect(function()
 				local name = nameBox:GetText()
 				if #name > 100 then
@@ -12596,8 +12598,8 @@ local function main()
 		local propVal = Properties.GetPropVal(prop,propObj)
 		local inputFullName = inputProp and (inputProp.Class.."."..inputProp.Name..(inputProp.SubName or ""))
 
-		local offset = 4
-		local endOffset = 6
+		local offset = 8
+		local endOffset = 10
 
 		-- Offsetting the ValueBox for ValueType specific buttons
 		if (typeName == "Color3" or typeName == "BrickColor" or typeName == "ColorSequence") then
@@ -12609,16 +12611,16 @@ local function main()
 				gradient.Color = ColorSequence.new(Color3.new(1,1,1))
 			end
 			colorPreview.BorderColor3 = (typeName == "ColorSequence" and Color3.new(1,1,1) or Color3.new(0,0,0))
-			offset = 22
-			endOffset = 24 + (typeName == "ColorSequence" and 20 or 0)
+			offset = 28
+			endOffset = 34 + (typeName == "ColorSequence" and 22 or 0)
 		elseif typeData.Category == "Enum" then
 			colorButton.Visible = false
 			enumArrow.Visible = not prop.Tags.ReadOnly
-			endOffset = 22
+			endOffset = 28
 		elseif (gName == inputFullName and typeData.Category == "Class") or typeName == "NumberSequence" then
 			colorButton.Visible = false
 			enumArrow.Visible = false
-			endOffset = 26
+			endOffset = 32
 		else
 			colorButton.Visible = false
 			enumArrow.Visible = false
@@ -12682,13 +12684,12 @@ local function main()
 				valueBox.Text = ""
 			end
 
-			valueBox.TextColor3 = tags.ReadOnly and Settings.Theme.PlaceholderText or Settings.Theme.Text
+			valueBox.TextColor3 = tags.ReadOnly and UI.Colors.TextMuted or UI.Colors.Text
 		end
 	end
 
 	Properties.Refresh = function()
-		local uiScale = 1.175
-		local maxEntries = math.max(math.floor((propsFrame.AbsoluteSize.Y) / (23 * uiScale)),0)	
+		local maxEntries = math.max(math.floor(propsFrame.AbsoluteSize.Y / ROW_H),0)	
 		local maxX = propsFrame.AbsoluteSize.X
 		local valueWidth = math.max(Properties.MinInputWidth,maxX-Properties.ViewWidth)
 		local inputPropVisible = false
@@ -12696,6 +12697,7 @@ local function main()
 		local UDim2 = UDim2
 		local stringSplit = string.split
 		local scaleType = Settings.Properties.ScaleType
+		local NAME_SPLIT = 0.44
 
 		-- Clear connections
 		for i = 1,#propCons do
@@ -12727,14 +12729,15 @@ local function main()
 			if prop then
 				local entryXOffset = (scaleType == 0 and scrollH.Index or 0)
 				entry.Visible = true
-				entry.Position = UDim2.new(0,-entryXOffset,0,entry.Position.Y.Offset)
-				entry.Size = UDim2.new(scaleType == 0 and 0 or 1, scaleType == 0 and Properties.ViewWidth + valueWidth or 0,0,22)
+				entry.Position = UDim2.new(0,-entryXOffset,0,ROW_H*(i-1))
+				entry.Size = UDim2.new(scaleType == 0 and 0 or 1, scaleType == 0 and Properties.ViewWidth + valueWidth or 0,0,ROW_H)
 
 				if prop.SpecialRow then
 					if prop.SpecialRow == "AddAttribute" then
 						nameFrame.Visible = false
 						valueFrame.Visible = false
 						guiElems.RowButton.Visible = true
+						entry.BackgroundColor3 = UI.Colors.Surface1
 					end
 				else
 					-- Revert special row stuff
@@ -12744,26 +12747,27 @@ local function main()
 					local depth = Properties.EntryIndent*(prop.Depth or 1)
 					local leftOffset = depth + Properties.EntryOffset
 					nameFrame.Position = UDim2.new(0,leftOffset,0,0)
-					propNameLabel.Size = UDim2.new(1,-2 - (scaleType == 0 and 0 or 6),1,0)
+					propNameLabel.Size = UDim2.new(1,-8,1,0)
 
 					local gName = (prop.CategoryName and "CAT_"..prop.CategoryName) or prop.Class.."."..prop.Name..(prop.SubName or "")
 
 					if prop.CategoryName then
-						entry.BackgroundColor3 = Settings.Theme.Main1
+						entry.BackgroundColor3 = UI.Colors.Surface2
 						valueFrame.Visible = false
 
 						propNameBox.Text = prop.CategoryName
-						propNameBox.Font = Enum.Font.SourceSansBold
+						propNameBox.FontFace = UI.F_BOLD
+						propNameBox.TextSize = 12
 						expand.Visible = true
-						propNameBox.TextColor3 = Settings.Theme.Text
+						propNameBox.TextColor3 = UI.Colors.Text
 						nameFrame.BackgroundTransparency = 1
-						nameFrame.Size = UDim2.new(1,0,1,0)
+						nameFrame.Size = UDim2.new(1,-leftOffset,1,0)
 						editAttributeButton.Visible = false
 
 						local showingAttrs = Settings.Properties.ShowAttributes
-						toggleAttributes.Position = UDim2.new(1,-85-leftOffset,0,0)
-						toggleAttributes.Text = (showingAttrs and "[Setting: ON]" or "[Setting: OFF]")
-						toggleAttributes.TextColor3 = Settings.Theme.Text
+						toggleAttributes.Position = UDim2.new(1,-96,0,0)
+						toggleAttributes.Text = (showingAttrs and "Attributes: ON" or "Attributes: OFF")
+						toggleAttributes.TextColor3 = showingAttrs and UI.Colors.Accent or UI.Colors.TextMuted
 						toggleAttributes.Visible = (prop.CategoryName == "Attributes")
 					else
 						local propName = prop.Name
@@ -12772,7 +12776,7 @@ local function main()
 						local tags = prop.Tags
 						local propObj = autoUpdateObjs[gName]
 
-						local attributeOffset = (prop.IsAttribute and 20 or 0)
+						local attributeOffset = (prop.IsAttribute and 24 or 0)
 						editAttributeButton.Visible = (prop.IsAttribute and not prop.RootType)
 						toggleAttributes.Visible = false
 
@@ -12782,19 +12786,20 @@ local function main()
 							valueFrame.Position = UDim2.new(0,Properties.ViewWidth,0,0)
 							valueFrame.Size = UDim2.new(0,valueWidth - attributeOffset,1,0)
 						else
-							nameFrame.Size = UDim2.new(0.5,-leftOffset - 1,1,0)
-							valueFrame.Position = UDim2.new(0.5,0,0,0)
-							valueFrame.Size = UDim2.new(0.5,-attributeOffset,1,0)
+							nameFrame.Size = UDim2.new(NAME_SPLIT,-leftOffset - 2,1,0)
+							valueFrame.Position = UDim2.new(NAME_SPLIT,0,0,0)
+							valueFrame.Size = UDim2.new(1 - NAME_SPLIT,-attributeOffset,1,0)
 						end
 
 						local nameArr = stringSplit(gName,".")
 						propNameBox.Text = prop.DisplayName or nameArr[#nameArr]
-						propNameBox.Font = Enum.Font.SourceSans
-						entry.BackgroundColor3 = Settings.Theme.Main2
+						propNameBox.FontFace = UI.F_SEMI
+						propNameBox.TextSize = 12
+						entry.BackgroundColor3 = ((i % 2) == 0) and UI.Colors.Surface1Alt or UI.Colors.Surface1
 						valueFrame.Visible = true
 
 						expand.Visible = typeData.Category == "DataType" and Properties.ExpandableTypes[typeName] or Properties.ExpandableProps[gName]
-						propNameBox.TextColor3 = tags.ReadOnly and Settings.Theme.PlaceholderText or Settings.Theme.Text
+						propNameBox.TextColor3 = tags.ReadOnly and UI.Colors.TextMuted or UI.Colors.Text
 
 						-- Display property value
 						Properties.DisplayProp(prop,i)
@@ -12820,35 +12825,35 @@ local function main()
 						local beforeVisible = valueBox.Visible
 						local inputFullName = inputProp and (inputProp.Class.."."..inputProp.Name..(inputProp.SubName or ""))
 						if gName == inputFullName then
-							nameFrame.BackgroundColor3 = Settings.Theme.ListSelection
+							nameFrame.BackgroundColor3 = UI.Colors.AccentSoft
 							nameFrame.BackgroundTransparency = 0
 							if typeData.Category == "Class" or typeData.Category == "Enum" or typeName == "BrickColor" then
-								valueFrame.BackgroundColor3 = Settings.Theme.TextBox
+								valueFrame.BackgroundColor3 = UI.Colors.Surface0
 								valueFrame.BackgroundTransparency = 0
 								valueBox.Visible = true
 							else
 								inputPropVisible = true
-								local scale = (scaleType == 0 and 0 or 0.5)
-								local offset = (scaleType == 0 and Properties.ViewWidth-scrollH.Index or 0)
-								local endOffset = 0
+								local scale = (scaleType == 0 and 0 or NAME_SPLIT)
+								local offset = (scaleType == 0 and Properties.ViewWidth-scrollH.Index or 4)
+								local endOffset = 6
 
 								if typeName == "Color3" or typeName == "ColorSequence" then
-									offset = offset + 22
+									offset = offset + 24
 								end
 
 								if typeName == "NumberSequence" or typeName == "ColorSequence" then
-									endOffset = 20
+									endOffset = 26
 								end
 
-								inputBox.Position = UDim2.new(scale,offset,0,entry.Position.Y.Offset)
-								inputBox.Size = UDim2.new(1-scale,-offset-endOffset-attributeOffset,0,22)
+								inputBox.Position = UDim2.new(scale,offset,0,entry.Position.Y.Offset + 2)
+								inputBox.Size = UDim2.new(1-scale,-offset-endOffset-attributeOffset,0,ROW_H - 4)
 								inputBox.Visible = true
 								valueBox.Visible = false
 							end
 						else
-							nameFrame.BackgroundColor3 = Settings.Theme.Main1
+							nameFrame.BackgroundColor3 = UI.Colors.Surface2
 							nameFrame.BackgroundTransparency = 1
-							valueFrame.BackgroundColor3 = Settings.Theme.Main1
+							valueFrame.BackgroundColor3 = UI.Colors.Surface2
 							valueFrame.BackgroundTransparency = 1
 							valueBox.Visible = beforeVisible
 						end
@@ -13005,11 +13010,12 @@ local function main()
 
 	Properties.InitInputBox = function()
 		inputBox = create({
-			{1,"Frame",{BackgroundColor3=Color3.new(0.14901961386204,0.14901961386204,0.14901961386204),BorderSizePixel=0,Name="InputBox",Size=UDim2.new(0,200,0,22),Visible=false,ZIndex=2,}},
-			{2,"TextBox",{BackgroundColor3=Color3.new(0.17647059261799,0.17647059261799,0.17647059261799),BackgroundTransparency=1,BorderColor3=Color3.new(0.062745101749897,0.51764708757401,1),BorderSizePixel=0,ClearTextOnFocus=false,Font=3,Parent={1},PlaceholderColor3=Color3.new(0.69803923368454,0.69803923368454,0.69803923368454),Position=UDim2.new(0,3,0,0),Size=UDim2.new(1,-6,1,0),Text="",TextColor3=Color3.new(1,1,1),TextSize=14,TextXAlignment=0,ZIndex=2,}},
+			{1,"Frame",{BackgroundColor3=UI.Colors.Surface0,BorderSizePixel=0,Name="InputBox",Size=UDim2.new(0,200,0,ROW_H - 4),Visible=false,ZIndex=4,}},
+			{2,"UICorner",{CornerRadius=UDim.new(0,6),Parent={1},}},
+			{3,"TextBox",{BackgroundTransparency=1,BorderSizePixel=0,ClearTextOnFocus=false,FontFace=UI.M_MED,Parent={1},PlaceholderColor3=UI.Colors.TextDim,Position=UDim2.new(0,6,0,0),Size=UDim2.new(1,-12,1,0),Text="",TextColor3=UI.Colors.Text,TextSize=12,TextXAlignment=0,ZIndex=5,}},
 		})
+		UI.CushionStroke(inputBox, UI.Colors.AccentStroke, 0.15, 2)
 		inputTextBox = inputBox.TextBox
-		inputBox.BackgroundColor3 = Settings.Theme.TextBox
 		inputBox.Parent = Properties.Window.GuiElems.Content.List
 
 		inputTextBox.FocusLost:Connect(function()
@@ -13095,65 +13101,69 @@ local function main()
 
 	Properties.InitEntryStuff = function()
 		Properties.EntryTemplate = create({
-			{1,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.17647059261799,0.17647059261799,0.17647059261799),BorderColor3=Color3.new(0.1294117718935,0.1294117718935,0.1294117718935),Font=3,Name="Entry",Position=UDim2.new(0,1,0,1),Size=UDim2.new(0,250,0,22),Text="",TextSize=14,}},
-			{2,"Frame",{BackgroundColor3=Color3.new(0.04313725605607,0.35294118523598,0.68627452850342),BackgroundTransparency=1,BorderColor3=Color3.new(0.33725491166115,0.49019610881805,0.73725491762161),BorderSizePixel=0,Name="NameFrame",Parent={1},Position=UDim2.new(0,20,0,0),Size=UDim2.new(1,-40,1,0),}},
-			{3,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=3,Name="PropName",Parent={2},Position=UDim2.new(0,2,0,0),Size=UDim2.new(1,-2,1,0),Text="Anchored",TextColor3=Color3.new(1,1,1),TextSize=14,TextTransparency=0.10000000149012,TextTruncate=1,TextXAlignment=0,}},
-			{4,"TextButton",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,ClipsDescendants=true,Font=3,Name="Expand",Parent={2},Position=UDim2.new(0,-20,0,1),Size=UDim2.new(0,20,0,20),Text="",TextSize=14,Visible=false,}},
-			{5,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://5642383285",ImageRectOffset=Vector2.new(144,16),ImageRectSize=Vector2.new(16,16),Name="Icon",Parent={4},Position=UDim2.new(0,2,0,2),ScaleType=4,Size=UDim2.new(0,16,0,16),}},
-			{6,"TextButton",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Font=4,Name="ToggleAttributes",Parent={2},Position=UDim2.new(1,-85,0,0),Size=UDim2.new(0,85,0,22),Text="[SETTING: OFF]",TextColor3=Color3.new(1,1,1),TextSize=14,TextTransparency=0.10000000149012,Visible=false,}},
-			{7,"Frame",{BackgroundColor3=Color3.new(0.04313725605607,0.35294118523598,0.68627452850342),BackgroundTransparency=1,BorderColor3=Color3.new(0.33725491166115,0.49019607901573,0.73725491762161),BorderSizePixel=0,Name="ValueFrame",Parent={1},Position=UDim2.new(1,-100,0,0),Size=UDim2.new(0,80,1,0),}},
-			{8,"Frame",{BackgroundColor3=Color3.new(0.14117647707462,0.14117647707462,0.14117647707462),BorderColor3=Color3.new(0.33725491166115,0.49019610881805,0.73725491762161),BorderSizePixel=0,Name="Line",Parent={7},Position=UDim2.new(0,-1,0,0),Size=UDim2.new(0,1,1,0),}},
-			{9,"TextButton",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="ColorButton",Parent={7},Size=UDim2.new(0,20,0,22),Text="",TextColor3=Color3.new(1,1,1),TextSize=14,Visible=false,}},
-			{10,"Frame",{BackgroundColor3=Color3.new(1,1,1),BorderColor3=Color3.new(0,0,0),Name="ColorPreview",Parent={9},Position=UDim2.new(0,5,0,6),Size=UDim2.new(0,10,0,10),}},
+			{1,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Surface1,BorderSizePixel=0,ClipsDescendants=true,FontFace=UI.F_SEMI,Name="Entry",Position=UDim2.new(0,0,0,0),Size=UDim2.new(1,0,0,ROW_H),Text="",TextSize=12,}},
+			{28,"Frame",{BackgroundColor3=UI.Colors.Divider,BackgroundTransparency=0.68,BorderSizePixel=0,Name="BottomHairline",Parent={1},Position=UDim2.new(0,0,1,-1),Size=UDim2.new(1,0,0,1),}},
+			{2,"Frame",{BackgroundColor3=UI.Colors.AccentSoft,BackgroundTransparency=1,BorderSizePixel=0,Name="NameFrame",Parent={1},Position=UDim2.new(0,20,0,0),Size=UDim2.new(0.44,-22,1,0),}},
+			{29,"UICorner",{CornerRadius=UDim.new(0,5),Parent={2},}},
+			{3,"TextLabel",{BackgroundTransparency=1,FontFace=UI.F_SEMI,Name="PropName",Parent={2},Position=UDim2.new(0,4,0,0),Size=UDim2.new(1,-8,1,0),Text="Anchored",TextColor3=UI.Colors.Text,TextSize=12,TextTruncate=Enum.TextTruncate.AtEnd,TextXAlignment=0,}},
+			{4,"TextButton",{AnchorPoint=Vector2.new(0,0.5),BackgroundTransparency=1,ClipsDescendants=true,Font=3,Name="Expand",Parent={2},Position=UDim2.new(0,-20,0.5,0),Size=UDim2.new(0,18,0,18),Text="",TextSize=14,Visible=false,}},
+			{5,"ImageLabel",{AnchorPoint=Vector2.new(0.5,0.5),BackgroundTransparency=1,Image="rbxassetid://5642383285",ImageRectOffset=Vector2.new(144,16),ImageRectSize=Vector2.new(16,16),Name="Icon",Parent={4},Position=UDim2.new(0.5,0,0.5,0),ScaleType=4,Size=UDim2.new(0,14,0,14),}},
+			{6,"TextButton",{BackgroundTransparency=1,BorderSizePixel=0,FontFace=UI.F_BOLD,Name="ToggleAttributes",Parent={2},Position=UDim2.new(1,-96,0,0),Size=UDim2.new(0,90,1,0),Text="Attributes: ON",TextColor3=UI.Colors.Accent,TextSize=11,TextXAlignment=1,Visible=false,}},
+			{7,"Frame",{BackgroundColor3=UI.Colors.Surface0,BackgroundTransparency=1,BorderSizePixel=0,ClipsDescendants=true,Name="ValueFrame",Parent={1},Position=UDim2.new(0.44,0,0,0),Size=UDim2.new(0.56,0,1,0),}},
+			{8,"Frame",{BackgroundColor3=UI.Colors.Divider,BackgroundTransparency=0.55,BorderSizePixel=0,Name="Line",Parent={7},Position=UDim2.new(0,0,0,4),Size=UDim2.new(0,1,1,-8),}},
+			{9,"TextButton",{BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="ColorButton",Parent={7},Position=UDim2.new(0,4,0,0),Size=UDim2.new(0,22,1,0),Text="",TextColor3=UI.Colors.Text,TextSize=14,Visible=false,}},
+			{10,"Frame",{AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=Color3.new(1,1,1),BorderSizePixel=0,Name="ColorPreview",Parent={9},Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(0,14,0,14),}},
+			{30,"UICorner",{CornerRadius=UDim.new(0,4),Parent={10},}},
 			{11,"UIGradient",{Parent={10},}},
-			{12,"Frame",{BackgroundTransparency=1,Name="EnumArrow",Parent={7},Position=UDim2.new(1,-16,0,3),Size=UDim2.new(0,16,0,16),Visible=false,}},
-			{13,"Frame",{BackgroundColor3=Color3.new(0.86274510622025,0.86274510622025,0.86274510622025),BorderSizePixel=0,Parent={12},Position=UDim2.new(0,8,0,9),Size=UDim2.new(0,1,0,1),}},
-			{14,"Frame",{BackgroundColor3=Color3.new(0.86274510622025,0.86274510622025,0.86274510622025),BorderSizePixel=0,Parent={12},Position=UDim2.new(0,7,0,8),Size=UDim2.new(0,3,0,1),}},
-			{15,"Frame",{BackgroundColor3=Color3.new(0.86274510622025,0.86274510622025,0.86274510622025),BorderSizePixel=0,Parent={12},Position=UDim2.new(0,6,0,7),Size=UDim2.new(0,5,0,1),}},
-			{16,"TextButton",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=3,Name="ValueBox",Parent={7},Position=UDim2.new(0,4,0,0),Size=UDim2.new(1,-8,1,0),Text="",TextColor3=Color3.new(1,1,1),TextSize=14,TextTransparency=0.10000000149012,TextTruncate=1,TextXAlignment=0,}},
-			{17,"TextButton",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="RightButton",Parent={7},Position=UDim2.new(1,-20,0,0),Size=UDim2.new(0,20,0,22),Text="...",TextColor3=Color3.new(1,1,1),TextSize=14,Visible=false,}},
-			{18,"TextButton",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="SettingsButton",Parent={7},Position=UDim2.new(1,-20,0,0),Size=UDim2.new(0,20,0,22),Text="",TextColor3=Color3.new(1,1,1),TextSize=14,Visible=false,}},
-			{19,"Frame",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Name="SoundPreview",Parent={7},Size=UDim2.new(1,0,1,0),Visible=false,}},
-			{20,"TextButton",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="ControlButton",Parent={19},Size=UDim2.new(0,20,0,22),Text="",TextColor3=Color3.new(1,1,1),TextSize=14,}},
-			{21,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://5642383285",ImageRectOffset=Vector2.new(144,16),ImageRectSize=Vector2.new(16,16),Name="Icon",Parent={20},Position=UDim2.new(0,2,0,3),ScaleType=4,Size=UDim2.new(0,16,0,16),}},
-			{22,"Frame",{BackgroundColor3=Color3.new(0.3137255012989,0.3137255012989,0.3137255012989),BorderSizePixel=0,Name="TimeLine",Parent={19},Position=UDim2.new(0,26,0.5,-1),Size=UDim2.new(1,-34,0,2),}},
-			{23,"Frame",{BackgroundColor3=Color3.new(0.2352941185236,0.2352941185236,0.2352941185236),BorderColor3=Color3.new(0.1294117718935,0.1294117718935,0.1294117718935),Name="Slider",Parent={22},Position=UDim2.new(0,-4,0,-8),Size=UDim2.new(0,8,0,18),}},
-			{24,"TextButton",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="EditAttributeButton",Parent={1},Position=UDim2.new(1,-20,0,0),Size=UDim2.new(0,20,0,22),Text="",TextColor3=Color3.new(1,1,1),TextSize=14,}},
-			{25,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://5034718180",ImageTransparency=0.20000000298023,Name="Icon",Parent={24},Position=UDim2.new(0,2,0,3),Size=UDim2.new(0,16,0,16),}},
-			{26,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.2352941185236,0.2352941185236,0.2352941185236),BorderSizePixel=0,Font=3,Name="RowButton",Parent={1},Size=UDim2.new(1,0,1,0),Text="Add Attribute",TextColor3=Color3.new(1,1,1),TextSize=14,TextTransparency=0.10000000149012,Visible=false,}},
-			--{27,"UIStroke",{ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Color=Color3.fromRGB(33,33,33),Thickness=1,Parent={1}}}
+			{12,"Frame",{AnchorPoint=Vector2.new(1,0.5),BackgroundTransparency=1,Name="EnumArrow",Parent={7},Position=UDim2.new(1,-6,0.5,0),Size=UDim2.new(0,14,0,14),Visible=false,}},
+			{13,"TextLabel",{BackgroundTransparency=1,FontFace=UI.F_BOLD,Size=UDim2.new(1,0,1,0),Text="v",TextColor3=UI.Colors.TextMuted,TextSize=11,Parent={12},}},
+			{16,"TextButton",{BackgroundTransparency=1,FontFace=UI.M_MED,Name="ValueBox",Parent={7},Position=UDim2.new(0,8,0,0),Size=UDim2.new(1,-12,1,0),Text="",TextColor3=UI.Colors.Text,TextSize=12,TextTruncate=Enum.TextTruncate.AtEnd,TextXAlignment=0,}},
+			{17,"TextButton",{AnchorPoint=Vector2.new(1,0.5),BackgroundColor3=UI.Colors.Surface3,BackgroundTransparency=0.35,BorderSizePixel=0,FontFace=UI.F_BOLD,Name="RightButton",Parent={7},Position=UDim2.new(1,-4,0.5,0),Size=UDim2.new(0,20,0,18),Text="...",TextColor3=UI.Colors.Text,TextSize=11,Visible=false,}},
+			{31,"UICorner",{CornerRadius=UDim.new(0,5),Parent={17},}},
+			{18,"TextButton",{BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="SettingsButton",Parent={7},Position=UDim2.new(1,-20,0,0),Size=UDim2.new(0,20,1,0),Text="",TextColor3=UI.Colors.Text,TextSize=14,Visible=false,}},
+			{19,"Frame",{BackgroundTransparency=1,Name="SoundPreview",Parent={7},Size=UDim2.new(1,0,1,0),Visible=false,}},
+			{20,"TextButton",{BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="ControlButton",Parent={19},Size=UDim2.new(0,22,1,0),Text="",TextColor3=UI.Colors.Text,TextSize=14,}},
+			{21,"ImageLabel",{AnchorPoint=Vector2.new(0.5,0.5),BackgroundTransparency=1,Image="rbxassetid://5642383285",ImageRectOffset=Vector2.new(144,16),ImageRectSize=Vector2.new(16,16),Name="Icon",Parent={20},Position=UDim2.new(0.5,0,0.5,0),ScaleType=4,Size=UDim2.new(0,14,0,14),}},
+			{22,"Frame",{BackgroundColor3=UI.Colors.Surface3,BorderSizePixel=0,Name="TimeLine",Parent={19},Position=UDim2.new(0,26,0.5,-2),Size=UDim2.new(1,-34,0,4),}},
+			{32,"UICorner",{CornerRadius=UDim.new(1,0),Parent={22},}},
+			{23,"Frame",{BackgroundColor3=UI.Colors.Accent,BorderSizePixel=0,Name="Slider",Parent={22},Position=UDim2.new(0,-4,0,-5),Size=UDim2.new(0,8,0,14),}},
+			{33,"UICorner",{CornerRadius=UDim.new(1,0),Parent={23},}},
+			{24,"TextButton",{AnchorPoint=Vector2.new(1,0.5),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="EditAttributeButton",Parent={1},Position=UDim2.new(1,-4,0.5,0),Size=UDim2.new(0,20,0,20),Text="",TextColor3=UI.Colors.Text,TextSize=14,}},
+			{25,"ImageLabel",{AnchorPoint=Vector2.new(0.5,0.5),BackgroundTransparency=1,Image="rbxassetid://5034718180",ImageColor3=UI.Colors.TextMuted,Name="Icon",Parent={24},Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(0,14,0,14),}},
+			{26,"TextButton",{AutoButtonColor=false,AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=UI.Colors.Surface3,BorderSizePixel=0,FontFace=UI.F_BOLD,Name="RowButton",Parent={1},Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(1,-16,0,20),Text="+ Add Attribute",TextColor3=UI.Colors.Text,TextSize=12,Visible=false,}},
+			{34,"UICorner",{CornerRadius=UDim.new(0,6),Parent={26},}},
 		})
 
 		local fullNameFrame = Lib.Frame.new()
+		fullNameFrame.Gui.BackgroundColor3 = UI.Colors.Surface2
+		UI.CushionStroke(fullNameFrame.Gui, UI.Colors.BezelTop, 0.4, 2)
 		local label = Lib.Label.new()
 		label.Parent = fullNameFrame.Gui
-		label.Position = UDim2.new(0,2,0,0)
-		label.Size = UDim2.new(1,-4,1,0)
+		label.Position = UDim2.new(0,6,0,0)
+		label.Size = UDim2.new(1,-12,1,0)
+		label.TextSize = 12
 		fullNameFrame.Visible = false
 		fullNameFrame.Parent = window.Gui
-		
-		-- transparency override intentionally disabled; property rows stay opaque
-
 
 		Properties.FullNameFrame = fullNameFrame
 		Properties.FullNameFrameAttach = Lib.AttachTo(fullNameFrame)
 	end
 
-	Properties.Init = function() -- TODO: MAKE BETTER
+	Properties.Init = function()
 		local guiItems = create({
 			{1,"Folder",{Name="Items",}},
-			{2,"Frame",{BackgroundColor3=Color3.fromRGB(26,26,32),BorderSizePixel=0,Name="ToolBar",Parent={1},Size=UDim2.new(1,0,0,26),}},
-			{3,"Frame",{BackgroundColor3=Color3.fromRGB(38,38,48),BorderColor3=Color3.fromRGB(20,20,26),BorderSizePixel=0,Name="SearchFrame",Parent={2},Position=UDim2.new(0,6,0,4),Size=UDim2.new(1,-12,0,18),}},
-			{4,"TextBox",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,ClearTextOnFocus=false,Font=Enum.Font.Gotham,Name="SearchBox",Parent={3},PlaceholderColor3=Color3.fromRGB(130,130,140),PlaceholderText="Search properties",Position=UDim2.new(0,8,0,0),Size=UDim2.new(1,-28,0,18),Text="",TextColor3=Color3.fromRGB(236,236,240),TextSize=12,TextXAlignment=0,}},
-			{5,"UICorner",{CornerRadius=UDim.new(0,6),Parent={3},}},
-			{12,"UIStroke",{Thickness=1,Parent={3},Color=Color3.fromRGB(54,54,66),Transparency=0.5}},
-			{6,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.12549020349979,0.12549020349979,0.12549020349979),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="Reset",Parent={3},Position=UDim2.new(1,-17,0,1),Size=UDim2.new(0,16,0,16),Text="",TextColor3=Color3.new(1,1,1),TextSize=14,}},
-			{7,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://5034718129",ImageColor3=Color3.new(0.39215686917305,0.39215686917305,0.39215686917305),Parent={6},Size=UDim2.new(0,16,0,16),}},
-			{8,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.12549020349979,0.12549020349979,0.12549020349979),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="Refresh",Parent={2},Position=UDim2.new(1,-20,0,1),Size=UDim2.new(0,18,0,18),Text="",TextColor3=Color3.new(1,1,1),TextSize=14,Visible=false,}},
-			{9,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://5642310344",Parent={8},Position=UDim2.new(0,3,0,3),Size=UDim2.new(0,12,0,12),}},
-			{10,"Frame",{BackgroundColor3=Color3.new(0.15686275064945,0.15686275064945,0.15686275064945),BorderSizePixel=0,Name="ScrollCorner",Parent={1},Position=UDim2.new(1,-16,1,-16),Size=UDim2.new(0,16,0,16),Visible=false,}},
-			{11,"Frame",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,ClipsDescendants=true,Name="List",Parent={1},Position=UDim2.new(0,0,0,27),Size=UDim2.new(1,0,1,-27),}},
+			{2,"Frame",{BackgroundColor3=UI.Colors.Surface1,BorderSizePixel=0,Name="ToolBar",Parent={1},Size=UDim2.new(1,0,0,TB_H),}},
+			{3,"Frame",{BackgroundColor3=UI.Colors.Surface0,BorderSizePixel=0,Name="SearchFrame",Parent={2},Position=UDim2.new(0,8,0,6),Size=UDim2.new(1,-16,0,24),}},
+			{4,"TextBox",{BackgroundTransparency=1,ClearTextOnFocus=false,FontFace=UI.F_MED,Name="SearchBox",Parent={3},PlaceholderColor3=UI.Colors.TextDim,PlaceholderText="Search properties...",Position=UDim2.new(0,10,0,0),Size=UDim2.new(1,-34,1,0),Text="",TextColor3=UI.Colors.Text,TextSize=12,TextXAlignment=0,}},
+			{5,"UICorner",{CornerRadius=UDim.new(0,8),Parent={3},}},
+			{6,"TextButton",{AutoButtonColor=false,AnchorPoint=Vector2.new(1,0.5),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="Reset",Parent={3},Position=UDim2.new(1,-5,0.5,0),Size=UDim2.new(0,18,0,18),Text="",TextColor3=UI.Colors.TextMuted,TextSize=14,}},
+			{7,"ImageLabel",{AnchorPoint=Vector2.new(0.5,0.5),BackgroundTransparency=1,Image="rbxassetid://5034718129",ImageColor3=UI.Colors.TextDim,Parent={6},Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(0,14,0,14),}},
+			{8,"TextButton",{AutoButtonColor=false,BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="Refresh",Parent={2},Position=UDim2.new(1,-20,0,1),Size=UDim2.new(0,18,0,18),Text="",TextColor3=UI.Colors.Text,TextSize=14,Visible=false,}},
+			{9,"ImageLabel",{BackgroundTransparency=1,Image="rbxassetid://5642310344",Parent={8},Position=UDim2.new(0,3,0,3),Size=UDim2.new(0,12,0,12),}},
+			{10,"Frame",{BackgroundColor3=UI.Colors.Surface0,BorderSizePixel=0,Name="ScrollCorner",Parent={1},Position=UDim2.new(1,-SB_W,1,-SB_W),Size=UDim2.new(0,SB_W,0,SB_W),Visible=false,}},
+			{11,"Frame",{BackgroundTransparency=1,ClipsDescendants=true,Name="List",Parent={1},Position=UDim2.new(0,0,0,TB_H),Size=UDim2.new(1,0,1,-TB_H),}},
 		})
+		UI.BindFocusWell(guiItems.ToolBar.SearchFrame, guiItems.ToolBar.SearchFrame.SearchBox)
 
 		-- Vars
 		categoryOrder =  API.CategoryOrder
@@ -13168,10 +13178,6 @@ local function main()
 		window = Lib.Window.new()
 		Properties.Window = window
 		window:SetTitle("Properties")
-
-		local propsScale = Instance.new("UIScale")
-		propsScale.Scale = 1.175
-		propsScale.Parent = window.GuiElems.Content
 
 		toolBar = guiItems.ToolBar
 		propsFrame = guiItems.List
@@ -13202,7 +13208,7 @@ local function main()
 		-- Init scrollbars
 		scrollV = Lib.ScrollBar.new()		
 		scrollV.WheelIncrement = 3
-		scrollV.Gui.Position = UDim2.new(1,-16,0,23)
+		scrollV.Gui.Position = UDim2.new(1,-SB_W,0,TB_H)
 		scrollV:SetScrollFrame(propsFrame)
 		scrollV.Scrolled:Connect(function()
 			Properties.Index = scrollV.Index
@@ -13212,13 +13218,12 @@ local function main()
 		scrollH = Lib.ScrollBar.new(true)
 		scrollH.Increment = 5
 		scrollH.WheelIncrement = 20
-		scrollH.Gui.Position = UDim2.new(0,0,1,-16)
+		scrollH.Gui.Position = UDim2.new(0,0,1,-SB_W)
 		scrollH.Scrolled:Connect(function()
 			Properties.Refresh()
 		end)
 
 		-- Setup Gui
-		window.GuiElems.Line.Position = UDim2.new(0,0,0,22)
 		toolBar.Parent = window.GuiElems.Content
 		propsFrame.Parent = window.GuiElems.Content
 		guiItems.ScrollCorner.Parent = window.GuiElems.Content
@@ -13341,80 +13346,77 @@ local function main()
 	}
 	
 	local function AddCheckbox(title, default)
-		local frame = Lib.Frame.new()
-		frame.Gui.Parent = ListFrame
-		frame.Gui.Transparency = 1
-		frame.Gui.Size = UDim2.new(1,0,0,20)
-		
-		local listlayout = Instance.new("UIListLayout")
-		listlayout.Parent = frame.Gui
-		listlayout.FillDirection = Enum.FillDirection.Horizontal
-		listlayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
-		listlayout.VerticalAlignment = Enum.VerticalAlignment.Center
-		listlayout.Padding = UDim.new(0, 10)
-		
-		-- Checkbox
-		local checkbox = Lib.Checkbox.new()
-		
-		checkbox.Gui.Parent = frame.Gui
-		checkbox.Gui.Size = UDim2.new(0,15,0,15)
-		
-		-- Label
+		local row = Instance.new("Frame")
+		row.BackgroundColor3 = UI.Colors.Surface2
+		row.BorderSizePixel = 0
+		row.Size = UDim2.new(1, 0, 0, 32)
+		row.Parent = ListFrame
+		UI.Corner(row, 8)
+		UI.Pad(row, 10, 10, 0, 0)
+
+		local checkbox = Lib.Checkbox.new(1)
+		checkbox.Gui.Parent = row
+		checkbox.Gui.AnchorPoint = Vector2.new(0, 0.5)
+		checkbox.Gui.Position = UDim2.new(0, 0, 0.5, 0)
+		checkbox.Gui.Size = UDim2.new(0, 18, 0, 18)
+
 		local label = Lib.Label.new()
-		
-		label.Gui.Parent = frame.Gui
-		label.Gui.Size = UDim2.new(1, 0,1, -15)
+		label.Gui.Parent = row
+		label.Gui.Position = UDim2.new(0, 28, 0, 0)
+		label.Gui.Size = UDim2.new(1, -28, 1, 0)
+		label.Gui.FontFace = UI.F_SEMI
+		label.Gui.TextSize = 12
 		label.Gui.Text = title
-		label.TextTruncate = Enum.TextTruncate.AtEnd
-		
+		label.Gui.TextTruncate = Enum.TextTruncate.AtEnd
+
 		checkbox:SetState(default)
-		
 		return checkbox
 	end
 	
 	local function AddTextbox(title, default, sizeX)
 		default = tostring(default)
-		local frame = Lib.Frame.new()
-		frame.Gui.Parent = ListFrame
-		frame.Gui.Transparency = 1
-		frame.Gui.Size = UDim2.new(1,0,0,20)
+		local row = Instance.new("Frame")
+		row.BackgroundColor3 = UI.Colors.Surface2
+		row.BorderSizePixel = 0
+		row.Size = UDim2.new(1, 0, 0, 34)
+		row.Parent = ListFrame
+		UI.Corner(row, 8)
+		UI.Pad(row, 10, 10, 0, 0)
 
-		local listlayout = Instance.new("UIListLayout")
-		listlayout.Parent = frame.Gui
-		listlayout.FillDirection = Enum.FillDirection.Horizontal
-		listlayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
-		listlayout.VerticalAlignment = Enum.VerticalAlignment.Center
-		listlayout.Padding = UDim.new(0, 10)
-
-		-- Textbox
-		local textbox = Instance.new("TextBox") -- replaced cuz why Moon make every inputs only work on mouse/pc users >:( 
-		textbox.BackgroundColor3 = Settings.Theme.TextBox
-		textbox.BorderColor3 = Settings.Theme.Outline3
-		textbox.ClearTextOnFocus = false
-		textbox.TextColor3 = Settings.Theme.Text
-		textbox.Font = Enum.Font.SourceSans
-		textbox.TextSize = 14
-		textbox.ZIndex = 2
-
-		textbox.Parent = frame.Gui
-		if sizeX and type(sizeX) == "number" then
-			textbox.Size = UDim2.new(0,sizeX,0,15)
-		else
-			textbox.Size = UDim2.new(0,45,0,15)
-		end
-		
-		frame.Gui.AutomaticSize = Enum.AutomaticSize.X
-		textbox.AutomaticSize = Enum.AutomaticSize.X
-
-		-- Label
 		local label = Lib.Label.new()
+		label.Gui.Parent = row
+		label.Gui.Position = UDim2.new(0, 0, 0, 0)
+		label.Gui.Size = UDim2.new(0.48, -8, 1, 0)
+		label.Gui.FontFace = UI.F_SEMI
+		label.Gui.TextSize = 12
+		label.Gui.Text = title
+		label.Gui.TextTruncate = Enum.TextTruncate.AtEnd
 
-		label.Parent = frame.Gui
-		label.Size = UDim2.new(1, 0,1, -15)
-		label.Text = title
-		label.TextTruncate = Enum.TextTruncate.AtEnd
+		local inputWell = Instance.new("Frame")
+		inputWell.BackgroundColor3 = UI.Colors.Surface0
+		inputWell.BorderSizePixel = 0
+		inputWell.AnchorPoint = Vector2.new(1, 0.5)
+		inputWell.Position = UDim2.new(1, 0, 0.5, 0)
+		inputWell.Size = UDim2.new(0.52, 0, 0, 24)
+		inputWell.ClipsDescendants = true
+		inputWell.Parent = row
+		UI.Corner(inputWell, 6)
 
+		local textbox = Instance.new("TextBox")
+		textbox.BackgroundTransparency = 1
+		textbox.BorderSizePixel = 0
+		textbox.ClipsDescendants = true
+		textbox.ClearTextOnFocus = false
+		textbox.TextColor3 = UI.Colors.Text
+		textbox.PlaceholderColor3 = UI.Colors.TextDim
+		textbox.FontFace = UI.M_SEMI
+		textbox.TextSize = 12
+		textbox.TextXAlignment = Enum.TextXAlignment.Left
+		textbox.Size = UDim2.new(1, -14, 1, 0)
+		textbox.Position = UDim2.new(0, 7, 0, 0)
 		textbox.Text = default
+		textbox.Parent = inputWell
+		UI.BindFocusWell(inputWell, textbox)
 
 		return {TextBox = textbox}
 	end
@@ -13422,49 +13424,29 @@ local function main()
 	SaveInstance.Init = function()
 		window = Lib.Window.new()
 		window:SetTitle("Save Instance")
-		window:Resize(350,350)
+		window:Resize(426, 424)
 		SaveInstance.Window = window
 		
-		-- ListFrame
-		
-		-- Fake ScrollBar dex, because its too advanced
 		ListFrame = Instance.new("ScrollingFrame")
 		ListFrame.Parent = window.GuiElems.Content
-		ListFrame.Size = UDim2.new(1, 0,1, -40)
+		ListFrame.Size = UDim2.new(1, 0, 1, -82)
 		ListFrame.Position = UDim2.new(0, 0, 0, 0)
-		ListFrame.Transparency = 1
+		ListFrame.BackgroundTransparency = 1
 		ListFrame.CanvasSize = UDim2.new(0,0,0,0)
 		ListFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
-		ListFrame.ScrollBarThickness = 16
+		ListFrame.ScrollBarThickness = 5
 		ListFrame.BottomImage = ""
 		ListFrame.TopImage = ""
-		ListFrame.ScrollBarImageColor3 = Color3.fromRGB(70, 70, 70)
-		ListFrame.ScrollBarImageTransparency = 0
+		ListFrame.ScrollBarImageColor3 = UI.Colors.SurfaceHover
+		ListFrame.ScrollBarImageTransparency = 0.2
 		ListFrame.ZIndex = 2
 		ListFrame.BorderSizePixel = 0
 		
-		local scrollbar = Lib.ScrollBar.new()
-		scrollbar.Gui.Parent = window.GuiElems.Content
-		scrollbar.Gui.Size = UDim2.new(1, 0,1, -40)
-		scrollbar.Gui.Up.ZIndex = 3
-		scrollbar.Gui.Down.ZIndex = 3
-		
-		local function updateScrollbarVisibility()
-			scrollbar.Gui.Visible = ListFrame.AbsoluteCanvasSize.Y > ListFrame.AbsoluteWindowSize.Y
-		end
-		ListFrame:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(updateScrollbarVisibility)
-		ListFrame:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(updateScrollbarVisibility)
-		
 		local ListLayout = Instance.new("UIListLayout")
 		ListLayout.Parent = ListFrame
-		ListLayout.Padding = UDim.new(0, 5)
+		ListLayout.Padding = UDim.new(0, 6)
 		
-		local Padding = Instance.new("UIPadding")
-		Padding.Parent = ListFrame
-		Padding.PaddingBottom = UDim.new(0, 5)
-		Padding.PaddingLeft = UDim.new(0, 10)
-		Padding.PaddingRight = UDim.new(0, 10)
-		Padding.PaddingTop = UDim.new(0, 5)
+		UI.Pad(ListFrame, 10, 12, 10, 10)
 		
 		-- Options
 		
@@ -13538,34 +13520,34 @@ local function main()
 		end)
 		
 		
-		-- Decompile buttons below
+		-- Bottom action tray
+		local actionTray = Instance.new("Frame")
+		actionTray.BackgroundColor3 = UI.Colors.Surface2
+		actionTray.BorderSizePixel = 0
+		actionTray.Size = UDim2.new(1, 0, 0, 80)
+		actionTray.Position = UDim2.new(0, 0, 1, -80)
+		actionTray.Parent = window.GuiElems.Content
+
 		local FilenameTextBox = Lib.ViewportTextBox.new()
-		FilenameTextBox.Gui.Parent = window.GuiElems.Content
-		FilenameTextBox.Size = UDim2.new(1,0, 0,20)
-		FilenameTextBox.Position = UDim2.new(0,0, 1,-40)
-		
-		local textpadding = Instance.new("UIPadding")
-		textpadding.Parent = FilenameTextBox.Gui
-		textpadding.PaddingLeft = UDim.new(0, 5)
-		textpadding.PaddingRight = UDim.new(0, 5)
-		
-		local BackgroundButton = Lib.Frame.new()
-		BackgroundButton.Gui.Parent = window.GuiElems.Content
-		BackgroundButton.Size = UDim2.new(1,0, 0,20)
-		BackgroundButton.Position = UDim2.new(0,0, 1,-20)
-		
-		local LabelButton = Lib.Label.new()
-		LabelButton.Gui.Parent = window.GuiElems.Content
-		LabelButton.Size = UDim2.new(1,0, 0,20)
-		LabelButton.Position = UDim2.new(0,0, 1,-20)
-		LabelButton.Gui.Text = "Save"
-		LabelButton.Gui.TextXAlignment = Enum.TextXAlignment.Center
-		
+		FilenameTextBox.Gui.Parent = actionTray
+		FilenameTextBox.Size = UDim2.new(1, -20, 0, 28)
+		FilenameTextBox.Position = UDim2.new(0, 10, 0, 8)
+		FilenameTextBox.TextBox.FontFace = UI.M_MED
+		FilenameTextBox.TextBox.TextSize = 12
+
 		local Button = Instance.new("TextButton")
-		Button.Parent = BackgroundButton.Gui
-		Button.Size = UDim2.new(1,0, 1,0)
-		Button.Position = UDim2.new(0,0, 0,0)
-		Button.Transparency = 1
+		Button.Parent = actionTray
+		Button.AutoButtonColor = false
+		Button.BorderSizePixel = 0
+		Button.BackgroundColor3 = UI.Colors.Accent
+		Button.Size = UDim2.new(1, -20, 0, 30)
+		Button.Position = UDim2.new(0, 10, 0, 42)
+		Button.FontFace = UI.F_BOLD
+		Button.TextSize = 13
+		Button.TextColor3 = UI.Colors.White
+		Button.Text = "Save Place"
+		UI.Corner(Button, 8)
+		UI.BindSurface(Button, UI.Colors.Accent, UI.Colors.AccentHover, UI.Colors.AccentPress)
 		
 		FilenameTextBox.TextBox.Text = fileName
 		resolvePlaceNameAsync(function(resolvedName)
@@ -13809,94 +13791,95 @@ local function main()
 	ScriptViewer.Init = function()
 		window = Lib.Window.new()
 		window:SetTitle("Notepad")
-		window:Resize(500,400)
+		window:Resize(560,420)
 		ScriptViewer.Window = window
 
-		codeFrame = Lib.CodeFrame.new()
-		codeFrame.Frame.Position = UDim2.new(0,0,0,20)
-		codeFrame.Frame.Size = UDim2.new(1,0,1,-40)
-		codeFrame.Frame.Parent = window.GuiElems.Content
-		
-		local copy = Instance.new("TextButton",window.GuiElems.Content)
-		copy.BackgroundTransparency = 1
-		copy.Size = UDim2.new(0.33,0,0,20)
-		copy.Position = UDim2.new(0,0,0,0)
-		copy.Text = "Copy to Clipboard"
-		
-		if env.setclipboard then
-			copy.TextColor3 = Color3.new(1,1,1)
-			copy.Interactable = true
-		else
-			copy.TextColor3 = Color3.new(0.5,0.5,0.5)
-			copy.Interactable = false
+		local topBar = Instance.new("Frame", window.GuiElems.Content)
+		topBar.BackgroundColor3 = UI.Colors.Surface1
+		topBar.BorderSizePixel = 0
+		topBar.Position = UDim2.new(0, 0, 0, 0)
+		topBar.Size = UDim2.new(1, 0, 0, 36)
+		UI.Pad(topBar, 8, 8, 6, 6)
+
+		local topLayout = Instance.new("UIListLayout", topBar)
+		topLayout.FillDirection = Enum.FillDirection.Horizontal
+		topLayout.Padding = UDim.new(0, 6)
+		topLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+		local function makeTopBtn(text, enabled, order)
+			local b = Instance.new("TextButton", topBar)
+			b.AutoButtonColor = false
+			b.BorderSizePixel = 0
+			b.BackgroundColor3 = enabled and UI.Colors.Surface3 or UI.Colors.Surface2
+			b.Size = UDim2.new(0.333, -4, 1, 0)
+			b.FontFace = UI.F_BOLD
+			b.TextSize = 12
+			b.Text = text
+			b.TextColor3 = enabled and UI.Colors.Text or UI.Colors.TextDim
+			b.Interactable = enabled
+			b.LayoutOrder = order
+			UI.Corner(b, 7)
+			if enabled then
+				UI.BindSurface(b, UI.Colors.Surface3, UI.Colors.SurfaceHover, UI.Colors.SurfacePress)
+			end
+			return b
 		end
 
+		local copy = makeTopBtn("Copy to Clipboard", env.setclipboard ~= nil, 1)
 		copy.MouseButton1Click:Connect(function()
 			if not env.setclipboard then return end
 			local source = codeFrame:GetText()
 			env.setclipboard(source)
 		end)
 
-		local save = Instance.new("TextButton",window.GuiElems.Content)
-		save.BackgroundTransparency = 1
-		save.Size = UDim2.new(0.33,0,0,20)
-		save.Position = UDim2.new(0.33,0,0,0)
-		save.Text = "Save to File"
-		save.TextColor3 = Color3.new(1,1,1)
-		
-		if env.writefile then
-			save.TextColor3 = Color3.new(1,1,1)
-			save.Interactable = true
-		else
-			save.TextColor3 = Color3.new(0.5,0.5,0.5)
-			--save.Interactable = false
-		end
-
+		local save = makeTopBtn("Save to File", env.writefile ~= nil, 2)
 		save.MouseButton1Click:Connect(function()
 			local source = codeFrame:GetText()
 			local filename = "Place_"..game.PlaceId.."_Script_"..os.time()..".txt"
-
 			Lib.SaveAsPrompt(filename,source)
-			--env.writefile(filename,source)
 		end)
-		
-		dumpbtn = Instance.new("TextButton",window.GuiElems.Content)
-		dumpbtn.BackgroundTransparency = 1
-		dumpbtn.Position = UDim2.new(0.7,0,0,0)
-		dumpbtn.Size = UDim2.new(0.3,0,0,20)
-		dumpbtn.Text = "Dump Functions"
-		dumpbtn.TextColor3 = Color3.new(0.5,0.5,0.5)
-		
-		if env.getgc then
-			dumpbtn.TextColor3 = Color3.new(1,1,1)
-			dumpbtn.Interactable = true
-		else
-			dumpbtn.TextColor3 = Color3.new(0.5,0.5,0.5)
-			dumpbtn.Interactable = false
-		end
 
+		dumpbtn = makeTopBtn("Dump Functions", env.getgc ~= nil, 3)
 		dumpbtn.MouseButton1Click:Connect(function()
 			if PreviousScr ~= nil then
 				pcall(ScriptViewer.DumpFunctions, PreviousScr)
 			end
 		end)
-		
-		-- Buttons below the editor
-		
-		
-		execute = Instance.new("TextButton",window.GuiElems.Content)
-		execute.BackgroundTransparency = 1
-		execute.Size = UDim2.new(0.5,0,0,20)
-		execute.Position = UDim2.new(0,0,1,-20)
+
+		local editorWell = Instance.new("Frame", window.GuiElems.Content)
+		editorWell.BackgroundColor3 = UI.Colors.Surface0
+		editorWell.BorderSizePixel = 0
+		editorWell.ClipsDescendants = true
+		editorWell.Position = UDim2.new(0, 8, 0, 38)
+		editorWell.Size = UDim2.new(1, -16, 1, -86)
+		UI.Corner(editorWell, 8)
+
+		codeFrame = Lib.CodeFrame.new()
+		codeFrame.Frame.Position = UDim2.new(0,0,0,0)
+		codeFrame.Frame.Size = UDim2.new(1,0,1,0)
+		codeFrame.Frame.Parent = editorWell
+
+		-- Bottom action bar
+		local bottomBar = Instance.new("Frame", window.GuiElems.Content)
+		bottomBar.BackgroundColor3 = UI.Colors.Surface1
+		bottomBar.BorderSizePixel = 0
+		bottomBar.Position = UDim2.new(0, 0, 1, -44)
+		bottomBar.Size = UDim2.new(1, 0, 0, 44)
+
+		execute = Instance.new("TextButton", bottomBar)
+		execute.AutoButtonColor = false
+		execute.BorderSizePixel = 0
+		execute.BackgroundColor3 = env.loadstring and UI.Colors.Success or UI.Colors.Surface2
+		execute.Size = UDim2.new(1, -96, 0, 30)
+		execute.Position = UDim2.new(0, 8, 0, 7)
+		execute.FontFace = UI.F_BOLD
+		execute.TextSize = 13
 		execute.Text = "Execute"
-		execute.TextColor3 = Color3.new(1,1,1)
-		
+		execute.TextColor3 = env.loadstring and UI.Colors.White or UI.Colors.TextDim
+		execute.Interactable = env.loadstring ~= nil
+		UI.Corner(execute, 8)
 		if env.loadstring then
-			execute.TextColor3 = Color3.new(1,1,1)
-			execute.Interactable = true
-		else
-			execute.TextColor3 = Color3.new(0.5,0.5,0.5)
-			execute.Interactable = false
+			UI.BindSurface(execute, UI.Colors.Success, UI.Colors.SuccessHover, UI.Colors.SuccessPress)
 		end
 
 		execute.MouseButton1Click:Connect(function()
@@ -13913,12 +13896,18 @@ local function main()
 			end
 		end)
 
-		clear = Instance.new("TextButton",window.GuiElems.Content)
-		clear.BackgroundTransparency = 1
-		clear.Size = UDim2.new(0.5,0,0,20)
-		clear.Position = UDim2.new(0.5,0,1,-20)
+		clear = Instance.new("TextButton", bottomBar)
+		clear.AutoButtonColor = false
+		clear.BorderSizePixel = 0
+		clear.BackgroundColor3 = UI.Colors.Surface3
+		clear.Size = UDim2.new(0, 72, 0, 30)
+		clear.Position = UDim2.new(1, -80, 0, 7)
+		clear.FontFace = UI.F_BOLD
+		clear.TextSize = 12
 		clear.Text = "Clear"
-		clear.TextColor3 = Color3.new(1,1,1)
+		clear.TextColor3 = UI.Colors.Text
+		UI.Corner(clear, 8)
+		UI.BindSurface(clear, UI.Colors.Surface3, UI.Colors.SurfaceHover, UI.Colors.SurfacePress)
 
 		clear.MouseButton1Click:Connect(function()
 			codeFrame:SetText("")
@@ -14018,51 +14007,51 @@ DefaultSettings = (function()
 			NumberRounding = 3,
 			ShowAttributes = true,
 			MaxAttributes = 50,
-			ScaleType = 0 -- 0 Full Name Shown, 1 Equal Halves
+			ScaleType = 1 -- 0 Full Name Shown, 1 Equal/Fitted Halves (prevents right-edge overflow)
 		},
 		Theme = {
 			_Recurse = true,
-			Main1 = rgb(30,30,36),
-			Main2 = rgb(22,22,28),
-			Outline1 = rgb(38,38,46), -- Mainly frames
-			Outline2 = rgb(56,56,66), -- Mainly button
-			Outline3 = rgb(24,24,30), -- Mainly textbox
-			TextBox = rgb(30,30,38),
-			Menu = rgb(26,26,32),
-			ListSelection = rgb(10,132,255),
-			Button = rgb(42,42,52),
-			ButtonHover = rgb(58,60,72),
-			ButtonPress = rgb(30,30,38),
-			Highlight = rgb(74,78,92),
-			Text = rgb(236,236,240),
-			PlaceholderText = rgb(120,124,136),
-			Important = rgb(255,80,86),
+			Main1 = UI.Colors.Surface2,
+			Main2 = UI.Colors.Surface1,
+			Outline1 = UI.Colors.BezelMid,
+			Outline2 = UI.Colors.Surface3,
+			Outline3 = UI.Colors.Surface0,
+			TextBox = UI.Colors.Surface0,
+			Menu = UI.Colors.Surface2,
+			ListSelection = UI.Colors.Accent,
+			Button = UI.Colors.Surface3,
+			ButtonHover = UI.Colors.SurfaceHover,
+			ButtonPress = UI.Colors.SurfacePress,
+			Highlight = UI.Colors.AccentSoft,
+			Text = UI.Colors.Text,
+			PlaceholderText = UI.Colors.TextMuted,
+			Important = UI.Colors.Danger,
 			ExplorerIconMap = "",
 			MiscIconMap = "",
 			Syntax = {
-				Text = rgb(204,204,204),
-				Background = rgb(36,36,36),
+				Text = rgb(226,228,240),
+				Background = UI.Colors.Surface0,
 				Selection = rgb(255,255,255),
-				SelectionBack = rgb(11,90,175),
-				Operator = rgb(204,204,204),
-				Number = rgb(255,198,0),
-				String = rgb(173,241,149),
-				Comment = rgb(102,102,102),
-				Keyword = rgb(248,109,124),
-				Error = rgb(255,0,0),
-				FindBackground = rgb(141,118,0),
-				MatchingWord = rgb(85,85,85),
-				BuiltIn = rgb(132,214,247),
-				CurrentLine = rgb(45,50,65),
-				LocalMethod = rgb(253,251,172),
-				LocalProperty = rgb(97,161,241),
-				Nil = rgb(255,198,0),
-				Bool = rgb(255,198,0),
-				Function = rgb(248,109,124),
-				Local = rgb(248,109,124),
-				Self = rgb(248,109,124),
-				FunctionName = rgb(253,251,172),
-				Bracket = rgb(204,204,204)
+				SelectionBack = rgb(66,62,158),
+				Operator = rgb(186,190,214),
+				Number = rgb(246,196,92),
+				String = rgb(138,228,166),
+				Comment = rgb(104,108,132),
+				Keyword = rgb(246,118,144),
+				Error = rgb(246,84,96),
+				FindBackground = rgb(126,102,30),
+				MatchingWord = rgb(62,64,88),
+				BuiltIn = rgb(124,206,252),
+				CurrentLine = rgb(26,26,38),
+				LocalMethod = rgb(252,226,142),
+				LocalProperty = rgb(146,158,255),
+				Nil = rgb(246,196,92),
+				Bool = rgb(246,196,92),
+				Function = rgb(246,118,144),
+				Local = rgb(246,118,144),
+				Self = rgb(246,118,144),
+				FunctionName = rgb(252,226,142),
+				Bracket = rgb(186,190,214)
 			},
 		},
 		Window = {
@@ -14085,6 +14074,7 @@ DefaultSettings = (function()
 			AllowTeleport = false, -- security: AI can teleport player
 		},
 		ClassIcon = "NewDark",
+		UIThemeVersion = 3,
 		-- What available icons:
 		-- > Vanilla3
 		-- > Old
@@ -14652,8 +14642,12 @@ Main = (function()
 				end
 
 				local deserializedData = recur(decoded)
+				local isOldTheme = deserializedData.UIThemeVersion ~= DefaultSettings.UIThemeVersion
 				local function mergeSettings(target, source)
 					for k, v in pairs(source) do
+						if isOldTheme and k == "Theme" then
+							continue
+						end
 						if type(v) == "table" and type(target[k]) == "table" and typeof(target[k]) == "table" then
 							mergeSettings(target[k], v)
 						else
@@ -14662,6 +14656,11 @@ Main = (function()
 					end
 				end
 				mergeSettings(Settings, deserializedData)
+				if isOldTheme then
+					Settings.Properties.ScaleType = DefaultSettings.Properties.ScaleType
+					Settings.UIThemeVersion = DefaultSettings.UIThemeVersion
+					pcall(Main.SaveSettings)
+				end
 
 			else
 				warn("failed to decode settings json")
@@ -14990,32 +14989,32 @@ Main = (function()
 
 	Main.ShowGui = Main.SecureGui
 
-	Main.CreateIntro = function(initStatus) -- TODO: Must theme and show errors
+	Main.CreateIntro = function(initStatus)
 		local gui = create({
-			{1,"ScreenGui",{Name="Intro",}},
-			{2,"Frame",{Active=true,BackgroundColor3=Color3.fromRGB(22,22,28),BorderSizePixel=0,Name="Main",Parent={1},Position=UDim2.new(0.5,-175,0.5,-100),Size=UDim2.new(0,350,0,200),}},
+			{1,"ScreenGui",{Name="Intro",ZIndexBehavior=Enum.ZIndexBehavior.Sibling,}},
+			{2,"Frame",{Active=true,BackgroundColor3=UI.Colors.Surface1,BorderSizePixel=0,Name="Main",Parent={1},Position=UDim2.new(0.5,-180,0.5,-98),Size=UDim2.new(0,360,0,196),ZIndex=2,}},
 			{100,"UICorner",{CornerRadius=UDim.new(0,14),Parent={2},}},
-			{101,"UIStroke",{ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Color=Color3.fromRGB(50,50,62),Thickness=1,Transparency=0.4,Parent={2},}},
-			{3,"Frame",{BackgroundColor3=Color3.fromRGB(30,30,36),BorderSizePixel=0,ClipsDescendants=true,Name="Holder",Parent={2},Size=UDim2.new(1,0,1,0),}},
+			{3,"Frame",{BackgroundColor3=UI.Colors.Surface1,BorderSizePixel=0,ClipsDescendants=true,Name="Holder",Parent={2},Size=UDim2.new(1,0,1,0),ZIndex=3,}},
 			{102,"UICorner",{CornerRadius=UDim.new(0,14),Parent={3},}},
-			{4,"UIGradient",{Parent={3},Rotation=30,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1,0),NumberSequenceKeypoint.new(1,1,0),}),}},
-			{5,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=Enum.Font.GothamBlack,Name="Title",Parent={3},Position=UDim2.new(0,-190,0,20),Size=UDim2.new(0,140,0,48),Text="Dex",TextColor3=Color3.fromRGB(236,236,240),TextSize=44,TextTransparency=1,TextXAlignment=0,}},
-			{6,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=Enum.Font.GothamMedium,Name="Desc",Parent={3},Position=UDim2.new(0,-230,0,66),Size=UDim2.new(0,220,0,22),Text="Ultimate Debugging Suite",TextColor3=Color3.fromRGB(200,200,210),TextSize=16,TextTransparency=1,TextXAlignment=0,}},
-			{7,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=Enum.Font.GothamMedium,Name="StatusText",Parent={3},Position=UDim2.new(0,0,0,110),Size=UDim2.new(1,0,0,20),Text="Fetching API",TextColor3=Color3.fromRGB(200,200,210),TextSize=13,TextTransparency=1,TextXAlignment=2,}},
-			{8,"Frame",{BackgroundColor3=Color3.fromRGB(46,46,58),BorderSizePixel=0,Name="ProgressBar",Parent={3},Position=UDim2.new(0.5,-50,0,148),Size=UDim2.new(0,0,0,4),}},
+			{4,"UIGradient",{Parent={3},Rotation=135,Color=ColorSequence.new(UI.Colors.ShellTop,UI.Colors.ShellBot),Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1,0),NumberSequenceKeypoint.new(1,1,0),}),}},
+			{5,"TextLabel",{BackgroundTransparency=1,FontFace=UI.F_EXTRA,Name="Title",Parent={3},Position=UDim2.new(0,-160,0,22),Size=UDim2.new(0,160,0,46),Text="Dex",TextColor3=UI.Colors.Text,TextSize=40,TextTransparency=1,TextXAlignment=0,ZIndex=5,}},
+			{6,"TextLabel",{BackgroundTransparency=1,FontFace=UI.F_SEMI,Name="Desc",Parent={3},Position=UDim2.new(0,-220,0,68),Size=UDim2.new(0,240,0,20),Text="Obsidian Debugging Suite",TextColor3=UI.Colors.TextMuted,TextSize=14,TextTransparency=1,TextXAlignment=0,ZIndex=5,}},
+			{7,"TextLabel",{BackgroundTransparency=1,FontFace=UI.F_SEMI,Name="StatusText",Parent={3},Position=UDim2.new(0,0,0,114),Size=UDim2.new(1,0,0,18),Text="Fetching API",TextColor3=UI.Colors.TextMuted,TextSize=12,TextTransparency=1,TextXAlignment=2,ZIndex=5,}},
+			{8,"Frame",{BackgroundColor3=UI.Colors.Surface0,BorderSizePixel=0,Name="ProgressBar",Parent={3},Position=UDim2.new(0.5,-70,0,144),Size=UDim2.new(0,0,0,5),ZIndex=5,}},
 			{103,"UICorner",{CornerRadius=UDim.new(1,0),Parent={8},}},
-			{9,"Frame",{BackgroundColor3=Color3.fromRGB(10,132,255),BorderSizePixel=0,Name="Bar",Parent={8},Size=UDim2.new(0,0,1,0),}},
+			{9,"Frame",{BackgroundColor3=UI.Colors.Accent,BorderSizePixel=0,Name="Bar",Parent={8},Size=UDim2.new(0,0,1,0),ZIndex=6,}},
 			{104,"UICorner",{CornerRadius=UDim.new(1,0),Parent={9},}},
-			{10,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://2764171053",ImageColor3=Color3.fromRGB(30,30,36),ImageTransparency=1,Parent={8},ScaleType=1,Size=UDim2.new(1,0,1,0),SliceCenter=Rect.new(2,2,254,254),}},
-			{11,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=Enum.Font.Gotham,Name="Creator",Parent={2},Position=UDim2.new(1,-130,1,-24),Size=UDim2.new(0,120,0,18),Text="Developed by Perfectus.",TextColor3=Color3.fromRGB(180,180,190),TextSize=12,TextXAlignment=1,}},
+			{10,"ImageLabel",{BackgroundTransparency=1,Image="",ImageTransparency=1,Parent={8},Size=UDim2.new(1,0,1,0),}},
+			{11,"TextLabel",{BackgroundTransparency=1,FontFace=UI.F_MED,Name="Creator",Parent={2},Position=UDim2.new(1,-148,1,-24),Size=UDim2.new(0,136,0,16),Text="Developed by Perfectus.",TextColor3=UI.Colors.TextDim,TextSize=11,TextXAlignment=1,ZIndex=6,}},
 			{12,"UIGradient",{Parent={11},Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1,0),NumberSequenceKeypoint.new(1,1,0),}),}},
-			{13,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=Enum.Font.GothamBold,Name="Version",Parent={2},Position=UDim2.new(1,-130,1,-42),Size=UDim2.new(0,120,0,18),Text=Main.Version,TextColor3=Color3.fromRGB(200,200,210),TextSize=13,TextXAlignment=1,}},
+			{13,"TextLabel",{BackgroundTransparency=1,FontFace=UI.M_BOLD,Name="Version",Parent={2},Position=UDim2.new(1,-148,1,-42),Size=UDim2.new(0,136,0,16),Text="v"..Main.Version,TextColor3=UI.Colors.Accent,TextSize=12,TextXAlignment=1,ZIndex=6,}},
 			{14,"UIGradient",{Parent={13},Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1,0),NumberSequenceKeypoint.new(1,1,0),}),}},
-			{15,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Image="rbxassetid://1427967925",Name="Outlines",Parent={2},Position=UDim2.new(0,-5,0,-5),ScaleType=1,Size=UDim2.new(1,10,1,10),SliceCenter=Rect.new(6,6,25,25),TileSize=UDim2.new(0,20,0,20),ImageTransparency=1,}},
+			{15,"ImageLabel",{BackgroundTransparency=1,BorderSizePixel=0,Image="",Name="Outlines",Parent={2},Size=UDim2.new(1,0,1,0),ImageTransparency=1,Visible=false,}},
 			{16,"UIGradient",{Parent={15},Rotation=-30,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1,0),NumberSequenceKeypoint.new(1,1,0),}),}},
-			{17,"UIGradient",{Parent={2},Rotation=-30,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1,0),NumberSequenceKeypoint.new(1,1,0),}),}},
+			{17,"UIGradient",{Parent={2},Rotation=135,Color=ColorSequence.new(UI.Colors.ShellTop,UI.Colors.ShellBot),Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1,0),NumberSequenceKeypoint.new(1,1,0),}),}},
 			{18,"UIDragDetector", {Parent={2}}}
 		})
+		UI.AttachBezel(gui.Main, 14, 3, 25)
 		Main.ShowGui(gui)
 		local backGradient = gui.Main.UIGradient
 		local outlinesGradient = gui.Main.Outlines.UIGradient
@@ -15106,8 +15105,8 @@ Main = (function()
 			fastwait(0.35)
 			if isClosed or not gui.Parent then return end
 
-			tweenS:Create(statusText,progressTI,{Position = UDim2.new(0,0,0,124), TextTransparency = 0}):Play()
-			tweenS:Create(progressBar,progressTI,{Position = UDim2.new(0.5,-50,0,148), Size = UDim2.new(0,100,0,4)}):Play()
+			tweenS:Create(statusText,progressTI,{Position = UDim2.new(0,0,0,118), TextTransparency = 0}):Play()
+			tweenS:Create(progressBar,progressTI,{Position = UDim2.new(0.5,-70,0,144), Size = UDim2.new(0,140,0,5)}):Play()
 		end)
 
 		local function setProgress(text,n)
@@ -15180,12 +15179,17 @@ Main = (function()
 			app.Main.Icon.Image = ""
 		end
 
-		local appTweenInfo = TweenInfo.new(0.18,Enum.EasingStyle.Quart,Enum.EasingDirection.Out)
+		local appTweenInfo = UI.TI_FAST
+		local activeDot = app.Main:FindFirstChild("ActiveDot")
 
 		local function updateState()
-			local targetTrans = data.Open and 0 or (Lib.CheckMouseInGui(app.Main) and 0 or 1)
-			local targetColor = data.Open and Settings.Theme.ButtonHover or Settings.Theme.Button
+			local isHover = Lib.CheckMouseInGui(app.Main)
+			local targetTrans = data.Open and 0 or (isHover and 0 or 0.35)
+			local targetColor = data.Open and UI.Colors.AccentSoft or (isHover and UI.Colors.SurfaceHover or UI.Colors.Surface2)
 			service.TweenService:Create(app.Main,appTweenInfo,{BackgroundTransparency = targetTrans, BackgroundColor3 = targetColor}):Play()
+			if activeDot then
+				service.TweenService:Create(activeDot,appTweenInfo,{BackgroundTransparency = data.Open and 0 or 1}):Play()
+			end
 		end
 
 		local function enable(silent)
@@ -15210,22 +15214,20 @@ Main = (function()
 
 		updateState()
 
-		local ySize = service.TextService:GetTextSize(data.Name,14,Enum.Font.SourceSans,Vector2.new(62,999999)).Y
-		app.Main.Size = UDim2.new(1,0,0,math.clamp(46+ySize,60,74))
+		app.Main.Size = UDim2.new(1,0,1,0)
 		app.Main.AppName.Text = data.Name
 
 		app.Main.InputBegan:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-				service.TweenService:Create(app.Main,appTweenInfo,{BackgroundTransparency = 0, BackgroundColor3 = Settings.Theme.ButtonHover}):Play()
+				local targetCol = data.Open and UI.Colors.Accent or UI.Colors.SurfaceHover
+				service.TweenService:Create(app.Main,appTweenInfo,{BackgroundTransparency = 0, BackgroundColor3 = targetCol}):Play()
 			end
 		end)
 
 
 		app.Main.InputEnded:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-				local targetTrans = data.Open and 0 or 1
-				local targetColor = data.Open and Settings.Theme.ButtonHover or Settings.Theme.Button
-				service.TweenService:Create(app.Main,appTweenInfo,{BackgroundTransparency = targetTrans, BackgroundColor3 = targetColor}):Play()
+				updateState()
 			end
 		end)
 
@@ -15241,7 +15243,8 @@ Main = (function()
 
 		app.Visible = true
 		app.Parent = Main.AppsContainer
-		Main.AppsFrame.CanvasSize = UDim2.new(0,0,0,Main.AppsContainerGrid.AbsoluteCellCount.Y*82 + 8)
+		local rows = math.max(1, Main.AppsContainerGrid.AbsoluteCellCount.Y)
+		Main.AppsFrame.CanvasSize = UDim2.new(0,0,0,rows * 82 + 16)
 
 		control.Enable = enable
 		control.Disable = disable
@@ -15252,13 +15255,18 @@ Main = (function()
 	Main.SetMainGuiOpen = function(val)
 		Main.MainGuiOpen = val
 
-		Main.MainGui.OpenButton.Text = val and "Close" or "Dex"
-		if val then Main.MainGui.OpenButton.MainFrame.Visible = true end
-		Main.MainGui.OpenButton.MainFrame:TweenSize(
-			val and UDim2.new(0,260,0,220) or UDim2.new(0,0,0,0),
+		local openBtn = Main.MainGui.OpenButton
+		openBtn.Text = val and "Close" or "Dex"
+		local dot = openBtn:FindFirstChild("StatusDot")
+		if dot then
+			UI.Tween(dot, { BackgroundColor3 = val and UI.Colors.Gold or UI.Colors.Accent }, UI.TI_FAST)
+		end
+		if val then openBtn.MainFrame.Visible = true end
+		openBtn.MainFrame:TweenSize(
+			val and UDim2.new(0,286,0,286) or UDim2.new(0,0,0,0),
 			Enum.EasingDirection.Out,
-			Enum.EasingStyle.Quart,
-			0.28,
+			Enum.EasingStyle.Quint,
+			0.22,
 			true
 		)
 
@@ -15268,13 +15276,12 @@ Main = (function()
 			local startTime = tick()
 			Main.MainGuiCloseTime = startTime
 			coroutine.wrap(function()
-				Lib.FastWait(0.28)
+				Lib.FastWait(0.22)
 				if not Main.MainGuiOpen and startTime == Main.MainGuiCloseTime then Main.MainGui.OpenButton.MainFrame.Visible = false end
 			end)()
 		else
 			Main.MainGuiMouseEvent = service.UserInputService.InputBegan:Connect(function(input)
 				if (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) and not Lib.CheckMouseInGui(Main.MainGui.OpenButton) and not Lib.CheckMouseInGui(Main.MainGui.OpenButton.MainFrame) then
-
 					Main.SetMainGuiOpen(false)
 				end
 			end)
@@ -15296,14 +15303,14 @@ Main = (function()
 		AI.ApiKeyBox = nil
 		AI.SessionCancelled = false
 
-		local ThemeText = Color3.fromRGB(236,236,240)
-		local ThemeSubtle = Color3.fromRGB(170,170,180)
-		local ThemeAccent = Color3.fromRGB(10,132,255)
-		local ThemeUserBg = Color3.fromRGB(10,132,255)
-		local ThemeBotBg = Color3.fromRGB(36,36,44)
-		local ThemeToolBg = Color3.fromRGB(28,28,36)
-		local ThemeBg = Color3.fromRGB(22,22,28)
-		local ThemeInputBg = Color3.fromRGB(32,32,40)
+		local ThemeText = UI.Colors.Text
+		local ThemeSubtle = UI.Colors.TextMuted
+		local ThemeAccent = UI.Colors.Accent
+		local ThemeUserBg = UI.Colors.Accent
+		local ThemeBotBg = UI.Colors.Surface2
+		local ThemeToolBg = UI.Colors.Surface0
+		local ThemeBg = UI.Colors.Surface1
+		local ThemeInputBg = UI.Colors.Surface0
 
 		local Models = {
 			{Id = "gemini-3.6-flash", Label = "Gemini 3.6 Flash (High Thinking)"},
@@ -16095,15 +16102,15 @@ Guidelines:
 
 			local label = Instance.new("TextLabel")
 			label.BackgroundTransparency = 1
-			label.Font = Enum.Font.Gotham
-			label.TextSize = 14
+			label.FontFace = UI.F_MED
+			label.TextSize = 13
 			label.TextWrapped = true
 			label.RichText = true
 			label.TextXAlignment = Enum.TextXAlignment.Left
 			label.TextYAlignment = Enum.TextYAlignment.Top
 			label.AutomaticSize = Enum.AutomaticSize.Y
-			label.Size = UDim2.new(1,-16,0,0)
-			label.Position = UDim2.new(0,8,0,6)
+			label.Size = UDim2.new(1,-20,0,0)
+			label.Position = UDim2.new(0,10,0,8)
 			if kind == "bot" then
 				label.Text = markdownToRich(text or "")
 			else
@@ -16113,55 +16120,66 @@ Guidelines:
 			label.Parent = bubble
 
 			local bLabelPad = Instance.new("UIPadding", label)
-			bLabelPad.PaddingBottom = UDim.new(0,6)
+			bLabelPad.PaddingBottom = UDim.new(0,8)
 
 			if kind == "user" then
 				bubble.BackgroundColor3 = ThemeUserBg
 				bubble.AnchorPoint = Vector2.new(1,0)
 				bubble.Position = UDim2.new(1,0,0,0)
-				label.TextColor3 = Color3.new(1,1,1)
+				label.TextColor3 = UI.Colors.TextBright
 			elseif kind == "tool" then
 				bubble.BackgroundColor3 = ThemeToolBg
 				bubble.Size = UDim2.new(1,0,0,0)
-				label.Font = Enum.Font.Code
+				label.FontFace = UI.M_MED
 				label.TextSize = 12
 				label.TextColor3 = ThemeSubtle
 			else
 				bubble.BackgroundColor3 = ThemeBotBg
 				bubble.Size = UDim2.new(0.95,0,0,0)
+				UI.CushionStroke(bubble, UI.Colors.BezelMid, 0.55, 1.5)
 
-				-- Action buttons (Copy / Regenerate) under bot messages
+				-- Action buttons (Copy) under bot messages
 				local actionsFrame = Instance.new("Frame", bubble)
 				actionsFrame.BackgroundTransparency = 1
-				actionsFrame.Size = UDim2.new(1,-16,0,24)
-				actionsFrame.Position = UDim2.new(0,8,1,-28)
+				actionsFrame.Size = UDim2.new(1,-20,0,22)
+				actionsFrame.Position = UDim2.new(0,10,1,-26)
 				actionsFrame.AutomaticSize = Enum.AutomaticSize.None
 				actionsFrame.LayoutOrder = 999
 
 				local actLayout = Instance.new("UIListLayout", actionsFrame)
 				actLayout.FillDirection = Enum.FillDirection.Horizontal
-				actLayout.Padding = UDim.new(0,8)
+				actLayout.Padding = UDim.new(0,6)
 				actLayout.VerticalAlignment = Enum.VerticalAlignment.Center
 
 				-- Copy button
 				local copyBtn = Instance.new("TextButton", actionsFrame)
-				copyBtn.BackgroundTransparency = 1
-				copyBtn.Font = Enum.Font.Gotham
+				copyBtn.BackgroundColor3 = UI.Colors.Surface3
+				copyBtn.BackgroundTransparency = 0.35
+				copyBtn.BorderSizePixel = 0
+				copyBtn.FontFace = UI.F_BOLD
 				copyBtn.TextSize = 11
 				copyBtn.TextColor3 = ThemeSubtle
-				copyBtn.Size = UDim2.new(0,44,0,20)
+				copyBtn.Size = UDim2.new(0,52,0,20)
 				copyBtn.Text = "Copy"
 				copyBtn.AutoButtonColor = false
+				UI.Corner(copyBtn, 5)
+				UI.BindSurface(copyBtn, UI.Colors.Surface3, UI.Colors.SurfaceHover, UI.Colors.SurfacePress)
 				copyBtn.MouseButton1Click:Connect(function()
 					if env.setclipboard then
 						pcall(env.setclipboard, text or "")
-						copyBtn.Text = "Copied!"
-						task.delay(1.5, function() copyBtn.Text = "Copy" end)
+						copyBtn.Text = "Copied"
+						copyBtn.TextColor3 = UI.Colors.Success
+						task.delay(1.5, function()
+							if copyBtn.Parent then
+								copyBtn.Text = "Copy"
+								copyBtn.TextColor3 = ThemeSubtle
+							end
+						end)
 					end
 				end)
 
 				-- Adjust label padding to make room for actions
-				bLabelPad.PaddingBottom = UDim.new(0,30)
+				bLabelPad.PaddingBottom = UDim.new(0,32)
 			end
 
 			table.insert(AI.MessageBubbles, {frame = frame, label = label, kind = kind})
@@ -16205,26 +16223,26 @@ Guidelines:
 			frame.Parent = AI.ChatMessages
 
 			local collapsed = true
-			local headerHeight = 22
+			local headerHeight = 26
 
 			local header = Instance.new("TextButton", frame)
 			header.BackgroundColor3 = ThemeToolBg
 			header.BorderSizePixel = 0
-			header.Font = Enum.Font.Code
-			header.TextSize = 12
+			header.FontFace = UI.M_SEMI
+			header.TextSize = 11
 			header.TextColor3 = ThemeSubtle
 			header.TextXAlignment = Enum.TextXAlignment.Left
 			header.AutoButtonColor = false
 			header.Size = UDim2.new(1,0,0,headerHeight)
-			header.Text = "  ▶ " .. toolName
+			header.Text = "  >  " .. toolName
 			header.TextTruncate = Enum.TextTruncate.AtEnd
-			local hCorner = Instance.new("UICorner", header)
-			hCorner.CornerRadius = UDim.new(0,6)
+			UI.Corner(header, 6)
+			UI.BindSurface(header, ThemeToolBg, UI.Colors.Surface2, UI.Colors.SurfacePress)
 
 			local detail = Instance.new("TextLabel", frame)
 			detail.BackgroundColor3 = ThemeToolBg
 			detail.BorderSizePixel = 0
-			detail.Font = Enum.Font.Code
+			detail.FontFace = UI.M_MED
 			detail.TextSize = 11
 			detail.TextColor3 = ThemeSubtle
 			detail.TextXAlignment = Enum.TextXAlignment.Left
@@ -16234,27 +16252,22 @@ Guidelines:
 			detail.Text = argsText
 			detail.AutomaticSize = Enum.AutomaticSize.Y
 			detail.Size = UDim2.new(1,0,0,0)
-			detail.Position = UDim2.new(0,0,0,headerHeight+2)
+			detail.Position = UDim2.new(0,0,0,headerHeight+4)
 			detail.Visible = false
-			local dCorner = Instance.new("UICorner", detail)
-			dCorner.CornerRadius = UDim.new(0,6)
-			local dPad = Instance.new("UIPadding", detail)
-			dPad.PaddingLeft = UDim.new(0,8)
-			dPad.PaddingRight = UDim.new(0,8)
-			dPad.PaddingTop = UDim.new(0,4)
-			dPad.PaddingBottom = UDim.new(0,4)
+			UI.Corner(detail, 6)
+			UI.Pad(detail, 8, 8, 6, 6)
 
-			frame.Size = UDim2.new(1,-16,0,headerHeight)
+			frame.Size = UDim2.new(1,-8,0,headerHeight)
 
 			header.MouseButton1Click:Connect(function()
 				collapsed = not collapsed
 				if collapsed then
-					header.Text = "  ▶ " .. toolName
+					header.Text = "  >  " .. toolName
 					detail.Visible = false
 					frame.AutomaticSize = Enum.AutomaticSize.None
-					frame.Size = UDim2.new(1,-16,0,headerHeight)
+					frame.Size = UDim2.new(1,-8,0,headerHeight)
 				else
-					header.Text = "  ▼ " .. toolName
+					header.Text = "  v  " .. toolName
 					detail.Visible = true
 					frame.AutomaticSize = Enum.AutomaticSize.Y
 				end
@@ -16398,10 +16411,10 @@ Guidelines:
 			if not AI.SendButton then return end
 			if AI.Running then
 				AI.SendButton.Text = "Stop"
-				AI.SendButton.BackgroundColor3 = Color3.fromRGB(220,50,50)
+				UI.Tween(AI.SendButton, {BackgroundColor3 = UI.Colors.Danger}, 0.14)
 			else
 				AI.SendButton.Text = "Send"
-				AI.SendButton.BackgroundColor3 = ThemeAccent
+				UI.Tween(AI.SendButton, {BackgroundColor3 = ThemeAccent}, 0.14)
 			end
 		end
 
@@ -16418,133 +16431,167 @@ Guidelines:
 		function AI.Init()
 			local window = Lib.Window.new()
 			window:SetTitle("AI Copilot")
-			window:Resize(420, 520)
+			window:Resize(440, 540)
 			AI.Window = window
 
 			local content = window.GuiElems.Content
 			content.BackgroundColor3 = ThemeBg
 
-			-- Settings bar (settings gear button + clear + status)
+			-- Top action bar
 			local settingsBar = Instance.new("Frame")
-			settingsBar.BackgroundColor3 = Color3.fromRGB(26,26,32)
+			settingsBar.BackgroundColor3 = UI.Colors.Surface1
 			settingsBar.BorderSizePixel = 0
-			settingsBar.Size = UDim2.new(1,0,0,36)
+			settingsBar.Size = UDim2.new(1,0,0,38)
 			settingsBar.Parent = content
 
-			-- Settings gear button
+			local barDivider = Instance.new("Frame", settingsBar)
+			barDivider.BackgroundColor3 = UI.Colors.Divider
+			barDivider.BackgroundTransparency = 0.55
+			barDivider.BorderSizePixel = 0
+			barDivider.Position = UDim2.new(0,0,1,-1)
+			barDivider.Size = UDim2.new(1,0,0,1)
+
+			-- Settings button
 			local settingsBtn = Instance.new("TextButton", settingsBar)
-			settingsBtn.BackgroundColor3 = ThemeInputBg
+			settingsBtn.BackgroundColor3 = UI.Colors.Surface2
 			settingsBtn.BorderSizePixel = 0
-			settingsBtn.Font = Enum.Font.GothamBold
-			settingsBtn.TextSize = 14
+			settingsBtn.FontFace = UI.F_BOLD
+			settingsBtn.TextSize = 11
 			settingsBtn.TextColor3 = ThemeText
 			settingsBtn.Position = UDim2.new(0,10,0,6)
-			settingsBtn.Size = UDim2.new(0,28,0,24)
+			settingsBtn.Size = UDim2.new(0,72,0,26)
 			settingsBtn.AutoButtonColor = false
-			settingsBtn.Text = "⚙"
-			local sgCorner = Instance.new("UICorner", settingsBtn)
-			sgCorner.CornerRadius = UDim.new(0,6)
+			settingsBtn.Text = "Settings"
+			UI.Corner(settingsBtn, 7)
+			UI.BindSurface(settingsBtn, UI.Colors.Surface2, UI.Colors.SurfaceHover, UI.Colors.SurfacePress)
 
-			-- Key count badge
+			-- Key count label
 			local keyCountLabel = Instance.new("TextLabel", settingsBar)
 			keyCountLabel.BackgroundTransparency = 1
-			keyCountLabel.Font = Enum.Font.GothamMedium
+			keyCountLabel.FontFace = UI.M_SEMI
 			keyCountLabel.TextSize = 11
 			keyCountLabel.TextColor3 = ThemeSubtle
 			keyCountLabel.TextXAlignment = Enum.TextXAlignment.Left
-			keyCountLabel.Position = UDim2.new(0,44,0,12)
-			keyCountLabel.Size = UDim2.new(0,80,0,12)
+			keyCountLabel.Position = UDim2.new(0,90,0,0)
+			keyCountLabel.Size = UDim2.new(0,76,1,0)
 			local function refreshKeyCount()
 				local keys = getApiKeys()
 				if #keys > 0 then
 					keyCountLabel.Text = #keys .. " key" .. (#keys > 1 and "s" or "")
+					keyCountLabel.TextColor3 = UI.Colors.Success
 				else
 					keyCountLabel.Text = "No keys"
+					keyCountLabel.TextColor3 = UI.Colors.TextDim
 				end
 			end
 			refreshKeyCount()
 
 			-- Clear chat button
 			local clearBtn = Instance.new("TextButton", settingsBar)
-			clearBtn.BackgroundColor3 = ThemeInputBg
+			clearBtn.BackgroundColor3 = UI.Colors.Surface2
 			clearBtn.BorderSizePixel = 0
-			clearBtn.Font = Enum.Font.GothamMedium
+			clearBtn.FontFace = UI.F_BOLD
 			clearBtn.TextSize = 11
 			clearBtn.TextColor3 = ThemeSubtle
-			clearBtn.Position = UDim2.new(0,130,0,10)
-			clearBtn.Size = UDim2.new(0,70,0,16)
+			clearBtn.Position = UDim2.new(0,170,0,6)
+			clearBtn.Size = UDim2.new(0,74,0,26)
 			clearBtn.AutoButtonColor = false
-			clearBtn.Text = "Clear chat"
-			local cbCorner = Instance.new("UICorner", clearBtn)
-			cbCorner.CornerRadius = UDim.new(0,4)
+			clearBtn.Text = "Clear"
+			UI.Corner(clearBtn, 7)
+			UI.BindSurface(clearBtn, UI.Colors.Surface2, UI.Colors.SurfaceHover, UI.Colors.SurfacePress)
 			clearBtn.MouseButton1Click:Connect(AI.Clear)
 
 			local statusLabel = Instance.new("TextLabel", settingsBar)
 			statusLabel.BackgroundTransparency = 1
-			statusLabel.Font = Enum.Font.Gotham
+			statusLabel.FontFace = UI.F_SEMI
 			statusLabel.TextSize = 11
 			statusLabel.TextColor3 = ThemeAccent
 			statusLabel.TextXAlignment = Enum.TextXAlignment.Right
-			statusLabel.Position = UDim2.new(0.5,4,0,10)
-			statusLabel.Size = UDim2.new(0.5,-14,0,16)
+			statusLabel.Position = UDim2.new(0,250,0,0)
+			statusLabel.Size = UDim2.new(1,-260,1,0)
+			statusLabel.TextTruncate = Enum.TextTruncate.AtEnd
 			statusLabel.Text = ""
 			AI.StatusLabel = statusLabel
 
 			-- ===== SETTINGS POPUP =====
 			local settingsPopup = Instance.new("Frame")
-			settingsPopup.BackgroundColor3 = Color3.fromRGB(20,20,26)
+			settingsPopup.BackgroundColor3 = UI.Colors.Surface1
 			settingsPopup.BorderSizePixel = 0
-			settingsPopup.Size = UDim2.new(1,-20,0,480)
-			settingsPopup.Position = UDim2.new(0,10,0,40)
+			settingsPopup.Size = UDim2.new(1,-20,1,-50)
+			settingsPopup.Position = UDim2.new(0,10,0,42)
 			settingsPopup.Visible = false
 			settingsPopup.ZIndex = 10
+			settingsPopup.ClipsDescendants = true
 			settingsPopup.Parent = content
-			local spCorner = Instance.new("UICorner", settingsPopup)
-			spCorner.CornerRadius = UDim.new(0,10)
-			local spStroke = Instance.new("UIStroke", settingsPopup)
-			spStroke.Color = Color3.fromRGB(60,60,70)
-			spStroke.Thickness = 1
+			UI.Corner(settingsPopup, 10)
+			UI.AttachBezel(settingsPopup, 10, 2.5, 25)
 
-			-- Title
+			-- Popup header
 			local popTitle = Instance.new("TextLabel", settingsPopup)
 			popTitle.BackgroundTransparency = 1
-			popTitle.Font = Enum.Font.GothamBold
-			popTitle.TextSize = 14
-			popTitle.TextColor3 = ThemeText
+			popTitle.FontFace = UI.F_EXTRA
+			popTitle.TextSize = 13
+			popTitle.TextColor3 = UI.Colors.TextBright
 			popTitle.Position = UDim2.new(0,14,0,10)
-			popTitle.Size = UDim2.new(1,-28,0,20)
+			popTitle.Size = UDim2.new(1,-52,0,22)
 			popTitle.TextXAlignment = Enum.TextXAlignment.Left
 			popTitle.Text = "AI Settings"
 			popTitle.ZIndex = 11
 
+			local closePopBtn = Instance.new("TextButton", settingsPopup)
+			closePopBtn.BackgroundColor3 = UI.Colors.Surface2
+			closePopBtn.BorderSizePixel = 0
+			closePopBtn.FontFace = UI.F_BOLD
+			closePopBtn.TextSize = 12
+			closePopBtn.TextColor3 = ThemeSubtle
+			closePopBtn.AutoButtonColor = false
+			closePopBtn.Position = UDim2.new(1,-34,0,9)
+			closePopBtn.Size = UDim2.new(0,24,0,24)
+			closePopBtn.Text = "x"
+			closePopBtn.ZIndex = 11
+			UI.Corner(closePopBtn, 6)
+			UI.BindSurface(closePopBtn, UI.Colors.Surface2, UI.Colors.Danger, UI.Colors.DangerHover)
+			closePopBtn.MouseButton1Click:Connect(function()
+				settingsPopup.Visible = false
+			end)
+
+			-- Scrollable body so settings never clip on smaller window sizes
+			local popScroll = Instance.new("ScrollingFrame", settingsPopup)
+			popScroll.BackgroundTransparency = 1
+			popScroll.BorderSizePixel = 0
+			popScroll.Position = UDim2.new(0,0,0,38)
+			popScroll.Size = UDim2.new(1,0,1,-86)
+			popScroll.CanvasSize = UDim2.new(0,0,0,350)
+			popScroll.ScrollBarThickness = 4
+			popScroll.ScrollBarImageColor3 = UI.Colors.BezelTop
+			popScroll.ZIndex = 11
+
 			-- Model selection
-			local modelLbl = Instance.new("TextLabel", settingsPopup)
+			local modelLbl = Instance.new("TextLabel", popScroll)
 			modelLbl.BackgroundTransparency = 1
-			modelLbl.Font = Enum.Font.GothamMedium
+			modelLbl.FontFace = UI.F_BOLD
 			modelLbl.TextSize = 11
 			modelLbl.TextColor3 = ThemeSubtle
 			modelLbl.TextXAlignment = Enum.TextXAlignment.Left
-			modelLbl.Position = UDim2.new(0,14,0,36)
-			modelLbl.Size = UDim2.new(1,-28,0,14)
+			modelLbl.Position = UDim2.new(0,14,0,4)
+			modelLbl.Size = UDim2.new(1,-28,0,16)
 			modelLbl.Text = "MODEL"
-			modelLbl.ZIndex = 11
+			modelLbl.ZIndex = 12
 
-			local modelButton = Instance.new("TextButton", settingsPopup)
-			modelButton.BackgroundColor3 = ThemeInputBg
+			local modelButton = Instance.new("TextButton", popScroll)
+			modelButton.BackgroundColor3 = UI.Colors.Surface2
 			modelButton.BorderSizePixel = 0
-			modelButton.Font = Enum.Font.Gotham
+			modelButton.FontFace = UI.F_SEMI
 			modelButton.TextSize = 12
 			modelButton.TextColor3 = ThemeText
 			modelButton.TextXAlignment = Enum.TextXAlignment.Left
-			modelButton.Position = UDim2.new(0,14,0,52)
-			modelButton.Size = UDim2.new(1,-28,0,24)
+			modelButton.Position = UDim2.new(0,14,0,22)
+			modelButton.Size = UDim2.new(1,-28,0,28)
 			modelButton.AutoButtonColor = false
-			modelButton.ZIndex = 11
-			local mbCorner = Instance.new("UICorner", modelButton)
-			mbCorner.CornerRadius = UDim.new(0,6)
-			local mbPad = Instance.new("UIPadding", modelButton)
-			mbPad.PaddingLeft = UDim.new(0,8)
-			mbPad.PaddingRight = UDim.new(0,8)
+			modelButton.ZIndex = 12
+			UI.Corner(modelButton, 7)
+			UI.Pad(modelButton, 10, 10, 0, 0)
+			UI.BindSurface(modelButton, UI.Colors.Surface2, UI.Colors.SurfaceHover, UI.Colors.SurfacePress)
 
 			local function refreshModelLabel()
 				local id = Settings.AI.Model
@@ -16556,46 +16603,48 @@ Guidelines:
 			modelButton.MouseButton1Click:Connect(function()
 				local idx = 1
 				for i, m in ipairs(Models) do if m.Id == Settings.AI.Model then idx = i break end end
-				local next = Models[(idx % #Models) + 1]
-				Settings.AI.Model = next.Id
+				local nextM = Models[(idx % #Models) + 1]
+				Settings.AI.Model = nextM.Id
 				refreshModelLabel()
 			end)
 
 			-- API Keys label
-			local keysLbl = Instance.new("TextLabel", settingsPopup)
+			local keysLbl = Instance.new("TextLabel", popScroll)
 			keysLbl.BackgroundTransparency = 1
-			keysLbl.Font = Enum.Font.GothamMedium
+			keysLbl.FontFace = UI.F_BOLD
 			keysLbl.TextSize = 11
 			keysLbl.TextColor3 = ThemeSubtle
 			keysLbl.TextXAlignment = Enum.TextXAlignment.Left
-			keysLbl.Position = UDim2.new(0,14,0,84)
-			keysLbl.Size = UDim2.new(1,-28,0,14)
+			keysLbl.Position = UDim2.new(0,14,0,60)
+			keysLbl.Size = UDim2.new(1,-28,0,16)
 			keysLbl.Text = "API KEYS (one per line)"
-			keysLbl.ZIndex = 11
+			keysLbl.ZIndex = 12
 
-			local keysBox = Instance.new("TextBox", settingsPopup)
-			keysBox.BackgroundColor3 = ThemeInputBg
+			local keysWell = Instance.new("Frame", popScroll)
+			keysWell.BackgroundColor3 = ThemeInputBg
+			keysWell.BorderSizePixel = 0
+			keysWell.Position = UDim2.new(0,14,0,78)
+			keysWell.Size = UDim2.new(1,-28,0,110)
+			keysWell.ZIndex = 12
+			UI.Corner(keysWell, 8)
+
+			local keysBox = Instance.new("TextBox", keysWell)
+			keysBox.BackgroundTransparency = 1
 			keysBox.BorderSizePixel = 0
-			keysBox.Font = Enum.Font.Code
+			keysBox.FontFace = UI.M_MED
 			keysBox.TextSize = 11
 			keysBox.TextColor3 = ThemeText
-			keysBox.PlaceholderText = "Paste API keys here, one per line..."
-			keysBox.PlaceholderColor3 = Color3.fromRGB(100,100,110)
+			keysBox.PlaceholderText = "Paste Gemini API keys here..."
+			keysBox.PlaceholderColor3 = UI.Colors.TextDim
 			keysBox.TextXAlignment = Enum.TextXAlignment.Left
 			keysBox.TextYAlignment = Enum.TextYAlignment.Top
 			keysBox.ClearTextOnFocus = false
 			keysBox.MultiLine = true
 			keysBox.TextWrapped = true
-			keysBox.Position = UDim2.new(0,14,0,100)
-			keysBox.Size = UDim2.new(1,-28,0,140)
-			keysBox.ZIndex = 11
-			local kbCorner = Instance.new("UICorner", keysBox)
-			kbCorner.CornerRadius = UDim.new(0,6)
-			local kbPad = Instance.new("UIPadding", keysBox)
-			kbPad.PaddingLeft = UDim.new(0,8)
-			kbPad.PaddingRight = UDim.new(0,8)
-			kbPad.PaddingTop = UDim.new(0,6)
-			kbPad.PaddingBottom = UDim.new(0,6)
+			keysBox.Size = UDim2.new(1,0,1,0)
+			keysBox.ZIndex = 13
+			UI.Pad(keysBox, 10, 10, 8, 8)
+			UI.BindFocusWell(keysWell, keysBox)
 
 			-- Preload existing keys
 			local existingKeys = Settings.AI.ApiKeys or ""
@@ -16605,7 +16654,7 @@ Guidelines:
 			keysBox.Text = existingKeys
 
 			-- Security toggles
-			local toggleY = 248
+			local toggleY = 200
 			local toggles = {
 				{key = "AllowExecuteScript", label = "Allow AI Execute Script"},
 				{key = "AllowFireRemote", label = "Allow AI Fire Remote"},
@@ -16615,61 +16664,62 @@ Guidelines:
 			}
 			local toggleButtons = {}
 			for idx, tog in ipairs(toggles) do
-				local yPos = toggleY + (idx-1) * 26
+				local yPos = toggleY + (idx-1) * 28
 
-				local togBtn = Instance.new("TextButton", settingsPopup)
-				togBtn.BackgroundColor3 = Settings.AI[tog.key] and Color3.fromRGB(10,132,255) or Color3.fromRGB(60,60,70)
+				local togBtn = Instance.new("TextButton", popScroll)
+				togBtn.BackgroundColor3 = Settings.AI[tog.key] and UI.Colors.Accent or UI.Colors.Surface0
 				togBtn.BorderSizePixel = 0
-				togBtn.Font = Enum.Font.GothamBold
-				togBtn.TextSize = 10
-				togBtn.TextColor3 = Color3.new(1,1,1)
-				togBtn.Size = UDim2.new(0,16,0,16)
+				togBtn.FontFace = UI.F_EXTRA
+				togBtn.TextSize = 11
+				togBtn.TextColor3 = UI.Colors.TextBright
+				togBtn.Size = UDim2.new(0,18,0,18)
 				togBtn.Position = UDim2.new(0,14,0,yPos)
-				togBtn.Text = Settings.AI[tog.key] and "ON" or ""
+				togBtn.Text = Settings.AI[tog.key] and "✓" or ""
 				togBtn.AutoButtonColor = false
-				togBtn.ZIndex = 11
-				local tCorner = Instance.new("UICorner", togBtn)
-				tCorner.CornerRadius = UDim.new(0,4)
+				togBtn.ZIndex = 12
+				UI.Corner(togBtn, 5)
+				local tStroke = UI.CushionStroke(togBtn, Settings.AI[tog.key] and UI.Colors.AccentStroke or UI.Colors.BezelMid, Settings.AI[tog.key] and 0.25 or 0.45, 1.5)
 
-				local togLabel = Instance.new("TextLabel", settingsPopup)
+				local togLabel = Instance.new("TextLabel", popScroll)
 				togLabel.BackgroundTransparency = 1
-				togLabel.Font = Enum.Font.Gotham
+				togLabel.FontFace = UI.F_SEMI
 				togLabel.TextSize = 12
 				togLabel.TextColor3 = ThemeText
 				togLabel.TextXAlignment = Enum.TextXAlignment.Left
-				togLabel.Position = UDim2.new(0,36,0,yPos)
-				togLabel.Size = UDim2.new(1,-50,0,16)
+				togLabel.Position = UDim2.new(0,40,0,yPos)
+				togLabel.Size = UDim2.new(1,-54,0,18)
 				togLabel.Text = tog.label
-				togLabel.ZIndex = 11
+				togLabel.ZIndex = 12
 
 				togBtn.MouseButton1Click:Connect(function()
 					Settings.AI[tog.key] = not Settings.AI[tog.key]
-					togBtn.BackgroundColor3 = Settings.AI[tog.key] and Color3.fromRGB(10,132,255) or Color3.fromRGB(60,60,70)
-					togBtn.Text = Settings.AI[tog.key] and "ON" or ""
+					local on = Settings.AI[tog.key]
+					UI.Tween(togBtn, {BackgroundColor3 = on and UI.Colors.Accent or UI.Colors.Surface0}, 0.14)
+					UI.Tween(tStroke, {Color = on and UI.Colors.AccentStroke or UI.Colors.BezelMid, Transparency = on and 0.25 or 0.45}, 0.14)
+					togBtn.Text = on and "✓" or ""
 				end)
 
 				toggleButtons[tog.key] = togBtn
 			end
 
-			-- Save button
+			-- Fixed bottom Save button in popup
 			local saveBtn = Instance.new("TextButton", settingsPopup)
 			saveBtn.BackgroundColor3 = ThemeAccent
 			saveBtn.BorderSizePixel = 0
-			saveBtn.Font = Enum.Font.GothamBold
-			saveBtn.TextSize = 13
-			saveBtn.TextColor3 = Color3.new(1,1,1)
-			saveBtn.Text = "Save"
+			saveBtn.FontFace = UI.F_BOLD
+			saveBtn.TextSize = 12
+			saveBtn.TextColor3 = UI.Colors.TextBright
+			saveBtn.Text = "Save Settings"
 			saveBtn.AutoButtonColor = false
-			saveBtn.Position = UDim2.new(0,14,0,396)
+			saveBtn.Position = UDim2.new(0,14,1,-40)
 			saveBtn.Size = UDim2.new(1,-28,0,30)
-			saveBtn.ZIndex = 11
-			local svCorner = Instance.new("UICorner", saveBtn)
-			svCorner.CornerRadius = UDim.new(0,8)
+			saveBtn.ZIndex = 12
+			UI.Corner(saveBtn, 8)
+			UI.BindSurface(saveBtn, UI.Colors.Accent, UI.Colors.AccentHover, UI.Colors.AccentPress)
 
 			saveBtn.MouseButton1Click:Connect(function()
 				local rawText = keysBox.Text or ""
 				Settings.AI.ApiKeys = rawText
-				-- Also set first key as the legacy single key for compatibility
 				local firstKey = ""
 				for line in rawText:gmatch("[^\n]+") do
 					local k = line:match("^%s*(.-)%s*$")
@@ -16678,20 +16728,6 @@ Guidelines:
 				Settings.AI.ApiKey = firstKey
 				if Main.SaveSettings then pcall(Main.SaveSettings) end
 				refreshKeyCount()
-				settingsPopup.Visible = false
-			end)
-
-			-- Close popup button (X)
-			local closePopBtn = Instance.new("TextButton", settingsPopup)
-			closePopBtn.BackgroundTransparency = 1
-			closePopBtn.Font = Enum.Font.GothamBold
-			closePopBtn.TextSize = 16
-			closePopBtn.TextColor3 = ThemeSubtle
-			closePopBtn.Position = UDim2.new(1,-32,0,6)
-			closePopBtn.Size = UDim2.new(0,24,0,24)
-			closePopBtn.Text = "X"
-			closePopBtn.ZIndex = 11
-			closePopBtn.MouseButton1Click:Connect(function()
 				settingsPopup.Visible = false
 			end)
 
@@ -16713,73 +16749,69 @@ Guidelines:
 			chatFrame.BackgroundTransparency = 1
 			chatFrame.BorderSizePixel = 0
 			chatFrame.Position = UDim2.new(0,0,0,38)
-			chatFrame.Size = UDim2.new(1,0,1,-(38 + 48))
+			chatFrame.Size = UDim2.new(1,0,1,-(38 + 52))
 			chatFrame.CanvasSize = UDim2.new(0,0,0,0)
 			chatFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
 			chatFrame.ScrollBarThickness = 4
-			chatFrame.ScrollBarImageColor3 = Color3.fromRGB(80,80,90)
+			chatFrame.ScrollBarImageColor3 = UI.Colors.BezelTop
 			chatFrame.Parent = content
 			local layout = Instance.new("UIListLayout", chatFrame)
-			layout.Padding = UDim.new(0,6)
+			layout.Padding = UDim.new(0,8)
 			layout.SortOrder = Enum.SortOrder.LayoutOrder
-			local chatPad = Instance.new("UIPadding", chatFrame)
-			chatPad.PaddingLeft = UDim.new(0,8)
-			chatPad.PaddingRight = UDim.new(0,8)
-			chatPad.PaddingTop = UDim.new(0,8)
-			chatPad.PaddingBottom = UDim.new(0,8)
+			UI.Pad(chatFrame, 10, 10, 10, 10)
 			AI.ChatMessages = chatFrame
 
 			-- Input area
-			local INPUT_MIN_H = 32
-			local INPUT_MAX_H = 100
-			local INPUT_BAR_PAD = 16 -- top+bottom padding around inputBox in the bar
+			local INPUT_MIN_H = 34
+			local INPUT_MAX_H = 104
+			local INPUT_BAR_PAD = 18
 
 			local inputBar = Instance.new("Frame")
-			inputBar.BackgroundColor3 = Color3.fromRGB(26,26,32)
+			inputBar.BackgroundColor3 = UI.Colors.Surface1
 			inputBar.BorderSizePixel = 0
 			inputBar.Position = UDim2.new(0,0,1,-(INPUT_MIN_H + INPUT_BAR_PAD))
 			inputBar.Size = UDim2.new(1,0,0,INPUT_MIN_H + INPUT_BAR_PAD)
 			inputBar.Parent = content
 
+			local inBarDivider = Instance.new("Frame", inputBar)
+			inBarDivider.BackgroundColor3 = UI.Colors.Divider
+			inBarDivider.BackgroundTransparency = 0.55
+			inBarDivider.BorderSizePixel = 0
+			inBarDivider.Size = UDim2.new(1,0,0,1)
+
 			local inputBox = Instance.new("TextBox", inputBar)
 			inputBox.BackgroundColor3 = ThemeInputBg
 			inputBox.BorderSizePixel = 0
-			inputBox.Font = Enum.Font.Gotham
-			inputBox.TextSize = 14
+			inputBox.FontFace = UI.F_MED
+			inputBox.TextSize = 13
 			inputBox.TextColor3 = ThemeText
-			inputBox.PlaceholderText = "Ask about the workspace, scripts, properties…"
-			inputBox.PlaceholderColor3 = Color3.fromRGB(110,110,120)
+			inputBox.PlaceholderText = "Ask about workspace, scripts, properties..."
+			inputBox.PlaceholderColor3 = UI.Colors.TextDim
 			inputBox.TextXAlignment = Enum.TextXAlignment.Left
 			inputBox.TextYAlignment = Enum.TextYAlignment.Top
 			inputBox.ClearTextOnFocus = false
 			inputBox.MultiLine = true
 			inputBox.TextWrapped = true
-			inputBox.Position = UDim2.new(0,10,0,8)
-			inputBox.Size = UDim2.new(1,-90,0,INPUT_MIN_H)
+			inputBox.Position = UDim2.new(0,10,0,9)
+			inputBox.Size = UDim2.new(1,-92,0,INPUT_MIN_H)
 			inputBox.AutomaticSize = Enum.AutomaticSize.Y
 			inputBox.Text = ""
-			local ibCorner = Instance.new("UICorner", inputBox)
-			ibCorner.CornerRadius = UDim.new(0,8)
-			local ibPad = Instance.new("UIPadding", inputBox)
-			ibPad.PaddingLeft = UDim.new(0,10)
-			ibPad.PaddingRight = UDim.new(0,10)
-			ibPad.PaddingTop = UDim.new(0,6)
-			ibPad.PaddingBottom = UDim.new(0,6)
+			UI.Corner(inputBox, 8)
+			UI.Pad(inputBox, 10, 10, 8, 8)
+			UI.BindFocusWell(inputBox, inputBox)
 			local ibSizeConstraint = Instance.new("UISizeConstraint", inputBox)
 			ibSizeConstraint.MinSize = Vector2.new(0, INPUT_MIN_H)
 			ibSizeConstraint.MaxSize = Vector2.new(math.huge, INPUT_MAX_H)
 			AI.InputBox = inputBox
 
-			-- Dynamically resize inputBar & chatFrame based on inputBox height
 			local function updateInputBarSize()
 				local boxH = math.clamp(inputBox.AbsoluteSize.Y, INPUT_MIN_H, INPUT_MAX_H)
 				local barH = boxH + INPUT_BAR_PAD
 				inputBar.Size = UDim2.new(1,0,0,barH)
 				inputBar.Position = UDim2.new(0,0,1,-barH)
 				chatFrame.Size = UDim2.new(1,0,1,-(38 + barH))
-				-- Keep send button vertically centered
 				if AI.SendButton then
-					AI.SendButton.Position = UDim2.new(1,-74,0, math.floor((barH - 28)/2))
+					AI.SendButton.Position = UDim2.new(1,-74,0, math.floor((barH - 32)/2))
 				end
 			end
 			inputBox:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateInputBarSize)
@@ -16790,19 +16822,24 @@ Guidelines:
 			local sendBtn = Instance.new("TextButton", inputBar)
 			sendBtn.BackgroundColor3 = ThemeAccent
 			sendBtn.BorderSizePixel = 0
-			sendBtn.Font = Enum.Font.GothamBold
-			sendBtn.TextSize = 13
-			sendBtn.TextColor3 = Color3.new(1,1,1)
+			sendBtn.FontFace = UI.F_BOLD
+			sendBtn.TextSize = 12
+			sendBtn.TextColor3 = UI.Colors.TextBright
 			sendBtn.Text = "Send"
 			sendBtn.AutoButtonColor = false
 			sendBtn.Position = UDim2.new(1,-74,0,10)
-			sendBtn.Size = UDim2.new(0,64,0,28)
-			local sbCorner = Instance.new("UICorner", sendBtn)
-			sbCorner.CornerRadius = UDim.new(0,8)
+			sendBtn.Size = UDim2.new(0,64,0,32)
+			UI.Corner(sendBtn, 8)
+			sendBtn.MouseEnter:Connect(function()
+				UI.Tween(sendBtn, {BackgroundColor3 = AI.Running and UI.Colors.DangerHover or UI.Colors.AccentHover}, 0.12)
+			end)
+			sendBtn.MouseLeave:Connect(function()
+				UI.Tween(sendBtn, {BackgroundColor3 = AI.Running and UI.Colors.Danger or ThemeAccent}, 0.14)
+			end)
 			sendBtn.MouseButton1Click:Connect(AI.Send)
 			AI.SendButton = sendBtn
 
-			-- Shift+Enter = yeni satir, Enter = gonder
+			-- Shift+Enter = new line, Enter = send
 			service.UserInputService.InputBegan:Connect(function(input, gameProcessed)
 				if not inputBox:IsFocused() then return end
 				if input.KeyCode == Enum.KeyCode.Return and not service.UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) and not service.UserInputService:IsKeyDown(Enum.KeyCode.RightShift) then
@@ -16816,7 +16853,7 @@ Guidelines:
 				end
 			end)
 
-			addBubble("bot", "Hi — I'm your Dex Copilot. Open Settings (⚙) to add your Gemini API key(s) and ask me anything about this game's DataModel.")
+			addBubble("bot", "Hi — I'm your Dex Copilot. Open Settings to add your Gemini API key(s) and ask me anything about this game's DataModel.")
 		end
 
 		return AI
@@ -16829,51 +16866,54 @@ Guidelines:
 		function Executor.Init()
 			local window = Lib.Window.new()
 			window:SetTitle("Script Executor")
-			window:Resize(400, 300)
+			window:Resize(440, 320)
 			Executor.Window = window
 
 			local content = window.GuiElems.Content
-			content.BackgroundColor3 = Color3.fromRGB(22,22,28)
+			content.BackgroundColor3 = UI.Colors.Surface1
 
-			-- Code input
-			local codeBox = Instance.new("TextBox", content)
-			codeBox.BackgroundColor3 = Color3.fromRGB(32,32,40)
+			-- Recessed Code well
+			local codeWell = Instance.new("Frame", content)
+			codeWell.BackgroundColor3 = UI.Colors.Surface0
+			codeWell.BorderSizePixel = 0
+			codeWell.ClipsDescendants = true
+			codeWell.Position = UDim2.new(0, 10, 0, 10)
+			codeWell.Size = UDim2.new(1, -20, 1, -60)
+			UI.Corner(codeWell, 10)
+
+			local codeBox = Instance.new("TextBox", codeWell)
+			codeBox.BackgroundTransparency = 1
 			codeBox.BorderSizePixel = 0
-			codeBox.Font = Enum.Font.Code
+			codeBox.FontFace = UI.M_SEMI
 			codeBox.TextSize = 13
-			codeBox.TextColor3 = Color3.fromRGB(220,220,230)
-			codeBox.PlaceholderText = "-- Write Lua code here..."
-			codeBox.PlaceholderColor3 = Color3.fromRGB(100,100,110)
+			codeBox.TextColor3 = UI.Colors.Text
+			codeBox.PlaceholderText = "-- Write Luau code here..."
+			codeBox.PlaceholderColor3 = UI.Colors.TextDim
 			codeBox.TextXAlignment = Enum.TextXAlignment.Left
 			codeBox.TextYAlignment = Enum.TextYAlignment.Top
 			codeBox.ClearTextOnFocus = false
 			codeBox.MultiLine = true
 			codeBox.TextWrapped = true
-			codeBox.Position = UDim2.new(0,8,0,8)
-			codeBox.Size = UDim2.new(1,-16,1,-52)
+			codeBox.Position = UDim2.new(0, 0, 0, 0)
+			codeBox.Size = UDim2.new(1, 0, 1, 0)
 			codeBox.Text = ""
-			local cbCorner = Instance.new("UICorner", codeBox)
-			cbCorner.CornerRadius = UDim.new(0,8)
-			local cbPad = Instance.new("UIPadding", codeBox)
-			cbPad.PaddingLeft = UDim.new(0,10)
-			cbPad.PaddingRight = UDim.new(0,10)
-			cbPad.PaddingTop = UDim.new(0,8)
-			cbPad.PaddingBottom = UDim.new(0,8)
+			UI.Pad(codeBox, 12, 12, 10, 10)
+			UI.BindFocusWell(codeWell, codeBox)
 			Executor.CodeBox = codeBox
 
-			-- Execute button
+			-- Execute button (Emerald CTA)
 			local execBtn = Instance.new("TextButton", content)
-			execBtn.BackgroundColor3 = Color3.fromRGB(10,132,255)
+			execBtn.BackgroundColor3 = UI.Colors.Success
 			execBtn.BorderSizePixel = 0
-			execBtn.Font = Enum.Font.GothamBold
-			execBtn.TextSize = 14
-			execBtn.TextColor3 = Color3.new(1,1,1)
+			execBtn.FontFace = UI.F_BOLD
+			execBtn.TextSize = 13
+			execBtn.TextColor3 = UI.Colors.White
 			execBtn.Text = "Execute"
 			execBtn.AutoButtonColor = false
-			execBtn.Position = UDim2.new(0,8,1,-38)
-			execBtn.Size = UDim2.new(1,-86,0,30)
-			local ebCorner = Instance.new("UICorner", execBtn)
-			ebCorner.CornerRadius = UDim.new(0,8)
+			execBtn.Position = UDim2.new(0, 10, 1, -40)
+			execBtn.Size = UDim2.new(1, -96, 0, 30)
+			UI.Corner(execBtn, 8)
+			UI.BindSurface(execBtn, UI.Colors.Success, UI.Colors.SuccessHover, UI.Colors.SuccessPress)
 
 			execBtn.MouseButton1Click:Connect(function()
 				local code = codeBox.Text
@@ -16891,17 +16931,17 @@ Guidelines:
 
 			-- Clear button
 			local clearBtn = Instance.new("TextButton", content)
-			clearBtn.BackgroundColor3 = Color3.fromRGB(50,50,60)
+			clearBtn.BackgroundColor3 = UI.Colors.Surface3
 			clearBtn.BorderSizePixel = 0
-			clearBtn.Font = Enum.Font.GothamMedium
-			clearBtn.TextSize = 11
-			clearBtn.TextColor3 = Color3.fromRGB(180,180,190)
+			clearBtn.FontFace = UI.F_BOLD
+			clearBtn.TextSize = 12
+			clearBtn.TextColor3 = UI.Colors.Text
 			clearBtn.Text = "Clear"
 			clearBtn.AutoButtonColor = false
-			clearBtn.Position = UDim2.new(1,-68,1,-38)
-			clearBtn.Size = UDim2.new(0,60,0,30)
-			local clCorner = Instance.new("UICorner", clearBtn)
-			clCorner.CornerRadius = UDim.new(0,8)
+			clearBtn.Position = UDim2.new(1, -78, 1, -40)
+			clearBtn.Size = UDim2.new(0, 68, 0, 30)
+			UI.Corner(clearBtn, 8)
+			UI.BindSurface(clearBtn, UI.Colors.Surface3, UI.Colors.SurfaceHover, UI.Colors.SurfacePress)
 			clearBtn.MouseButton1Click:Connect(function()
 				codeBox.Text = ""
 			end)
@@ -16912,30 +16952,37 @@ Guidelines:
 
 	Main.CreateMainGui = function()
 		local gui = create({
-			{1,"ScreenGui",{IgnoreGuiInset=true,Name="MainMenu",}},
-			{2,"TextButton",{AnchorPoint=Vector2.new(0.5,0),AutoButtonColor=false,BackgroundColor3=Color3.fromRGB(14,14,20),BorderSizePixel=0,Font=Enum.Font.GothamBold,Name="OpenButton",Parent={1},Position=UDim2.new(0.5,0,0,8),Size=UDim2.new(0,120,0,32),Text="Dex",TextColor3=Color3.fromRGB(236,236,240),TextSize=14,TextTransparency=0,}},
+			{1,"ScreenGui",{IgnoreGuiInset=true,Name="MainMenu",ZIndexBehavior=Enum.ZIndexBehavior.Sibling,}},
+			{2,"TextButton",{AnchorPoint=Vector2.new(0.5,0),AutoButtonColor=false,BackgroundColor3=UI.Colors.Surface1,BorderSizePixel=0,FontFace=UI.F_EXTRA,Name="OpenButton",Parent={1},Position=UDim2.new(0.5,0,0,8),Size=UDim2.new(0,126,0,34),Text="Dex",TextColor3=UI.Colors.Text,TextSize=14,TextTransparency=0,ZIndex=5,}},
 			{3,"UICorner",{CornerRadius=UDim.new(1,0),Parent={2},}},
-			{101,"UIStroke",{ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Color=Color3.fromRGB(54,54,66),Thickness=1,Transparency=0.35,Parent={2},}},
-			{4,"Frame",{AnchorPoint=Vector2.new(0.5,0),BackgroundColor3=Color3.fromRGB(22,22,28),ClipsDescendants=true,Name="MainFrame",Parent={2},Position=UDim2.new(0.5,0,1,6),Size=UDim2.new(0,260,0,220),}},
+			{102,"Frame",{AnchorPoint=Vector2.new(0,0.5),BackgroundColor3=UI.Colors.Accent,BorderSizePixel=0,Name="StatusDot",Parent={2},Position=UDim2.new(0,16,0.5,0),Size=UDim2.new(0,7,0,7),ZIndex=6,}},
+			{103,"UICorner",{CornerRadius=UDim.new(1,0),Parent={102},}},
+			{4,"Frame",{AnchorPoint=Vector2.new(0.5,0),BackgroundColor3=UI.Colors.Surface1,ClipsDescendants=true,Name="MainFrame",Parent={2},Position=UDim2.new(0.5,0,1,8),Size=UDim2.new(0,286,0,286),ZIndex=4,}},
 			{5,"UICorner",{CornerRadius=UDim.new(0,14),Parent={4},}},
-			{104,"UIStroke",{ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Color=Color3.fromRGB(50,50,62),Thickness=1,Transparency=0.4,Parent={4},}},
-			{6,"Frame",{BackgroundColor3=Color3.fromRGB(28,28,36),BorderSizePixel=0,Name="BottomFrame",Parent={4},Position=UDim2.new(0,0,1,-28),Size=UDim2.new(1,0,0,28),}},
+			{6,"Frame",{BackgroundColor3=UI.Colors.Surface2,BorderSizePixel=0,Name="BottomFrame",Parent={4},Position=UDim2.new(0,0,1,-30),Size=UDim2.new(1,0,0,30),ZIndex=6,}},
 			{7,"UICorner",{CornerRadius=UDim.new(0,14),Parent={6},}},
-			{8,"Frame",{BackgroundColor3=Color3.fromRGB(28,28,36),BorderSizePixel=0,Name="CoverFrame",Parent={6},Size=UDim2.new(1,0,0,8),}},
-			{9,"Frame",{BackgroundColor3=Color3.fromRGB(46,46,56),BorderSizePixel=0,Name="Line",Parent={8},Position=UDim2.new(0,10,0,-1),Size=UDim2.new(1,-20,0,1),}},
-			{10,"TextButton",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=3,Name="Settings",Parent={6},Position=UDim2.new(1,-54,0,2),Size=UDim2.new(0,24,0,24),Text="",TextColor3=Color3.new(1,1,1),TextSize=14,}},
-			{11,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://6578871732",ImageColor3=Color3.fromRGB(236,236,240),ImageTransparency=0.2,Name="Icon",Parent={10},Position=UDim2.new(0,4,0,4),Size=UDim2.new(0,16,0,16),}},
-			{12,"TextButton",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=3,Name="Information",Parent={6},Position=UDim2.new(1,-28,0,2),Size=UDim2.new(0,24,0,24),Text="",TextColor3=Color3.new(1,1,1),TextSize=14,}},
-			{13,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://6578933307",ImageColor3=Color3.fromRGB(236,236,240),ImageTransparency=0.2,Name="Icon",Parent={12},Position=UDim2.new(0,4,0,4),Size=UDim2.new(0,16,0,16),}},
-			{14,"ScrollingFrame",{Active=true,AnchorPoint=Vector2.new(0.5,0),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderColor3=Color3.fromRGB(28,28,36),BorderSizePixel=0,Name="AppsFrame",Parent={4},Position=UDim2.new(0.5,0,0,0),ScrollBarImageColor3=Color3.fromRGB(90,90,104),ScrollBarThickness=3,Size=UDim2.new(0,258,1,-30),}},
-			{15,"Frame",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Name="Container",Parent={14},Position=UDim2.new(0,10,0,10),Size=UDim2.new(1,-20,0,2),}},
-			{16,"UIGridLayout",{CellSize=UDim2.new(0,72,0,80),CellPadding=UDim2.new(0,6,0,6),Parent={15},SortOrder=2,}},
-			{17,"Frame",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Name="App",Parent={1},Size=UDim2.new(0,100,0,100),Visible=false,}},
-			{18,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.fromRGB(38,38,48),BorderSizePixel=0,Font=Enum.Font.Gotham,Name="Main",Parent={17},Size=UDim2.new(1,0,0,60),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,BackgroundTransparency=1,}},
+			{8,"Frame",{BackgroundColor3=UI.Colors.Surface2,BorderSizePixel=0,Name="CoverFrame",Parent={6},Size=UDim2.new(1,0,0,10),ZIndex=6,}},
+			{9,"Frame",{BackgroundColor3=UI.Colors.Divider,BackgroundTransparency=0.5,BorderSizePixel=0,Name="Line",Parent={8},Position=UDim2.new(0,10,0,0),Size=UDim2.new(1,-20,0,1),ZIndex=7,}},
+			{106,"TextLabel",{BackgroundTransparency=1,FontFace=UI.M_BOLD,Name="BrandVer",Parent={6},Position=UDim2.new(0,12,0,0),Size=UDim2.new(0,130,1,0),Text="DEX v"..Main.Version,TextColor3=UI.Colors.TextDim,TextSize=11,TextXAlignment=0,ZIndex=7,}},
+			{10,"TextButton",{BackgroundTransparency=1,Font=3,Name="Settings",Parent={6},Position=UDim2.new(1,-56,0,3),Size=UDim2.new(0,24,0,24),Text="",TextColor3=UI.Colors.Text,TextSize=14,ZIndex=7,}},
+			{11,"ImageLabel",{BackgroundTransparency=1,Image="rbxassetid://6578871732",ImageColor3=UI.Colors.TextMuted,Name="Icon",Parent={10},Position=UDim2.new(0,4,0,4),Size=UDim2.new(0,16,0,16),ZIndex=8,}},
+			{12,"TextButton",{BackgroundTransparency=1,Font=3,Name="Information",Parent={6},Position=UDim2.new(1,-30,0,3),Size=UDim2.new(0,24,0,24),Text="",TextColor3=UI.Colors.Text,TextSize=14,ZIndex=7,}},
+			{13,"ImageLabel",{BackgroundTransparency=1,Image="rbxassetid://6578933307",ImageColor3=UI.Colors.TextMuted,Name="Icon",Parent={12},Position=UDim2.new(0,4,0,4),Size=UDim2.new(0,16,0,16),ZIndex=8,}},
+			{14,"ScrollingFrame",{Active=true,AnchorPoint=Vector2.new(0.5,0),BackgroundTransparency=1,BorderSizePixel=0,Name="AppsFrame",Parent={4},Position=UDim2.new(0.5,0,0,0),ScrollBarImageColor3=UI.Colors.SurfaceHover,ScrollBarThickness=4,Size=UDim2.new(1,0,1,-32),ZIndex=5,}},
+			{15,"Frame",{BackgroundTransparency=1,Name="Container",Parent={14},Position=UDim2.new(0,12,0,12),Size=UDim2.new(1,-24,1,-12),ZIndex=5,}},
+			{16,"UIGridLayout",{CellSize=UDim2.new(0,82,0,74),CellPadding=UDim2.new(0,8,0,8),Parent={15},SortOrder=2,}},
+			{17,"Frame",{BackgroundTransparency=1,Name="App",Parent={1},Size=UDim2.new(0,82,0,74),Visible=false,}},
+			{18,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Surface2,BorderSizePixel=0,FontFace=UI.F_SEMI,Name="Main",Parent={17},Size=UDim2.new(1,0,1,0),Text="",TextColor3=UI.Colors.Text,TextSize=12,BackgroundTransparency=0.35,ZIndex=6,}},
 			{105,"UICorner",{CornerRadius=UDim.new(0,10),Parent={18},}},
-			{19,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://6579106223",ImageRectSize=Vector2.new(32,32),Name="Icon",Parent={18},Position=UDim2.new(0.5,-16,0,6),ScaleType=4,Size=UDim2.new(0,32,0,32),}},
-			{20,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Font=Enum.Font.Gotham,Name="AppName",Parent={18},Position=UDim2.new(0,2,0,42),Size=UDim2.new(1,-4,1,-44),Text="Explorer",TextColor3=Color3.fromRGB(230,230,236),TextSize=12,TextTransparency=0.05,TextTruncate=1,TextWrapped=true,TextYAlignment=0,}},
+			{107,"Frame",{AnchorPoint=Vector2.new(1,0),BackgroundColor3=UI.Colors.Accent,BackgroundTransparency=1,BorderSizePixel=0,Name="ActiveDot",Parent={18},Position=UDim2.new(1,-6,0,6),Size=UDim2.new(0,6,0,6),ZIndex=8,}},
+			{108,"UICorner",{CornerRadius=UDim.new(1,0),Parent={107},}},
+			{19,"ImageLabel",{BackgroundTransparency=1,Image="rbxassetid://6579106223",ImageRectSize=Vector2.new(32,32),Name="Icon",Parent={18},Position=UDim2.new(0.5,-15,0,10),ScaleType=4,Size=UDim2.new(0,30,0,30),ZIndex=7,}},
+			{20,"TextLabel",{BackgroundTransparency=1,BorderSizePixel=0,FontFace=UI.F_SEMI,Name="AppName",Parent={18},Position=UDim2.new(0,4,0,44),Size=UDim2.new(1,-8,0,26),Text="Explorer",TextColor3=UI.Colors.Text,TextSize=11,TextTruncate=1,TextWrapped=true,TextYAlignment=0,ZIndex=7,}},
 		})
+		UI.AttachBezel(gui.OpenButton, 99, 2.5, 10)
+		UI.AttachBezel(gui.OpenButton.MainFrame, 14, 3, 20)
+		UI.ShellGradient(gui.OpenButton.MainFrame)
+
 		Main.MainGui = gui
 		Main.AppsFrame = gui.OpenButton.MainFrame.AppsFrame
 		Main.AppsContainer = Main.AppsFrame.Container
@@ -16948,11 +16995,11 @@ Guidelines:
 		openButton.MainFrame.Size = UDim2.new(0,0,0,0)
 		openButton.MainFrame.Visible = false
 
-		local pillIdleSize = UDim2.new(0,120,0,32)
-		local pillHoverSize = UDim2.new(0,128,0,34)
-		local pillIdleColor = Color3.fromRGB(14,14,20)
-		local pillHoverColor = Color3.fromRGB(26,26,34)
-		local pillTweenInfo = TweenInfo.new(0.22,Enum.EasingStyle.Quart,Enum.EasingDirection.Out)
+		local pillIdleSize = UDim2.new(0,126,0,34)
+		local pillHoverSize = UDim2.new(0,136,0,36)
+		local pillIdleColor = UI.Colors.Surface1
+		local pillHoverColor = UI.Colors.Surface3
+		local pillTweenInfo = UI.TI_MED
 
 		openButton.MouseButton1Click:Connect(function()
 			Main.SetMainGuiOpen(not Main.MainGuiOpen)

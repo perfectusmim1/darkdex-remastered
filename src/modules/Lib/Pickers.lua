@@ -1,247 +1,103 @@
 	Lib.Checkbox = (function()
 		local funcs = {}
-		local c3 = Color3.fromRGB
-		local v2 = Vector2.new
-		local ud2s = UDim2.fromScale
-		local ud2o = UDim2.fromOffset
-		local ud = UDim.new
-		local max = math.max
-		local new = Instance.new
-		local TweenSize = new("Frame").TweenSize
-		local ti = TweenInfo.new
-		local delay = delay
 
-		local function ripple(object, color)
-			local circle = new('Frame')
-			circle.BackgroundColor3 = color
-			circle.BackgroundTransparency = 0.75
-			circle.BorderSizePixel = 0
-			circle.AnchorPoint = v2(0.5, 0.5)
-			circle.Size = ud2o()
-			circle.Position = ud2s(0.5, 0.5)
-			circle.Parent = object
-			local rounding = new('UICorner')
-			rounding.CornerRadius = ud(1)
-			rounding.Parent = circle
-
-			local abssz = object.AbsoluteSize
-			local size = max(abssz.X, abssz.Y) * 5/3
-
-			TweenSize(circle, ud2o(size, size), "Out", "Quart", 0.4)
-			service.TweenService:Create(circle, ti(0.4, Enum.EasingStyle.Quart, Enum.EasingDirection.In), {BackgroundTransparency = 1}):Play()
-
-			service.Debris:AddItem(circle, 0.4)
-		end
-
-		local function initGui(self,frame)
+		local function initGui(self, frame)
 			local checkbox = frame or create({
-				{1,"ImageButton",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Name="Checkbox",Position=UDim2.new(0,3,0,3),Size=UDim2.new(0,16,0,16),}},
-				{2,"Frame",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Name="ripples",Parent={1},Size=UDim2.new(1,0,1,0),}},
-				{3,"Frame",{BackgroundColor3=Color3.fromRGB(46,46,58),BorderSizePixel=0,Name="outline",Parent={1},Size=UDim2.new(0,16,0,16),}},
-				{4,"Frame",{BackgroundColor3=Color3.fromRGB(24,24,30),BorderSizePixel=0,Name="filler",Parent={3},Position=UDim2.new(0,1,0,1),Size=UDim2.new(0,14,0,14),}},
-				{5,"Frame",{BackgroundColor3=Color3.new(0.90196084976196,0.90196084976196,0.90196084976196),BorderSizePixel=0,Name="top",Parent={4},Size=UDim2.new(0,16,0,0),}},
-				{6,"Frame",{AnchorPoint=Vector2.new(0,1),BackgroundColor3=Color3.new(0.90196084976196,0.90196084976196,0.90196084976196),BorderSizePixel=0,Name="bottom",Parent={4},Position=UDim2.new(0,0,0,14),Size=UDim2.new(0,16,0,0),}},
-				{7,"Frame",{BackgroundColor3=Color3.new(0.90196084976196,0.90196084976196,0.90196084976196),BorderSizePixel=0,Name="left",Parent={4},Size=UDim2.new(0,0,0,16),}},
-				{8,"Frame",{AnchorPoint=Vector2.new(1,0),BackgroundColor3=Color3.new(0.90196084976196,0.90196084976196,0.90196084976196),BorderSizePixel=0,Name="right",Parent={4},Position=UDim2.new(0,14,0,0),Size=UDim2.new(0,0,0,16),}},
-				{9,"Frame",{AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,ClipsDescendants=true,Name="checkmark",Parent={4},Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(0,0,0,20),}},
-				{10,"ImageLabel",{AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Image="rbxassetid://6234266378",Parent={9},Position=UDim2.new(0.5,0,0.5,0),ScaleType=3,Size=UDim2.new(0,15,0,11),}},
-				{11,"ImageLabel",{AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://6401617475",ImageColor3=Color3.new(0.20784313976765,0.69803923368454,0.98431372642517),Name="checkmark2",Parent={4},Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(0,12,0,12),Visible=false,}},
-				{12,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://6425281788",ImageTransparency=0.20000000298023,Name="middle",Parent={4},ScaleType=2,Size=UDim2.new(1,0,1,0),TileSize=UDim2.new(0,2,0,2),Visible=false,}},
-				{13,"UICorner",{CornerRadius=UDim.new(0,5),Parent={3},}},
-				{14,"UICorner",{CornerRadius=UDim.new(0,4),Parent={4},}},
+				{1,"ImageButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Surface0,BackgroundTransparency=0,BorderSizePixel=0,Name="Checkbox",Position=UDim2.new(0,4,0.5,-9),Size=UDim2.new(0,18,0,18),}},
+				{2,"UICorner",{CornerRadius=UDim.new(0,6),Parent={1},}},
+				{3,"ImageLabel",{AnchorPoint=Vector2.new(0.5,0.5),BackgroundTransparency=1,Image="rbxassetid://6401617475",ImageColor3=UI.Colors.White,ImageTransparency=1,Name="checkmark2",Parent={1},Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(0,11,0,11),Visible=true,ZIndex=2,}},
+				{4,"Frame",{AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=UI.Colors.TextMuted,BorderSizePixel=0,Name="middle",Parent={1},Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(0,8,0,2),Visible=false,ZIndex=2,}},
+				{5,"UICorner",{CornerRadius=UDim.new(1,0),Parent={4},}},
 			})
-			local outline = checkbox.outline
-			local filler = outline.filler
-			local checkmark = filler.checkmark
-			local ripples_container = checkbox.ripples
 
-			-- walls
-			local top, bottom, left, right = filler.top, filler.bottom, filler.left, filler.right
+			local stroke = UI.CushionStroke(checkbox, UI.Colors.BezelMid, 0.35, 2)
 
 			self.Gui = checkbox
 			self.GuiElems = {
-				Top = top,
-				Bottom = bottom,
-				Left = left,
-				Right = right,
-				Outline = outline,
-				Filler = filler,
-				Checkmark = checkmark,
-				Checkmark2 = filler.checkmark2,
-				Middle = filler.middle
+				Outline = checkbox,
+				Filler = checkbox,
+				Stroke = stroke,
+				Checkmark2 = checkbox:FindFirstChild("checkmark2"),
+				Middle = checkbox:FindFirstChild("middle"),
 			}
-	
-			-- New:
-			--[[checkbox.Activated:Connect(function()
-				if Lib.CheckMouseInGui(checkbox) then
-					if self.Style == 0 then
-						ripple(ripples_container, self.Disabled and self.Colors.Disabled or self.Colors.Primary)
-					end
 
-					if not self.Disabled then
-						self:SetState(not self.Toggled,true)
-					else
-						self:Paint()
-					end
-
-					self.OnInput:Fire()
+			checkbox.MouseEnter:Connect(function()
+				if self.Disabled then return end
+				if self.Toggled then
+					UI.Tween(checkbox, { BackgroundColor3 = UI.Colors.AccentHover }, UI.TI_FAST)
+				else
+					UI.Tween(stroke, { Color = UI.Colors.AccentStroke, Transparency = 0.25 }, UI.TI_FAST)
 				end
-			end)]]
-			
-			-- Best input compatibility:
+			end)
+
+			checkbox.MouseLeave:Connect(function()
+				if self.Disabled then return end
+				self:Paint(true)
+			end)
+
 			checkbox.MouseButton1Up:Connect(function()
 				if Lib.CheckMouseInGui(checkbox) then
-					if self.Style == 0 then
-						ripple(ripples_container, self.Disabled and self.Colors.Disabled or self.Colors.Primary)
-					end
-
 					if not self.Disabled then
-						self:SetState(not self.Toggled,true)
+						self:SetState(not self.Toggled, true)
 					else
-						self:Paint()
+						self:Paint(false)
 					end
-
 					self.OnInput:Fire()
 				end
 			end)
 
-			-- Old:
-			--[[checkbox.InputBegan:Connect(function(i)
-				if i.UserInputType == Enum.UserInputType.MouseButton1 then
-					local release
-					release = service.UserInputService.InputEnded:Connect(function(input)
-						if input.UserInputType == Enum.UserInputType.MouseButton1 then
-							release:Disconnect()
+			self:Paint(false)
+		end
 
-							if Lib.CheckMouseInGui(checkbox) then
-								if self.Style == 0 then
-									ripple(ripples_container, self.Disabled and self.Colors.Disabled or self.Colors.Primary)
-								end
+		funcs.Paint = function(self, anim)
+			local elems = self.GuiElems
+			local box = self.Gui
+			local stroke = elems.Stroke
+			local check = elems.Checkmark2
+			local mid = elems.Middle
 
-								if not self.Disabled then
-									self:SetState(not self.Toggled,true)
-								else
-									self:Paint()
-								end
-								
-								self.OnInput:Fire()
-							end
-						end
-					end)
+			local targetBg, targetStrokeCol, targetStrokeTrans, checkTrans, showMid
+			if self.Disabled then
+				targetBg = self.Toggled and UI.Colors.Surface3 or UI.Colors.Surface0
+				targetStrokeCol = UI.Colors.Divider
+				targetStrokeTrans = 0.55
+				checkTrans = self.Toggled and 0.45 or 1
+				showMid = (self.Toggled == nil)
+			elseif self.Toggled then
+				targetBg = self.Colors.Primary
+				targetStrokeCol = self.Colors.Primary
+				targetStrokeTrans = 0.15
+				checkTrans = 0
+				showMid = false
+			else
+				targetBg = self.Colors.Background
+				targetStrokeCol = self.Colors.Secondary
+				targetStrokeTrans = 0.35
+				checkTrans = 1
+				showMid = (self.Toggled == nil)
+			end
+
+			if mid then mid.Visible = showMid end
+			if anim then
+				UI.Tween(box, { BackgroundColor3 = targetBg }, UI.TI_FAST)
+				if stroke then UI.Tween(stroke, { Color = targetStrokeCol, Transparency = targetStrokeTrans }, UI.TI_FAST) end
+				if check then
+					check.Visible = true
+					UI.Tween(check, { ImageTransparency = checkTrans }, UI.TI_FAST)
 				end
-			end)]]
-
-			self:Paint()
-		end
-
-		funcs.Collapse = function(self,anim)
-			local guiElems = self.GuiElems
-			if anim then
-				TweenSize(guiElems.Top, ud2o(14, 14), "In", "Quart", 2/15, true)
-				TweenSize(guiElems.Bottom, ud2o(14, 14), "In", "Quart", 2/15, true)
-				TweenSize(guiElems.Left, ud2o(14, 14), "In", "Quart", 2/15, true)
-				TweenSize(guiElems.Right, ud2o(14, 14), "In", "Quart", 2/15, true)
 			else
-				guiElems.Top.Size = ud2o(14, 14)
-				guiElems.Bottom.Size = ud2o(14, 14)
-				guiElems.Left.Size = ud2o(14, 14)
-				guiElems.Right.Size = ud2o(14, 14)
-			end
-		end
-
-		funcs.Expand = function(self,anim)
-			local guiElems = self.GuiElems
-			if anim then
-				TweenSize(guiElems.Top, ud2o(14, 0), "InOut", "Quart", 2/15, true)
-				TweenSize(guiElems.Bottom, ud2o(14, 0), "InOut", "Quart", 2/15, true)
-				TweenSize(guiElems.Left, ud2o(0, 14), "InOut", "Quart", 2/15, true)
-				TweenSize(guiElems.Right, ud2o(0, 14), "InOut", "Quart", 2/15, true)
-			else
-				guiElems.Top.Size = ud2o(14, 0)
-				guiElems.Bottom.Size = ud2o(14, 0)
-				guiElems.Left.Size = ud2o(0, 14)
-				guiElems.Right.Size = ud2o(0, 14)
-			end
-		end
-
-		funcs.Paint = function(self)
-			local guiElems = self.GuiElems
-
-			if self.Style == 0 then
-				local color_base = self.Disabled and self.Colors.Disabled
-				guiElems.Outline.BackgroundColor3 = color_base or (self.Toggled and self.Colors.Primary) or self.Colors.Secondary
-				local walls_color = color_base or self.Colors.Primary
-				guiElems.Top.BackgroundColor3 = walls_color
-				guiElems.Bottom.BackgroundColor3 = walls_color
-				guiElems.Left.BackgroundColor3 = walls_color
-				guiElems.Right.BackgroundColor3 = walls_color
-			else
-				if self.Disabled then
-					guiElems.Outline.BackgroundColor3 = self.Colors.Disabled
-					guiElems.Filler.BackgroundColor3 = self.Colors.DisabledBackground
-					guiElems.Checkmark2.ImageColor3 = self.Colors.DisabledCheck or self.Colors.Primary
-				elseif self.Toggled then
-					guiElems.Outline.BackgroundColor3 = self.Colors.Primary
-					guiElems.Filler.BackgroundColor3 = self.Colors.Primary
-					guiElems.Checkmark2.ImageColor3 = Color3.new(1,1,1)
-				else
-					guiElems.Outline.BackgroundColor3 = self.Colors.Secondary
-					guiElems.Filler.BackgroundColor3 = self.Colors.Background
-					guiElems.Checkmark2.ImageColor3 = self.Colors.Primary
+				box.BackgroundColor3 = targetBg
+				if stroke then stroke.Color = targetStrokeCol stroke.Transparency = targetStrokeTrans end
+				if check then
+					check.Visible = (checkTrans < 1)
+					check.ImageTransparency = checkTrans
 				end
 			end
 		end
 
-		funcs.SetState = function(self,val,anim)
+		funcs.SetState = function(self, val, anim)
 			self.Toggled = val
-
-			if self.OutlineColorTween then self.OutlineColorTween:Cancel() end
-			local setStateTime = tick()
-			self.LastSetStateTime = setStateTime
-
-			if self.Toggled then
-				if self.Style == 0 then
-					if anim then
-						self.OutlineColorTween = service.TweenService:Create(self.GuiElems.Outline, ti(2/15, Enum.EasingStyle.Circular, Enum.EasingDirection.Out), {BackgroundColor3 = self.Colors.Primary})
-						self.OutlineColorTween:Play()
-						delay(0.08, function()
-							if setStateTime ~= self.LastSetStateTime then return end
-							self:Paint()
-							TweenSize(self.GuiElems.Checkmark, ud2o(14, 20), "Out", "Bounce", 2/15, true)
-						end)
-					else
-						self.GuiElems.Outline.BackgroundColor3 = self.Colors.Primary
-						self:Paint()
-						self.GuiElems.Checkmark.Size = ud2o(14, 20)
-					end
-					self:Collapse(anim)
-				else
-					self:Paint()
-					self.GuiElems.Checkmark2.Visible = true
-					self.GuiElems.Middle.Visible = false
-				end
-			else
-				if self.Style == 0 then
-					if anim then
-						self.OutlineColorTween = service.TweenService:Create(self.GuiElems.Outline, ti(2/15, Enum.EasingStyle.Circular, Enum.EasingDirection.In), {BackgroundColor3 = self.Colors.Secondary})
-						self.OutlineColorTween:Play()
-						delay(0.08, function()
-							if setStateTime ~= self.LastSetStateTime then return end
-							self:Paint()
-							TweenSize(self.GuiElems.Checkmark, ud2o(0, 20), "Out", "Quad", 1/15, true)
-						end)
-					else
-						self.GuiElems.Outline.BackgroundColor3 = self.Colors.Secondary
-						self:Paint()
-						self.GuiElems.Checkmark.Size = ud2o(0, 20)
-					end
-					self:Expand(anim)
-				else
-					self:Paint()
-					self.GuiElems.Checkmark2.Visible = false
-					self.GuiElems.Middle.Visible = self.Toggled == nil
-				end
-			end
+			self:Paint(anim)
 		end
 
 		local mt = {__index = funcs}
@@ -253,14 +109,14 @@
 				OnInput = Lib.Signal.new(),
 				Style = style or 0,
 				Colors = {
-					Background = c3(24,24,30),
-					Primary = c3(49,176,230),
-					Secondary = c3(68,68,80),
-					Disabled = c3(64,64,64),
-					DisabledBackground = c3(52,52,52),
-					DisabledCheck = c3(80,80,80)
+					Background = UI.Colors.Surface0,
+					Primary = UI.Colors.Accent,
+					Secondary = UI.Colors.BezelMid,
+					Disabled = UI.Colors.Surface3,
+					DisabledBackground = UI.Colors.Surface0,
+					DisabledCheck = UI.Colors.TextDim
 				}
-			},mt)
+			}, mt)
 			initGui(obj)
 			return obj
 		end
@@ -269,19 +125,21 @@
 			local obj = setmetatable({
 				Toggled = false,
 				Disabled = false,
+				OnInput = Lib.Signal.new(),
+				Style = 0,
 				Colors = {
-					Background = c3(24,24,30),
-					Primary = c3(49,176,230),
-					Secondary = c3(68,68,80),
-					Disabled = c3(64,64,64),
-					DisabledBackground = c3(52,52,52)
+					Background = UI.Colors.Surface0,
+					Primary = UI.Colors.Accent,
+					Secondary = UI.Colors.BezelMid,
+					Disabled = UI.Colors.Surface3,
+					DisabledBackground = UI.Colors.Surface0,
 				}
-			},mt)
-			initGui(obj,frame)
+			}, mt)
+			initGui(obj, frame)
 			return obj
 		end
 
-		return {new = new, fromFrame}
+		return {new = new, fromFrame = fromFrame}
 	end)()
 
 	Lib.BrickColorPicker = (function()
@@ -343,11 +201,15 @@
 		local function createGui(self)
 			local gui = create({
 				{1,"ScreenGui",{Name="BrickColor",}},
-				{2,"Frame",{Active=true,BackgroundColor3=Color3.new(0.17647059261799,0.17647059261799,0.17647059261799),BorderColor3=Color3.new(0.1294117718935,0.1294117718935,0.1294117718935),Parent={1},Position=UDim2.new(0.40000000596046,0,0.40000000596046,0),Size=UDim2.new(0,337,0,380),}},
-				{3,"TextButton",{BackgroundColor3=Color3.new(0.2352941185236,0.2352941185236,0.2352941185236),BorderColor3=Color3.new(0.21568627655506,0.21568627655506,0.21568627655506),BorderSizePixel=0,Font=3,Name="MoreColors",Parent={2},Position=UDim2.new(0,5,1,-30),Size=UDim2.new(1,-10,0,25),Text="More Colors",TextColor3=Color3.new(1,1,1),TextSize=14,}},
+				{2,"Frame",{Active=true,BackgroundColor3=UI.Colors.Surface1,BorderSizePixel=0,Parent={1},Position=UDim2.new(0.4,0,0.4,0),Size=UDim2.new(0,337,0,384),}},
+				{3,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Surface3,BorderSizePixel=0,FontFace=UI.F_BOLD,Name="MoreColors",Parent={2},Position=UDim2.new(0,8,1,-34),Size=UDim2.new(1,-16,0,26),Text="More Colors",TextColor3=UI.Colors.Text,TextSize=12,}},
 				{4,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Image="rbxassetid://1281023007",ImageColor3=Color3.new(0.33333334326744,0.33333334326744,0.49803924560547),Name="Hex",Parent={2},Size=UDim2.new(0,35,0,35),Visible=false,}},
 			})
 			local colorFrame = gui.Frame
+			UI.Corner(colorFrame, 10)
+			UI.AttachBezel(colorFrame, 10, 2.5, 25)
+			UI.Corner(colorFrame.MoreColors, 7)
+			UI.BindSurface(colorFrame.MoreColors, UI.Colors.Surface3, UI.Colors.SurfaceHover, UI.Colors.SurfacePress)
 			local hex = colorFrame.Hex
 
 			for row = 1,13 do
@@ -571,10 +433,22 @@
 			window.Resizable = false
 			window.Alignable = false
 			window:SetTitle("Color Picker")
-			window:Resize(450,330)
+			window:Resize(456, 356)
 			for i,v in pairs(guiContents:GetChildren()) do
 				v.Parent = window.GuiElems.Content
 			end
+			UI.Corner(window.GuiElems.Content.Ok, 7)
+			window.GuiElems.Content.Ok.BorderSizePixel = 0
+			window.GuiElems.Content.Ok.BackgroundColor3 = UI.Colors.Accent
+			window.GuiElems.Content.Ok.FontFace = UI.F_BOLD
+			window.GuiElems.Content.Ok.TextColor3 = UI.Colors.TextBright
+			window.GuiElems.Content.Ok.TextSize = 12
+			UI.Corner(window.GuiElems.Content.Cancel, 7)
+			window.GuiElems.Content.Cancel.BorderSizePixel = 0
+			window.GuiElems.Content.Cancel.BackgroundColor3 = UI.Colors.Surface3
+			window.GuiElems.Content.Cancel.FontFace = UI.F_BOLD
+			window.GuiElems.Content.Cancel.TextColor3 = UI.Colors.Text
+			window.GuiElems.Content.Cancel.TextSize = 12
 			newMt.Window = window
 			newMt.Gui = window.Gui
 			local pickerGui = window.Gui.Main
@@ -922,7 +796,7 @@
 			})
 			local window = Lib.Window.new()
 			window.Resizable = false
-			window:Resize(680,265)
+			window:Resize(680, 286)
 			window:SetTitle("NumberSequence Editor")
 			newMt.Window = window
 			newMt.Gui = window.Gui
@@ -1425,7 +1299,7 @@
 			})
 			local window = Lib.Window.new()
 			window.Resizable = false
-			window:Resize(650,150)
+			window:Resize(650, 168)
 			window:SetTitle("ColorSequence Editor")
 			newMt.Window = window
 			newMt.Gui = window.Gui

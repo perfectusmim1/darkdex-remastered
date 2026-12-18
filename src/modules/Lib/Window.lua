@@ -9,14 +9,15 @@
 
 		local displayOrderStart
 		local sideDisplayOrder
-		local sideTweenInfo = TweenInfo.new(0.32,Enum.EasingStyle.Quart,Enum.EasingDirection.Out)
+		local TOP_H = UI.TopBarHeight
+		local sideTweenInfo = UI.TI_SMOOTH
 		local tweens = {}
 		local isA = game.IsA
 
 		local theme = {
-			MainColor1 = Color3.fromRGB(30,30,36),
-			MainColor2 = Color3.fromRGB(22,22,28),
-			Button = Color3.fromRGB(42,42,52)
+			MainColor1 = UI.Colors.Surface2,
+			MainColor2 = UI.Colors.Accent,
+			Button = UI.Colors.Surface0
 		}
 
 		local function stopTweens()
@@ -77,7 +78,7 @@
 								guiMain.Position = guiMain.Position + UDim2.new(0, (signX < 0 and deltaX or 0), 0, (signY < 0 and deltaY or 0))
 								self.SizeX = self.SizeX + (isH and deltaX * signX or 0)
 								self.SizeY = self.SizeY + (isV and deltaY * signY or 0)
-								guiMain.Size = UDim2.new(0, self.SizeX, 0, self.Minimized and 20 or self.SizeY)
+								guiMain.Size = UDim2.new(0, self.SizeX, 0, self.Minimized and TOP_H or self.SizeY)
 							end
 						end)
 					end
@@ -146,52 +147,76 @@
 
 		local createGui = function(self)
 			local gui = create({
-				{1,"ScreenGui",{Name="Window",}},
-				{2,"Frame",{Active=true,BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Name="Main",Parent={1},Position=UDim2.new(0.40000000596046,0,0.40000000596046,0),Size=UDim2.new(0,300,0,300),}},
-				{100,"Frame",{BackgroundColor3=Color3.fromRGB(22,22,28),BorderSizePixel=0,ClipsDescendants=true,Name="Wrapper",Parent={2},Size=UDim2.new(1,0,1,0),}},
-				{9,"UICorner",{CornerRadius=UDim.new(0,8),Parent={100},}},
-				{3,"Frame",{BackgroundColor3=Color3.fromRGB(22,22,28),BorderSizePixel=0,Name="Content",Parent={100},Position=UDim2.new(0,0,0,20),Size=UDim2.new(1,0,1,-20),ClipsDescendants=true}},
-				{4,"Frame",{BackgroundColor3=Color3.fromRGB(46,46,56),BorderSizePixel=0,Name="Line",Parent={3},Size=UDim2.new(1,0,0,1),}},
-				{5,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.fromRGB(30,30,36),BorderSizePixel=0,Name="TopBar",Parent={100},Size=UDim2.new(1,0,0,20),Text = ""}},
-				{6,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Font=Enum.Font.GothamMedium,Name="Title",Parent={5},Position=UDim2.new(0,8,0,0),Size=UDim2.new(1,-16,0,20),Text="Window",TextColor3=Color3.fromRGB(236,236,240),TextSize=12,TextXAlignment=0}},
-				{7,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.fromRGB(120,60,66),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="Close",Parent={5},Position=UDim2.new(1,-18,0,2),Size=UDim2.new(0,16,0,16),Text="",TextColor3=Color3.new(1,1,1),TextSize=14,}},
-				{8,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://5054663650",Parent={7},Position=UDim2.new(0,3,0,3),Size=UDim2.new(0,10,0,10),}},
-				{101,"UICorner",{CornerRadius=UDim.new(1,0),Parent={7},}},
-				{10,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.fromRGB(70,70,80),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="Minimize",Parent={5},Position=UDim2.new(1,-36,0,2),Size=UDim2.new(0,16,0,16),Text="",TextColor3=Color3.new(1,1,1),TextSize=14,}},
-				{11,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://5034768003",Parent={10},Position=UDim2.new(0,3,0,3),Size=UDim2.new(0,10,0,10),}},
-				{12,"UICorner",{CornerRadius=UDim.new(1,0),Parent={10},}},
-				{13,"ImageLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Image="rbxassetid://1427967925",Name="Outlines",Parent={2},Position=UDim2.new(0,-5,0,-5),ScaleType=1,Size=UDim2.new(1,10,1,10),SliceCenter=Rect.new(6,6,25,25),TileSize=UDim2.new(0,20,0,20),ImageTransparency=1,}},
-				{14,"Frame",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Name="ResizeControls",Parent={2},Position=UDim2.new(0,-5,0,-5),Size=UDim2.new(1,10,1,10),}},
-				{15,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.27450981736183,0.27450981736183,0.27450981736183),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="North",Parent={14},Position=UDim2.new(0,5,0,0),Size=UDim2.new(1,-10,0,5),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
-				{16,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.27450981736183,0.27450981736183,0.27450981736183),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="South",Parent={14},Position=UDim2.new(0,5,1,-5),Size=UDim2.new(1,-10,0,5),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
-				{17,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.27450981736183,0.27450981736183,0.27450981736183),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="NorthEast",Parent={14},Position=UDim2.new(1,-5,0,0),Size=UDim2.new(0,5,0,5),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
-				{18,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.27450981736183,0.27450981736183,0.27450981736183),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="East",Parent={14},Position=UDim2.new(1,-5,0,5),Size=UDim2.new(0,5,1,-10),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
-				{19,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.27450981736183,0.27450981736183,0.27450981736183),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="West",Parent={14},Position=UDim2.new(0,0,0,5),Size=UDim2.new(0,5,1,-10),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
-				{20,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.27450981736183,0.27450981736183,0.27450981736183),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="SouthEast",Parent={14},Position=UDim2.new(1,-5,1,-5),Size=UDim2.new(0,5,0,5),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
-				{21,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.27450981736183,0.27450981736183,0.27450981736183),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="NorthWest",Parent={14},Size=UDim2.new(0,5,0,5),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
-				{22,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(0.27450981736183,0.27450981736183,0.27450981736183),BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="SouthWest",Parent={14},Position=UDim2.new(0,0,1,-5),Size=UDim2.new(0,5,0,5),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
+				{1,"ScreenGui",{Name="Window",ZIndexBehavior=Enum.ZIndexBehavior.Sibling,}},
+				{2,"Frame",{Active=true,BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Name="Main",Parent={1},Position=UDim2.new(0.4,0,0.4,0),Size=UDim2.new(0,320,0,320),}},
+				{100,"Frame",{BackgroundColor3=UI.Colors.Surface1,BorderSizePixel=0,ClipsDescendants=true,Name="Wrapper",Parent={2},Size=UDim2.new(1,0,1,0),ZIndex=2,}},
+				{9,"UICorner",{CornerRadius=UDim.new(0,12),Name="WrapperCorner",Parent={100},}},
+				{3,"Frame",{BackgroundColor3=UI.Colors.Surface1,BorderSizePixel=0,Name="Content",Parent={100},Position=UDim2.new(0,0,0,TOP_H),Size=UDim2.new(1,0,1,-TOP_H),ClipsDescendants=true,ZIndex=2,}},
+				{4,"Frame",{BackgroundColor3=UI.Colors.Divider,BackgroundTransparency=0.5,BorderSizePixel=0,Name="Line",Parent={3},Size=UDim2.new(1,0,0,1),ZIndex=10,}},
+				{5,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Surface2,BorderSizePixel=0,Name="TopBar",Parent={100},Size=UDim2.new(1,0,0,TOP_H),Text="",ZIndex=5,}},
+				{103,"Frame",{AnchorPoint=Vector2.new(0,0.5),BackgroundColor3=UI.Colors.Accent,BorderSizePixel=0,Name="AccentDot",Parent={5},Position=UDim2.new(0,12,0.5,0),Size=UDim2.new(0,7,0,7),ZIndex=6,}},
+				{104,"UICorner",{CornerRadius=UDim.new(1,0),Parent={103},}},
+				{6,"TextLabel",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,FontFace=UI.F_EXTRA,Name="Title",Parent={5},Position=UDim2.new(0,26,0,0),Size=UDim2.new(1,-86,1,0),Text="Window",TextColor3=UI.Colors.Text,TextSize=13,TextTruncate=Enum.TextTruncate.AtEnd,TextXAlignment=0,ZIndex=6,}},
+				{7,"TextButton",{AutoButtonColor=false,AnchorPoint=Vector2.new(1,0.5),BackgroundColor3=UI.Colors.DangerSoft,BackgroundTransparency=1,BorderSizePixel=0,FontFace=UI.F_BOLD,Name="Close",Parent={5},Position=UDim2.new(1,-6,0.5,0),Size=UDim2.new(0,22,0,22),Text="",TextColor3=UI.Colors.Text,TextSize=13,ZIndex=6,}},
+				{8,"ImageLabel",{AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://5054663650",ImageColor3=UI.Colors.TextMuted,Parent={7},Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(0,10,0,10),ZIndex=7,}},
+				{101,"UICorner",{CornerRadius=UDim.new(0,6),Parent={7},}},
+				{10,"TextButton",{AutoButtonColor=false,AnchorPoint=Vector2.new(1,0.5),BackgroundColor3=UI.Colors.Surface3,BackgroundTransparency=1,BorderSizePixel=0,FontFace=UI.F_BOLD,Name="Minimize",Parent={5},Position=UDim2.new(1,-32,0.5,0),Size=UDim2.new(0,22,0,22),Text="",TextColor3=UI.Colors.Text,TextSize=13,ZIndex=6,}},
+				{11,"ImageLabel",{AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Image="rbxassetid://5034768003",ImageColor3=UI.Colors.TextMuted,Parent={10},Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(0,11,0,11),ZIndex=7,}},
+				{12,"UICorner",{CornerRadius=UDim.new(0,6),Parent={10},}},
+				{13,"ImageLabel",{BackgroundTransparency=1,BorderSizePixel=0,Image="",Name="Outlines",Parent={2},Size=UDim2.new(1,0,1,0),ImageTransparency=1,Visible=false,ZIndex=1,}},
+				{14,"Frame",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Name="ResizeControls",Parent={2},Position=UDim2.new(0,-5,0,-5),Size=UDim2.new(1,10,1,10),ZIndex=35,}},
+				{15,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Accent,BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="North",Parent={14},Position=UDim2.new(0,8,0,0),Size=UDim2.new(1,-16,0,5),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
+				{16,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Accent,BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="South",Parent={14},Position=UDim2.new(0,8,1,-5),Size=UDim2.new(1,-16,0,5),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
+				{17,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Accent,BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="NorthEast",Parent={14},Position=UDim2.new(1,-8,0,0),Size=UDim2.new(0,8,0,8),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
+				{18,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Accent,BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="East",Parent={14},Position=UDim2.new(1,-5,0,8),Size=UDim2.new(0,5,1,-16),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
+				{19,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Accent,BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="West",Parent={14},Position=UDim2.new(0,0,0,8),Size=UDim2.new(0,5,1,-16),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
+				{20,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Accent,BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="SouthEast",Parent={14},Position=UDim2.new(1,-8,1,-8),Size=UDim2.new(0,8,0,8),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
+				{21,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Accent,BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="NorthWest",Parent={14},Size=UDim2.new(0,8,0,8),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
+				{22,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Accent,BackgroundTransparency=1,BorderSizePixel=0,Font=3,Name="SouthWest",Parent={14},Position=UDim2.new(0,0,1,-8),Size=UDim2.new(0,8,0,8),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,}},
 			})
 
 			local guiMain = gui.Main
-			local guiTopBar = guiMain.Wrapper.TopBar
+			local guiWrapper = guiMain.Wrapper
+			local guiTopBar = guiWrapper.TopBar
 			local guiResizeControls = guiMain.ResizeControls
 
+			-- Subtle topbar tonal gradient + airtight 3px machined bezel on floating shell
+			local tbGrad = Instance.new("UIGradient")
+			tbGrad.Rotation = 90
+			tbGrad.Color = ColorSequence.new(UI.Colors.ShellTop, UI.Colors.Surface2)
+			tbGrad.Parent = guiTopBar
+
+			local bezelFrame, bezelStroke, bezelCorner = UI.AttachBezel(guiMain, 12, 3, 25)
+
 			self.GuiElems.Main = guiMain
-			self.GuiElems.Wrapper = guiMain.Wrapper
-			self.GuiElems.TopBar = guiMain.Wrapper.TopBar
-			self.GuiElems.Content = guiMain.Wrapper.Content
-			self.GuiElems.Line = guiMain.Wrapper.Content.Line
+			self.GuiElems.Wrapper = guiWrapper
+			self.GuiElems.WrapperCorner = guiWrapper.WrapperCorner
+			self.GuiElems.Bezel = bezelFrame
+			self.GuiElems.BezelStroke = bezelStroke
+			self.GuiElems.BezelCorner = bezelCorner
+			self.GuiElems.TopBar = guiTopBar
+			self.GuiElems.Content = guiWrapper.Content
+			self.GuiElems.Line = guiWrapper.Content.Line
 			self.GuiElems.Outlines = guiMain.Outlines
 			self.GuiElems.Title = guiTopBar.Title
 			self.GuiElems.Close = guiTopBar.Close
 			self.GuiElems.Minimize = guiTopBar.Minimize
 			self.GuiElems.ResizeControls = guiResizeControls
-			self.ContentPane = guiMain.Wrapper.Content
-			
-			-- dont mind this, im testing what if the frame background is blurry 
-			--blur.new(guiMain.Content, "Rectangle")
+			self.ContentPane = guiWrapper.Content
 
-			--blur.updateAll()
+			-- Subtle icon brighten on Close / Minimize hover
+			guiTopBar.Close.MouseEnter:Connect(function()
+				UI.Tween(guiTopBar.Close.ImageLabel, { ImageColor3 = UI.Colors.DangerHover }, UI.TI_FAST)
+			end)
+			guiTopBar.Close.MouseLeave:Connect(function()
+				UI.Tween(guiTopBar.Close.ImageLabel, { ImageColor3 = UI.Colors.TextMuted }, UI.TI_FAST)
+			end)
+			guiTopBar.Minimize.MouseEnter:Connect(function()
+				UI.Tween(guiTopBar.Minimize.ImageLabel, { ImageColor3 = UI.Colors.Text }, UI.TI_FAST)
+			end)
+			guiTopBar.Minimize.MouseLeave:Connect(function()
+				UI.Tween(guiTopBar.Minimize.ImageLabel, { ImageColor3 = UI.Colors.TextMuted }, UI.TI_FAST)
+			end)
 			
 			local ButtonDown = false
 			guiTopBar.MouseButton1Down:Connect(function() ButtonDown = true end)
@@ -199,7 +224,8 @@
 
 			if Settings.Window.TitleOnMiddle then
 				self.GuiElems.Title.TextXAlignment = 2
-				self.GuiElems.Title.Size = UDim2.new(1,-20,0,20)
+				self.GuiElems.Title.Position = UDim2.new(0,30,0,0)
+				self.GuiElems.Title.Size = UDim2.new(1,-60,1,0)
 			end
 
 			self.GuiElems.Content.BackgroundTransparency = 0
@@ -371,13 +397,13 @@
 				end
 				insertTween(leftSide.Frame,sideTweenInfo,{Position = leftPos})
 				insertTween(rightSide.Frame,sideTweenInfo,{Position = rightPos})
-				insertTween(sidesGui.LeftToggle,sideTweenInfo,{Position = UDim2.new(0,#leftSide.Windows == 0 and -16 or 0,0,-36)})
-				insertTween(sidesGui.RightToggle,sideTweenInfo,{Position = UDim2.new(1,#rightSide.Windows == 0 and 0 or -16,0,-36)})
+				insertTween(sidesGui.LeftToggle,sideTweenInfo,{Position = UDim2.new(0,#leftSide.Windows == 0 and -24 or 4,0,-40)})
+				insertTween(sidesGui.RightToggle,sideTweenInfo,{Position = UDim2.new(1,#rightSide.Windows == 0 and 4 or -24,0,-40)})
 			else
 				leftSide.Frame.Position = leftPos
 				rightSide.Frame.Position = rightPos
-				sidesGui.LeftToggle.Position = UDim2.new(0,#leftSide.Windows == 0 and -16 or 0,0,-36)
-				sidesGui.RightToggle.Position = UDim2.new(1,#rightSide.Windows == 0 and 0 or -16,0,-36)
+				sidesGui.LeftToggle.Position = UDim2.new(0,#leftSide.Windows == 0 and -24 or 4,0,-40)
+				sidesGui.RightToggle.Position = UDim2.new(1,#rightSide.Windows == 0 and 4 or -24,0,-40)
 			end
 		end
 
@@ -615,13 +641,13 @@
 			if mode == 1 or mode == 2 then
 				self:StopTweens()
 				if mode == 1 then
-					self.GuiElems.Main:TweenSize(UDim2.new(0,self.SizeX,0,newVal and 20 or self.SizeY),Enum.EasingDirection.Out,Enum.EasingStyle.Quart,0.25,true)
+					self.GuiElems.Main:TweenSize(UDim2.new(0,self.SizeX,0,newVal and TOP_H or self.SizeY),Enum.EasingDirection.Out,Enum.EasingStyle.Quint,0.22,true)
 				else
 					local maxY = sidesGui.AbsoluteSize.Y
-					local newPos = UDim2.new(0,self.PosX,0,newVal and math.min(maxY-20,self.PosY + self.SizeY - 20) or math.max(0,self.PosY - self.SizeY + 20))
+					local newPos = UDim2.new(0,self.PosX,0,newVal and math.min(maxY-TOP_H,self.PosY + self.SizeY - TOP_H) or math.max(0,self.PosY - self.SizeY + TOP_H))
 
-					self.GuiElems.Main:TweenPosition(newPos,Enum.EasingDirection.Out,Enum.EasingStyle.Quart,0.25,true)
-					self.GuiElems.Main:TweenSize(UDim2.new(0,self.SizeX,0,newVal and 20 or self.SizeY),Enum.EasingDirection.Out,Enum.EasingStyle.Quart,0.25,true)
+					self.GuiElems.Main:TweenPosition(newPos,Enum.EasingDirection.Out,Enum.EasingStyle.Quint,0.22,true)
+					self.GuiElems.Main:TweenSize(UDim2.new(0,self.SizeX,0,newVal and TOP_H or self.SizeY),Enum.EasingDirection.Out,Enum.EasingStyle.Quint,0.22,true)
 				end
 				self.GuiElems.Minimize.ImageLabel.Image = newVal and "rbxassetid://5060023708" or "rbxassetid://5034768003"
 			end
@@ -661,7 +687,13 @@
 			self.Aligned = val
 			self:SetResizableInternal(not val)
 			self.GuiElems.Main.Active = not val
-			self.GuiElems.Main.Outlines.Visible = not val
+			self.GuiElems.Outlines.Visible = false
+			if self.GuiElems.Bezel then
+				self.GuiElems.Bezel.Visible = not val
+			end
+			if self.GuiElems.WrapperCorner then
+				self.GuiElems.WrapperCorner.CornerRadius = UDim.new(0, val and 0 or 12)
+			end
 			if not val then
 				for i,v in pairs(leftSide.Windows) do if v == self then table.remove(leftSide.Windows,i) break end end
 				for i,v in pairs(rightSide.Windows) do if v == self then table.remove(rightSide.Windows,i) break end end
@@ -732,21 +764,20 @@
 
 			if not self.Aligned then
 				self:StopTweens()
-				local ti = TweenInfo.new(0.2,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
+				local ti = UI.TI_MED
 
 				local closeTime = tick()
 				self.LastClose = closeTime
 
-				self:DoTween(self.GuiElems.Main,ti,{Size = UDim2.new(0,self.SizeX,0,20)})
+				self:DoTween(self.GuiElems.Main,ti,{Size = UDim2.new(0,self.SizeX,0,TOP_H)})
 				self:DoTween(self.GuiElems.Title,ti,{TextTransparency = 1})
 				self:DoTween(self.GuiElems.Minimize.ImageLabel,ti,{ImageTransparency = 1})
 				self:DoTween(self.GuiElems.Close.ImageLabel,ti,{ImageTransparency = 1})
-				Lib.FastWait(0.2)
-				if closeTime ~= self.LastClose then return end
-
 				self:DoTween(self.GuiElems.TopBar,ti,{BackgroundTransparency = 1})
-				self:DoTween(self.GuiElems.Outlines,ti,{ImageTransparency = 1})
-				Lib.FastWait(0.2)
+				if self.GuiElems.BezelStroke then
+					self:DoTween(self.GuiElems.BezelStroke,ti,{Transparency = 1})
+				end
+				Lib.FastWait(0.18)
 				if closeTime ~= self.LastClose then return end
 			end
 
@@ -771,26 +802,24 @@
 
 			if not self.Aligned then
 				self:StopTweens()
-				local ti = TweenInfo.new(0.2,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
+				local ti = UI.TI_MED
 
 				local closeTime = tick()
 				self.LastClose = closeTime
 
-				self:DoTween(self.GuiElems.Main,ti,{Size = UDim2.new(0,self.SizeX,0,20)})
+				self:DoTween(self.GuiElems.Main,ti,{Size = UDim2.new(0,self.SizeX,0,TOP_H)})
 				self:DoTween(self.GuiElems.Title,ti,{TextTransparency = 1})
 				self:DoTween(self.GuiElems.Minimize.ImageLabel,ti,{ImageTransparency = 1})
 				self:DoTween(self.GuiElems.Close.ImageLabel,ti,{ImageTransparency = 1})
-				Lib.FastWait(0.2)
-				if closeTime ~= self.LastClose then return end
-
 				self:DoTween(self.GuiElems.TopBar,ti,{BackgroundTransparency = 1})
-				self:DoTween(self.GuiElems.Outlines,ti,{ImageTransparency = 1})
-				Lib.FastWait(0.2)
+				if self.GuiElems.BezelStroke then
+					self:DoTween(self.GuiElems.BezelStroke,ti,{Transparency = 1})
+				end
+				Lib.FastWait(0.18)
 				if closeTime ~= self.LastClose then return end
 			end
 
 			self.Aligned = false
-			--self.Gui.Parent = nil
 			updateWindows(true)
 			self.Gui:Destroy()
 		end
@@ -813,7 +842,7 @@
 			local posX,posY = self.PosX,self.PosY
 			local maxX,maxY = sidesGui.AbsoluteSize.X,sidesGui.AbsoluteSize.Y
 			posX = math.min(posX,maxX-self.SizeX)
-			posY = math.min(posY,maxY-20)
+			posY = math.min(posY,maxY-TOP_H)
 			self.GuiElems.Main.Position = UDim2.new(0,posX,0,posY)
 		end
 
@@ -862,10 +891,15 @@
 			window.GuiElems.Minimize.ImageLabel.ImageTransparency = 0
 			window.GuiElems.Close.ImageLabel.ImageTransparency = 0
 			window.GuiElems.TopBar.BackgroundTransparency = 0
-			window.GuiElems.Outlines.ImageTransparency = 0
+			window.GuiElems.Outlines.Visible = false
+			if window.GuiElems.Bezel then
+				window.GuiElems.Bezel.Visible = not align
+				if window.GuiElems.BezelStroke then
+					window.GuiElems.BezelStroke.Transparency = 0.16
+				end
+			end
 			window.GuiElems.Minimize.ImageLabel.Image = "rbxassetid://5034768003"
 			window.GuiElems.Main.Active = true
-			window.GuiElems.Main.Outlines.Visible = true
 			window:SetMinimized(false,3)
 			window:SetResizableInternal(true)
 			window.MinimizeAnim.Enable()
@@ -880,13 +914,14 @@
 				else
 					if table.find(visibleWindows,window) then return end
 
-					-- TODO: make better
-					window.GuiElems.Main.Size = UDim2.new(0,window.SizeX,0,20)
-					local ti = TweenInfo.new(0.28,Enum.EasingStyle.Quart,Enum.EasingDirection.Out)
-					window:StopTweens()
-					window:DoTween(window.GuiElems.Main,ti,{Size = UDim2.new(0,window.SizeX,0,window.SizeY)})
-
+					if window.GuiElems.WrapperCorner then
+						window.GuiElems.WrapperCorner.CornerRadius = UDim.new(0, 12)
+					end
 					window.SizeY = size or window.SizeY
+					window.GuiElems.Main.Size = UDim2.new(0,window.SizeX,0,TOP_H)
+					window:StopTweens()
+					window:DoTween(window.GuiElems.Main,UI.TI_SMOOTH,{Size = UDim2.new(0,window.SizeX,0,window.SizeY)})
+
 					table.insert(visibleWindows,1,window)
 					updateWindows()
 				end
@@ -927,12 +962,14 @@
 			sideDisplayOrder = Main.DisplayOrders.SideWindow
 
 			sidesGui = Instance.new("ScreenGui")
+			sidesGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 			local leftFrame = create({
-				{1,"Frame",{Active=true,Name="LeftSide",BackgroundColor3=Color3.fromRGB(22,22,28),BackgroundTransparency=1,BorderSizePixel=0,}},
-				{2,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.fromRGB(52,52,62),BorderSizePixel=0,Font=3,Name="Resizer",Parent={1},Size=UDim2.new(0,5,1,0),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,BackgroundTransparency=1,}},
-				{3,"Frame",{BackgroundColor3=Color3.fromRGB(38,38,46),BorderSizePixel=0,Name="Line",Parent={2},Position=UDim2.new(0,0,0,0),Size=UDim2.new(0,1,1,0),BackgroundTransparency=1,}},
-				{4,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.fromRGB(52,52,62),BorderSizePixel=0,Font=3,Name="WindowResizer",Parent={1},Position=UDim2.new(1,-300,0,0),Size=UDim2.new(1,0,0,4),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,BackgroundTransparency=0,}},
-				{5,"Frame",{BackgroundColor3=Color3.fromRGB(38,38,46),BorderSizePixel=0,Name="Line",Parent={4},Size=UDim2.new(1,0,0,1),BackgroundTransparency=0,}},
+				{1,"Frame",{Active=true,Name="LeftSide",BackgroundColor3=UI.Colors.Surface0,BackgroundTransparency=1,BorderSizePixel=0,}},
+				{2,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Surface0,BorderSizePixel=0,Font=3,Name="Resizer",Parent={1},Size=UDim2.new(0,5,1,0),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,BackgroundTransparency=0.85,}},
+				{3,"Frame",{BackgroundColor3=UI.Colors.BezelMid,BorderSizePixel=0,Name="Line",Parent={2},Position=UDim2.new(0,0,0,0),Size=UDim2.new(0,2,1,0),BackgroundTransparency=0.25,}},
+				{4,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Surface0,BorderSizePixel=0,Font=3,Name="WindowResizer",Parent={1},Position=UDim2.new(1,-300,0,0),Size=UDim2.new(1,0,0,4),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,BackgroundTransparency=0,}},
+				{5,"Frame",{AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=UI.Colors.BezelMid,BorderSizePixel=0,Name="Line",Parent={4},Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(0,36,0,2),BackgroundTransparency=0.25,}},
+				{6,"UICorner",{CornerRadius=UDim.new(1,0),Parent={5},}},
 			})
 			leftSide.Frame = leftFrame
 			leftFrame.Position = UDim2.new(0,-leftSide.Width-10,0,0)
@@ -941,11 +978,12 @@
 			leftFrame.Parent = sidesGui
 
 			local rightFrame = create({
-				{1,"Frame",{Active=true,Name="RightSide",BackgroundColor3=Color3.fromRGB(22,22,28),BackgroundTransparency=1,BorderSizePixel=0,}},
-				{2,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.fromRGB(52,52,62),BorderSizePixel=0,Font=3,Name="Resizer",Parent={1},Size=UDim2.new(0,5,1,0),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,BackgroundTransparency=1,}},
-				{3,"Frame",{BackgroundColor3=Color3.fromRGB(38,38,46),BorderSizePixel=0,Name="Line",Parent={2},Position=UDim2.new(0,4,0,0),Size=UDim2.new(0,1,1,0),BackgroundTransparency=1,}},
-				{4,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.fromRGB(52,52,62),BorderSizePixel=0,Font=3,Name="WindowResizer",Parent={1},Position=UDim2.new(1,-300,0,0),Size=UDim2.new(1,0,0,4),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,BackgroundTransparency=0,}},
-				{5,"Frame",{BackgroundColor3=Color3.fromRGB(38,38,46),BorderSizePixel=0,Name="Line",Parent={4},Size=UDim2.new(1,0,0,1),BackgroundTransparency=0,}},
+				{1,"Frame",{Active=true,Name="RightSide",BackgroundColor3=UI.Colors.Surface0,BackgroundTransparency=1,BorderSizePixel=0,}},
+				{2,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Surface0,BorderSizePixel=0,Font=3,Name="Resizer",Parent={1},Size=UDim2.new(0,5,1,0),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,BackgroundTransparency=0.85,}},
+				{3,"Frame",{BackgroundColor3=UI.Colors.BezelMid,BorderSizePixel=0,Name="Line",Parent={2},Position=UDim2.new(0,3,0,0),Size=UDim2.new(0,2,1,0),BackgroundTransparency=0.25,}},
+				{4,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Surface0,BorderSizePixel=0,Font=3,Name="WindowResizer",Parent={1},Position=UDim2.new(1,-300,0,0),Size=UDim2.new(1,0,0,4),Text="",TextColor3=Color3.new(0,0,0),TextSize=14,BackgroundTransparency=0,}},
+				{5,"Frame",{AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=UI.Colors.BezelMid,BorderSizePixel=0,Name="Line",Parent={4},Position=UDim2.new(0.5,0,0.5,0),Size=UDim2.new(0,36,0,2),BackgroundTransparency=0.25,}},
+				{6,"UICorner",{CornerRadius=UDim.new(1,0),Parent={5},}},
 			})
 			rightSide.Frame = rightFrame
 			rightFrame.Position = UDim2.new(1,10,0,0)
@@ -953,30 +991,29 @@
 			rightFrame.WindowResizer.Parent = nil
 			rightFrame.Parent = sidesGui
 
-			-- transparency override intentionally disabled; side panels stay opaque
-
 			sideResizerHook(leftFrame.Resizer,"H",leftSide)
 			sideResizerHook(rightFrame.Resizer,"H",rightSide)
 
 			alignIndicator = Instance.new("ScreenGui")
 			alignIndicator.DisplayOrder = Main.DisplayOrders.Core
 			local indicator = Instance.new("Frame",alignIndicator)
-			indicator.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+			indicator.BackgroundColor3 = UI.Colors.Accent
 			indicator.BorderSizePixel = 0
-			indicator.BackgroundTransparency = 0.8
+			indicator.BackgroundTransparency = 0.72
 			indicator.Name = "Indicator"
 			local corner = Instance.new("UICorner",indicator)
-			corner.CornerRadius = UDim.new(0,10)
+			corner.CornerRadius = UDim.new(0,12)
 
 			local leftToggle = create({
-				{1,"TextButton",{AutoButtonColor=false,BackgroundColor3=Color3.fromRGB(30,30,36),BorderColor3=Color3.fromRGB(20,20,26),BorderMode=2,Font=Enum.Font.GothamBold,Name="LeftToggle",Position=UDim2.new(0,0,0,-36),Size=UDim2.new(0,16,0,36),Text="<",TextColor3=Color3.fromRGB(236,236,240),TextSize=13,}},
-				{2,"UICorner",{CornerRadius=UDim.new(0,6),Parent={1},}},
+				{1,"TextButton",{AutoButtonColor=false,BackgroundColor3=UI.Colors.Surface2,BorderSizePixel=0,FontFace=UI.F_EXTRA,Name="LeftToggle",Position=UDim2.new(0,4,0,-40),Size=UDim2.new(0,22,0,34),Text="<",TextColor3=UI.Colors.Text,TextSize=13,}},
+				{2,"UICorner",{CornerRadius=UDim.new(0,8),Parent={1},}},
 			})
+			UI.CushionStroke(leftToggle, UI.Colors.BezelTop, 0.45, 2)
 			local rightToggle = leftToggle:Clone()
 			rightToggle.Name = "RightToggle"
-			rightToggle.Position = UDim2.new(1,-16,0,-36)
-			Lib.ButtonAnim(leftToggle,{Mode = 2,PressColor = Color3.fromRGB(42,42,52)})
-			Lib.ButtonAnim(rightToggle,{Mode = 2,PressColor = Color3.fromRGB(42,42,52)})
+			rightToggle.Position = UDim2.new(1,-26,0,-40)
+			UI.BindSurface(leftToggle, UI.Colors.Surface2, UI.Colors.SurfaceHover, UI.Colors.SurfacePress)
+			UI.BindSurface(rightToggle, UI.Colors.Surface2, UI.Colors.SurfaceHover, UI.Colors.SurfacePress)
 
 			leftToggle.MouseButton1Click:Connect(function()
 				static.ToggleSide("left")
